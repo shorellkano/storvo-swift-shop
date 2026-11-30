@@ -1,17 +1,29 @@
+import AddService from "@/pages/AddService";
+import Services from "@/pages/Services";
 import { Toaster } from "@/components/ui/toaster";
 import Analytics from "./pages/Analytics";
 import Customers from "./pages/Customers";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Enquiries from "./pages/Enquiries";
+import {
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+} from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
+
 import Index from "./pages/Index";
 import AuthPage from "./pages/AuthPage";
 import StoreSetupWizard from "@/components/setup/StoreSetupWizard";
 import Dashboard from "./pages/Dashboard";
 import Products from "./pages/Products";
-import AddProduct from "./pages/AddProduct";import EditProduct from "./pages/EditProduct";
+import AddProduct from "./pages/AddProduct";
+import EditProduct from "./pages/EditProduct";
 import ProductPreview from "./pages/ProductPreview";
 import Orders from "./pages/Orders";
 import StoreSettings from "./pages/StoreSettings";
@@ -19,6 +31,7 @@ import VerificationPage from "./pages/dashboard/VerificationPage";
 import TeamMembersPage from "./pages/dashboard/TeamMembersPage";
 import InviteAccept from "./pages/InviteAccept";
 import Storefront from "./pages/Storefront";
+import StoreLegalPage from "./pages/StoreLegalPage";
 import Checkout from "./pages/Checkout";
 import ResetPassword from "./pages/ResetPassword";
 import Legal from "./pages/Legal";
@@ -43,44 +56,205 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
+
       <BrowserRouter>
         <AuthProvider>
           <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/auth" element={<AuthPage />} />
-<Route path="/setup" element={<StoreSetupWizard />} />
-<Route path="/store-setup-wizard" element={<StoreSetupWizard />} />          
-  <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/dashboard/products" element={<Products />} />
-            <Route path="/dashboard/products/new" element={<AddProduct />} />
-            <Route path="/dashboard/products/:id/edit" element={<EditProduct />} />
-            <Route path="/dashboard/products/:id/preview" element={<ProductPreview />} />
-            <Route path="/dashboard/orders" element={<Orders />} />
-            <Route path="/dashboard/customers" element={<Customers />} />
-            <Route path="/dashboard/analytics" element={<Analytics />} />
-            <Route path="/dashboard/settings" element={<StoreSettings />} />
-            <Route path="/dashboard/verification" element={<VerificationPage />} />
-            <Route path="/dashboard/growth" element={<GrowthToolsPage />} />
-            <Route path="/dashboard/offers" element={<OffersPage />} />
-            <Route path="/dashboard/team" element={<TeamMembersPage />} />
-            <Route path="/invite/:token" element={<InviteAccept />} />
-            <Route path="/store/:slug" element={<Storefront />} />
-            <Route path="/store/:storeSlug/p/:productSlug" element={<ProductPage />} />
-            <Route path="/store/:storeSlug/c/:collectionSlug" element={<CollectionPage />} />
-            <Route path="/store/:slug/checkout" element={<Checkout />} />
-            <Route path="/dashboard/links" element={<LinksPage />} />
-            <Route path="/dashboard/collections" element={<CollectionsPage />} />
-            <Route path="/order/:orderNumber" element={<OrderStatus />} />
-            <Route path="/reset-password" element={<ResetPassword />} />
-            <Route path="/legal/:page" element={<Legal />} />
-            <Route path="/legal" element={<Legal />} />
-            <Route path="/agency/apply" element={<AgencyApply />} />
-            <Route path="/agency/dashboard" element={<AgencyDashboard />} />
-            <Route path="/partners" element={<Partners />} />
-            <Route path="/ref/:username" element={<AffiliateRef />} />
-            <Route path="/affiliate/dashboard" element={<AffiliateDashboard />} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
+            <Route
+              path="/"
+              element={<Index />}
+            />
+
+            <Route
+              path="/auth"
+              element={<AuthPage />}
+            />
+
+            <Route
+              path="/setup"
+              element={<StoreSetupWizard />}
+            />
+
+            <Route
+              path="/store-setup-wizard"
+              element={<StoreSetupWizard />}
+            />
+
+            <Route
+              path="/dashboard"
+              element={<Dashboard />}
+            />
+
+            <Route
+              path="/dashboard/products"
+              element={<Products />}
+            />
+
+            <Route
+              path="/dashboard/products/new"
+              element={<AddProduct />}
+            />
+
+            <Route
+              path="/dashboard/products/:id/edit"
+              element={<EditProduct />}
+            />
+
+            <Route
+              path="/dashboard/products/:id/preview"
+              element={<ProductPreview />}
+            />
+
+            <Route
+              path="/dashboard/services"
+              element={<Services />}
+            />
+
+            <Route
+              path="/dashboard/services/new"
+              element={<AddService />}
+            />
+<Route
+  path="/dashboard/services/:id/edit"
+  element={<AddService />}
+/>
+<Route
+  path="/dashboard/enquiries"
+  element={<Enquiries />}
+/>
+            <Route
+              path="/dashboard/orders"
+              element={<Orders />}
+            />
+
+            <Route
+              path="/dashboard/customers"
+              element={<Customers />}
+            />
+
+            <Route
+              path="/dashboard/analytics"
+              element={<Analytics />}
+            />
+
+            <Route
+              path="/dashboard/settings"
+              element={<StoreSettings />}
+            />
+
+            <Route
+              path="/dashboard/verification"
+              element={<VerificationPage />}
+            />
+
+            <Route
+              path="/dashboard/growth"
+              element={<GrowthToolsPage />}
+            />
+
+            <Route
+              path="/dashboard/offers"
+              element={<OffersPage />}
+            />
+
+            <Route
+              path="/dashboard/team"
+              element={<TeamMembersPage />}
+            />
+
+            <Route
+              path="/dashboard/links"
+              element={<LinksPage />}
+            />
+
+            <Route
+              path="/dashboard/collections"
+              element={<CollectionsPage />}
+            />
+
+            <Route
+              path="/invite/:token"
+              element={<InviteAccept />}
+            />
+
+            {/* Public storefront */}
+            <Route
+              path="/store/:slug"
+              element={<Storefront />}
+            />
+
+            <Route
+              path="/store/:storeSlug/p/:productSlug"
+              element={<ProductPage />}
+            />
+
+            <Route
+              path="/store/:storeSlug/c/:collectionSlug"
+              element={<CollectionPage />}
+            />
+
+            <Route
+              path="/store/:slug/checkout"
+              element={<Checkout />}
+            />
+
+            {/* Store-specific legal pages */}
+            <Route
+              path="/store/:slug/:policy"
+              element={<StoreLegalPage />}
+            />
+
+            <Route
+              path="/order/:orderNumber"
+              element={<OrderStatus />}
+            />
+
+            <Route
+              path="/reset-password"
+              element={<ResetPassword />}
+            />
+
+            {/* Storvo platform legal pages */}
+            <Route
+              path="/legal/:page"
+              element={<Legal />}
+            />
+
+            <Route
+              path="/legal"
+              element={<Legal />}
+            />
+
+            <Route
+              path="/agency/apply"
+              element={<AgencyApply />}
+            />
+
+            <Route
+              path="/agency/dashboard"
+              element={<AgencyDashboard />}
+            />
+
+            <Route
+              path="/partners"
+              element={<Partners />}
+            />
+
+            <Route
+              path="/ref/:username"
+              element={<AffiliateRef />}
+            />
+
+            <Route
+              path="/affiliate/dashboard"
+              element={<AffiliateDashboard />}
+            />
+
+            {/* Keep the catch-all route last */}
+            <Route
+              path="*"
+              element={<NotFound />}
+            />
           </Routes>
         </AuthProvider>
       </BrowserRouter>

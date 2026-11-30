@@ -136,17 +136,14 @@ const DRAFT_STORAGE_PREFIX =
 
 const steps: SetupStep[] = [
   "identity",
-  "business-model",
   "category",
-  "offering",
   "audience",
-  "difference",
-  "action",
   "branding",
   "preview",
   "plan",
   "complete",
 ];
+
 
 const initialIdentity: StoreIdentity = {
   name: "",
@@ -268,61 +265,97 @@ const categoryOptions: Record<
   ],
 
   service: [
-    {
-      value: "care-staffing",
-      label: "Care and Staffing",
-      description:
-        "Caregivers, domestic staff, recruitment and placement.",
-    },
-    {
-      value: "cleaning",
-      label: "Cleaning Services",
-      description:
-        "Residential, commercial and specialist cleaning.",
-    },
-    {
-      value: "events",
-      label: "Events and Creative Services",
-      description:
-        "Event planning, coordination, décor, photography and creative support.",
-    },
-    {
-      value: "consulting",
-      label: "Consulting",
-      description:
-        "Professional advice, strategy and expert guidance.",
-    },
-    {
-      value: "beauty-services",
-      label: "Beauty Services",
-      description:
-        "Hair, makeup, skincare and personal beauty services.",
-    },
-    {
-      value: "property-services",
-      label: "Property Services",
-      description:
-        "Property management, inspections and related services.",
-    },
-    {
-      value: "education-training",
-      label: "Education and Training",
-      description:
-        "Tutoring, coaching, courses and professional training.",
-    },
-    {
-      value: "repairs",
-      label: "Repairs and Maintenance",
-      description:
-        "Technical, household and commercial maintenance.",
-    },
-    {
-      value: "professional-services",
-      label: "Other Professional Service",
-      description:
-        "Any other service-led business.",
-    },
-  ],
+  {
+    value: "care-staffing",
+    label: "Care and Staffing",
+    description:
+      "Caregivers, domestic staff, recruitment, placement and support services.",
+  },
+  {
+    value: "cleaning",
+    label: "Cleaning Services",
+    description:
+      "Residential, commercial, specialist and contract cleaning.",
+  },
+  {
+    value: "events",
+    label: "Events and Creative Services",
+    description:
+      "Event planning, coordination, décor and creative event support.",
+  },
+  {
+    value: "marketing-social-media",
+    label: "Marketing and Social Media",
+    description:
+      "Social media management, content creation, advertising and digital marketing.",
+  },
+  {
+    value: "logistics-delivery",
+    label: "Logistics and Delivery",
+    description:
+      "Local delivery, dispatch, haulage, moving and logistics services.",
+  },
+  {
+    value: "transport-car-rental",
+    label: "Transport and Car Rental",
+    description:
+      "Vehicle rental, chauffeur services, airport transfers and transportation.",
+  },
+  {
+    value: "consulting",
+    label: "Consulting and Professional Services",
+    description:
+      "Business advice, strategy, specialist expertise and professional support.",
+  },
+  {
+    value: "beauty-services",
+    label: "Beauty and Personal Care",
+    description:
+      "Hair, makeup, skincare, grooming and personal beauty services.",
+  },
+  {
+    value: "property-services",
+    label: "Property Services",
+    description:
+      "Property management, inspections, lettings and related property services.",
+  },
+  {
+    value: "education-training",
+    label: "Education and Training",
+    description:
+      "Tutoring, coaching, courses, workshops and professional training.",
+  },
+  {
+    value: "repairs",
+    label: "Repairs and Maintenance",
+    description:
+      "Technical, household, vehicle and commercial maintenance services.",
+  },
+  {
+    value: "photography-video",
+    label: "Photography and Video",
+    description:
+      "Photography, videography, editing, production and visual content services.",
+  },
+  {
+    value: "technology-it",
+    label: "Technology and IT Services",
+    description:
+      "Websites, software, IT support, digital systems and technical services.",
+  },
+  {
+    value: "legal-financial",
+    label: "Legal and Financial Services",
+    description:
+      "Legal support, accounting, bookkeeping, tax and financial services.",
+  },
+  {
+    value: "professional-services",
+    label: "Other Service Business",
+    description:
+      "Any other service-led business that does not fit the categories above.",
+  },
+],
 
   digital: [
     {
@@ -391,7 +424,6 @@ const actionOptions: Record<
     "Get instant access",
   ],
 };
-
 const differenceSuggestions: Record<
   BusinessModel,
   string[]
@@ -425,7 +457,473 @@ const differenceSuggestions: Record<
     "Clear step-by-step guidance",
   ],
 };
+const offeringSuggestions:Record<
+  BusinessModel,
+  Record<string, string[]>
+> = {
+  product: {
+    fashion: [
+      "Women's clothing",
+      "Men's clothing",
+      "Footwear",
+      "Bags",
+      "Fashion accessories",
+    ],
+    wigs: [
+      "Human hair wigs",
+      "Hair extensions",
+      "Custom wigs",
+      "Hair accessories",
+      "Wig maintenance",
+    ],
+    beauty: [
+      "Skincare products",
+      "Makeup",
+      "Body care",
+      "Hair care products",
+      "Beauty accessories",
+    ],
+    food: [
+      "Ready meals",
+      "Catering packs",
+      "Baked goods",
+      "Snacks",
+      "Food packages",
+    ],
+    electronics: [
+      "Mobile phones",
+      "Laptops",
+      "Accessories",
+      "Smart devices",
+      "Electronic gadgets",
+    ],
+    home: [
+      "Home décor",
+      "Kitchenware",
+      "Furniture",
+      "Household essentials",
+      "Lifestyle products",
+    ],
+    "other-product": [
+      "Retail products",
+      "Made-to-order products",
+      "Custom products",
+      "Wholesale products",
+    ],
+  },
 
+  service: {
+    "care-staffing": [
+      "Home care",
+      "Live-in care",
+      "Domestic staffing",
+      "Recruitment and placement",
+      "Temporary staffing",
+    ],
+
+    cleaning: [
+      "Home cleaning",
+      "Office cleaning",
+      "Deep cleaning",
+      "End of tenancy cleaning",
+      "Commercial cleaning",
+    ],
+
+    events: [
+      "Event planning",
+      "Wedding coordination",
+      "Vendor sourcing",
+      "Event décor",
+      "Corporate events",
+    ],
+
+    "marketing-social-media": [
+      "Social media management",
+      "Content creation",
+      "Paid advertising",
+      "Community management",
+      "Social media strategy",
+      "Brand marketing",
+    ],
+
+    "logistics-delivery": [
+      "Same-day delivery",
+      "Local dispatch",
+      "Interstate delivery",
+      "Business logistics",
+      "Moving services",
+      "Scheduled delivery",
+    ],
+
+    "transport-car-rental": [
+      "Daily car rental",
+      "Weekly car rental",
+      "Airport transfer",
+      "Chauffeur service",
+      "Corporate vehicle hire",
+      "Event transportation",
+    ],
+
+    consulting: [
+      "Business consulting",
+      "Strategy consulting",
+      "Project support",
+      "Advisory services",
+      "Professional consultation",
+    ],
+
+    "beauty-services": [
+      "Hair styling",
+      "Makeup services",
+      "Skincare treatments",
+      "Bridal beauty",
+      "Personal grooming",
+    ],
+
+    "property-services": [
+      "Property management",
+      "Property inspections",
+      "Lettings support",
+      "Tenant management",
+      "Property sourcing",
+    ],
+
+    "education-training": [
+      "Private tutoring",
+      "Professional training",
+      "Coaching",
+      "Workshops",
+      "Corporate training",
+    ],
+
+    repairs: [
+      "Home repairs",
+      "Equipment maintenance",
+      "Electrical repairs",
+      "Plumbing",
+      "Routine maintenance",
+    ],
+
+    "photography-video": [
+      "Event photography",
+      "Product photography",
+      "Videography",
+      "Video editing",
+      "Content shoots",
+    ],
+
+    "technology-it": [
+      "Website design",
+      "Software development",
+      "IT support",
+      "Business automation",
+      "Technical consulting",
+    ],
+
+    "legal-financial": [
+      "Legal consultation",
+      "Accounting",
+      "Bookkeeping",
+      "Tax services",
+      "Financial advisory",
+    ],
+
+    "professional-services": [
+      "Consultation",
+      "Professional support",
+      "Project-based services",
+      "Ongoing support",
+      "Custom service packages",
+    ],
+  },
+
+  digital: {
+    "ebooks-guides": [
+      "E-books",
+      "Business guides",
+      "How-to guides",
+      "Checklists",
+      "Digital workbooks",
+    ],
+
+    templates: [
+      "Business templates",
+      "Social media templates",
+      "Planning templates",
+      "Design templates",
+      "Document templates",
+    ],
+
+    "online-courses": [
+      "Recorded courses",
+      "Masterclasses",
+      "Training programmes",
+      "Video lessons",
+      "Learning bundles",
+    ],
+
+    "digital-art": [
+      "Digital artwork",
+      "Graphics",
+      "Presets",
+      "Creative assets",
+      "Printable designs",
+    ],
+
+    "software-tools": [
+      "Software tools",
+      "Digital utilities",
+      "Business tools",
+      "Apps",
+      "Online resources",
+    ],
+
+    "other-digital": [
+      "Digital downloads",
+      "Online resources",
+      "Downloadable files",
+      "Digital bundles",
+    ],
+  },
+};
+
+
+const audienceSuggestions: Record<
+  BusinessModel,
+  Record<string, string[]>
+> = {
+  product: {
+    fashion: [
+      "Women looking for everyday fashion",
+      "Fashion-conscious young adults",
+      "Working professionals",
+      "Online shoppers",
+      "Customers looking for affordable style",
+    ],
+
+    wigs: [
+      "Women who wear wigs and extensions",
+      "Beauty-conscious customers",
+      "Brides and event clients",
+      "Working professionals",
+      "Customers looking for premium hair",
+    ],
+
+    beauty: [
+      "Skincare and beauty enthusiasts",
+      "Women looking for everyday beauty products",
+      "Customers with specific skincare needs",
+      "Young adults",
+      "Beauty professionals",
+    ],
+
+    food: [
+      "Busy individuals and families",
+      "Office workers",
+      "Event customers",
+      "Corporate organisations",
+      "People looking for convenient meals",
+    ],
+
+    electronics: [
+      "Students",
+      "Working professionals",
+      "Small businesses",
+      "Tech enthusiasts",
+      "Customers looking for reliable gadgets",
+    ],
+
+    home: [
+      "Homeowners",
+      "Renters",
+      "Families",
+      "Interior décor enthusiasts",
+      "People furnishing a new home",
+    ],
+
+    "other-product": [
+      "Individual customers",
+      "Families",
+      "Working professionals",
+      "Small businesses",
+      "Online shoppers",
+    ],
+  },
+
+  service: {
+    "care-staffing": [
+      "Families needing dependable care",
+      "Older adults and their families",
+      "Busy households",
+      "Businesses looking for reliable staff",
+      "People needing temporary or ongoing support",
+    ],
+
+    cleaning: [
+      "Busy families",
+      "Working professionals",
+      "Landlords and tenants",
+      "Offices and businesses",
+      "Property managers",
+    ],
+
+    events: [
+      "Couples planning weddings",
+      "Families planning celebrations",
+      "Corporate organisations",
+      "Event hosts",
+      "Busy clients who need full event support",
+    ],
+
+    "marketing-social-media": [
+      "Small business owners",
+      "Growing brands",
+      "Entrepreneurs",
+      "Professional service businesses",
+      "Businesses without an in-house marketing team",
+      "Brands looking to grow online",
+    ],
+
+    "logistics-delivery": [
+      "Online sellers",
+      "Small businesses",
+      "Individuals sending packages",
+      "Corporate organisations",
+      "Businesses needing regular deliveries",
+    ],
+
+    "transport-car-rental": [
+      "Business travellers",
+      "Tourists and visitors",
+      "Corporate organisations",
+      "Event guests",
+      "Individuals needing short-term transport",
+      "Customers needing airport transfers",
+    ],
+
+    consulting: [
+      "Business owners",
+      "Entrepreneurs",
+      "Management teams",
+      "Growing organisations",
+      "Professionals needing expert guidance",
+    ],
+
+    "beauty-services": [
+      "Women looking for beauty services",
+      "Brides and bridal parties",
+      "Working professionals",
+      "Event clients",
+      "Customers seeking regular beauty care",
+    ],
+
+    "property-services": [
+      "Landlords",
+      "Property investors",
+      "Tenants",
+      "Homeowners",
+      "Businesses with property portfolios",
+    ],
+
+    "education-training": [
+      "Students",
+      "Working professionals",
+      "Corporate teams",
+      "Career changers",
+      "People looking to develop new skills",
+    ],
+
+    repairs: [
+      "Homeowners",
+      "Tenants",
+      "Landlords",
+      "Businesses",
+      "Property managers",
+    ],
+
+    "photography-video": [
+      "Couples and families",
+      "Event organisers",
+      "Businesses and brands",
+      "Content creators",
+      "Customers needing professional visual content",
+    ],
+
+    "technology-it": [
+      "Small businesses",
+      "Startups",
+      "Growing companies",
+      "Entrepreneurs",
+      "Businesses needing technical support",
+    ],
+
+    "legal-financial": [
+      "Individuals",
+      "Small businesses",
+      "Entrepreneurs",
+      "Growing companies",
+      "Clients needing professional financial or legal guidance",
+    ],
+
+    "professional-services": [
+      "Individuals",
+      "Small businesses",
+      "Entrepreneurs",
+      "Corporate organisations",
+      "Clients looking for specialist support",
+    ],
+  },
+
+  digital: {
+    "ebooks-guides": [
+      "Entrepreneurs",
+      "Working professionals",
+      "Students",
+      "People learning a new skill",
+      "Customers looking for practical guidance",
+    ],
+
+    templates: [
+      "Small business owners",
+      "Entrepreneurs",
+      "Content creators",
+      "Freelancers",
+      "Busy professionals",
+    ],
+
+    "online-courses": [
+      "Students",
+      "Working professionals",
+      "Career changers",
+      "Entrepreneurs",
+      "People looking to learn new skills",
+    ],
+
+    "digital-art": [
+      "Content creators",
+      "Designers",
+      "Small businesses",
+      "Creative professionals",
+      "Customers looking for digital artwork",
+    ],
+
+    "software-tools": [
+      "Small businesses",
+      "Entrepreneurs",
+      "Professionals",
+      "Teams looking to improve productivity",
+      "Customers looking for digital solutions",
+    ],
+
+    "other-digital": [
+      "Online customers",
+      "Entrepreneurs",
+      "Professionals",
+      "Students",
+      "People looking for downloadable resources",
+    ],
+  },
+};
 const brandStyles: Array<{
   value: BrandStyle;
   label: string;
@@ -1851,12 +2349,7 @@ const StoreSetupWizard = () => {
         "The store link is invalid.",
       );
 
-      navigate(
-        "/dashboard",
-        {
-          replace: true,
-        },
-      );
+      
     }
   }, [
     rawStoreId,
@@ -2215,14 +2708,25 @@ const StoreSetupWizard = () => {
       ),
     );
 
-    setCurrentStepIndex(
-      Math.max(
-        0,
-        steps.indexOf(
-          draft.currentStep,
-        ),
-      ),
-    );
+    const migratedDraftStep: SetupStep =
+  draft.currentStep === "business-model"
+    ? "identity"
+    : draft.currentStep === "offering"
+      ? "category"
+      : draft.currentStep === "difference"
+        ? "audience"
+        : draft.currentStep === "action"
+          ? "branding"
+          : draft.currentStep;
+
+setCurrentStepIndex(
+  Math.max(
+    0,
+    steps.indexOf(
+      migratedDraftStep,
+    ),
+  ),
+);
 
     if (
       draft.logoPreview
@@ -2483,45 +2987,31 @@ const StoreSetupWizard = () => {
       }
     };
 
-  const updateIdentity = <
-    Key extends keyof StoreIdentity,
-  >(
-    key: Key,
-    value: StoreIdentity[Key],
-  ) => {
-    setIdentity(
-      (current) => ({
-        ...current,
-        [key]:
-          typeof value ===
-          "string"
-            ? cleanText(
-                value,
-              )
-            : value,
-      }),
-    );
-  };
+ const updateIdentity = <
+  Key extends keyof StoreIdentity,
+>(
+  key: Key,
+  value: StoreIdentity[Key],
+) => {
+  setIdentity((current) => ({
+    ...current,
+    [key]: value,
+  }));
+};
 
-  const updateAnswer = <
-    Key extends keyof SetupAnswers,
-  >(
-    key: Key,
-    value: SetupAnswers[Key],
-  ) => {
-    setAnswers(
-      (current) => ({
-        ...current,
-        [key]:
-          typeof value ===
-          "string"
-            ? cleanText(
-                value,
-              )
-            : value,
-      }),
-    );
-  };
+const updateAnswer = <
+  Key extends keyof SetupAnswers,
+>(
+  key: Key,
+  value: SetupAnswers[Key],
+) => {
+  setAnswers((current) => ({
+    ...current,
+    [key]: value,
+  }));
+};
+
+ 
 
   const handleLogoChange =
     async (
@@ -2636,119 +3126,100 @@ const StoreSetupWizard = () => {
       }
     };
 
-  const validateCurrentStep =
-    () => {
-      switch (
-        currentStep
-      ) {
-        case "identity":
-          if (
-            !cleanText(
-              identity.name,
-            )
-          ) {
-            toast.error(
-              "Enter your business name.",
-            );
+ const validateCurrentStep = () => {
+  switch (currentStep) {
+    case "identity":
+      if (!cleanText(identity.name)) {
+        toast.error(
+          "Enter your business name.",
+        );
 
-            return false;
-          }
-
-          if (
-            !cleanText(
-              identity.slug,
-            )
-          ) {
-            toast.error(
-              "Enter a website address.",
-            );
-
-            return false;
-          }
-
-          return true;
-
-        case "business-model":
-          return Boolean(
-            answers.businessModel,
-          );
-
-        case "category":
-          return Boolean(
-            answers.category,
-          );
-
-        case "offering":
-          if (
-            !cleanText(
-              answers.offering,
-            )
-          ) {
-            toast.error(
-              answers.businessModel ===
-                "service"
-                ? "Tell us what services you offer."
-                : answers.businessModel ===
-                    "digital"
-                  ? "Tell us what digital products you offer."
-                  : "Tell us what products you sell.",
-            );
-
-            return false;
-          }
-
-          return true;
-
-        case "audience":
-          if (
-            !cleanText(
-              answers.targetAudience,
-            )
-          ) {
-            toast.error(
-              "Tell us who your ideal customers are.",
-            );
-
-            return false;
-          }
-
-          return true;
-
-        case "difference":
-          if (
-            !cleanText(
-              answers.uniqueSellingPoint,
-            )
-          ) {
-            toast.error(
-              "Tell us what makes your business different.",
-            );
-
-            return false;
-          }
-
-          return true;
-
-        case "action":
-          if (
-            !cleanText(
-              answers.primaryAction,
-            )
-          ) {
-            toast.error(
-              "Choose the main action customers should take.",
-            );
-
-            return false;
-          }
-
-          return true;
-
-        default:
-          return true;
+        return false;
       }
-    };
 
+      const resolvedSlug =
+  cleanText(identity.slug) ||
+  generateSlug(identity.name);
+
+if (!resolvedSlug) {
+  toast.error(
+    "Enter your business name.",
+  );
+
+  return false;
+}
+
+if (!cleanText(identity.slug)) {
+  setIdentity((current) => ({
+    ...current,
+    slug: resolvedSlug,
+  }));
+}
+
+      if (!answers.businessModel) {
+        toast.error(
+          "Choose your business type.",
+        );
+
+        return false;
+      }
+
+      return true;
+
+    case "category":
+      if (!answers.category) {
+        toast.error(
+          "Choose the closest business category.",
+        );
+
+        return false;
+      }
+
+      if (!cleanText(answers.offering)) {
+        toast.error(
+          answers.businessModel === "service"
+            ? "Tell us what services you offer."
+            : answers.businessModel === "digital"
+              ? "Tell us what digital products you offer."
+              : "Tell us what products you sell.",
+        );
+
+        return false;
+      }
+
+      return true;
+
+    case "audience":
+      if (
+        !cleanText(
+          answers.targetAudience,
+        )
+      ) {
+        toast.error(
+          "Tell us who your ideal customers are.",
+        );
+
+        return false;
+      }
+
+      if (
+        !cleanText(
+          answers.uniqueSellingPoint,
+        )
+      ) {
+        toast.error(
+          "Tell us what makes your business different.",
+        );
+
+        return false;
+      }
+
+      return true;
+
+    default:
+      return true;
+  }
+};
   const goNext =
     () => {
       if (
@@ -2820,7 +3291,7 @@ const StoreSetupWizard = () => {
         error: uploadError,
       } =
         await supabase.storage
-          .from("store-assets")
+          .from("store-logos")
           .upload(
             path,
             logoFile,
@@ -2841,7 +3312,7 @@ const StoreSetupWizard = () => {
         data,
       } =
         supabase.storage
-          .from("store-assets")
+          .from("store-logos")
           .getPublicUrl(
             path,
           );
@@ -2905,243 +3376,184 @@ const StoreSetupWizard = () => {
     });
 
   const finishSetup =
-    async () => {
-      if (
-        !user?.id
-      ) {
-        toast.error(
-          "Please sign in again.",
-        );
-
-        return;
-      }
-
-      if (
-        !cleanText(
-          identity.name,
-        ) ||
-        !cleanText(
-          identity.slug,
-        )
-      ) {
-        toast.error(
-          "Your business name and website address are required.",
-        );
-
-        return;
-      }
-
-      if (
-        !cleanText(
-          answers.offering,
-        )
-      ) {
-        toast.error(
-          "Tell us what your business offers.",
-        );
-
-        return;
-      }
-
-      const finalContent =
-        cleanGeneratedContent(
-          previewContent,
-        );
-
-      setGeneratedContent(
-        finalContent,
+  async () => {
+    if (!user?.id) {
+      toast.error(
+        "Please sign in again.",
       );
 
-      setSaving(true);
+      return;
+    }
 
-      try {
-        const cleanName =
-          cleanText(
-            identity.name,
-          );
+    if (
+      !cleanText(identity.name) ||
+      !cleanText(identity.slug)
+    ) {
+      toast.error(
+        "Your business name and website address are required.",
+      );
 
-        const cleanSlug =
-          generateSlug(
-            identity.slug,
-          );
+      return;
+    }
 
-        const cleanWhatsapp =
-          normalisePhone(
-            identity.whatsappNumber,
-          );
+    if (
+      !cleanText(
+        answers.offering,
+      )
+    ) {
+      toast.error(
+        "Tell us what your business offers.",
+      );
 
-        const cleanInstagram =
-          normaliseInstagram(
-            identity.instagramHandle,
-          );
+      return;
+    }
 
-        if (
-          !cleanSlug
-        ) {
-          throw new Error(
-            "Please enter a valid website address.",
-          );
-        }
+    const finalContent =
+      cleanGeneratedContent(
+        previewContent,
+      );
 
+    setGeneratedContent(
+      finalContent,
+    );
+
+    setSaving(true);
+
+    try {
+      const cleanName =
+        cleanText(
+          identity.name,
+        );
+
+      const cleanSlug =
+  generateSlug(
+    identity.slug ||
+      identity.name,
+  );
+
+      const cleanWhatsapp =
+        normalisePhone(
+          identity.whatsappNumber,
+        );
+
+      const cleanInstagram =
+        normaliseInstagram(
+          identity.instagramHandle,
+        );
+
+      if (!cleanSlug) {
+        throw new Error(
+          "Please enter a valid website address.",
+        );
+      }
+
+      /*
+       * If this setup already created the store during
+       * a previous Pro payment attempt, reuse it rather
+       * than creating a duplicate.
+       */
+      let targetStoreId =
+        storeId ||
+        existingStore?.id ||
+        null;
+
+      const {
+        data:
+          conflictingStore,
+        error:
+          conflictingStoreError,
+      } =
+        await supabase
+          .from("stores")
+          .select(
+            "id,user_id",
+          )
+          .eq(
+            "slug",
+            cleanSlug,
+          )
+          .neq(
+            "id",
+            targetStoreId ||
+              "00000000-0000-0000-0000-000000000000",
+          )
+          .maybeSingle();
+
+      if (
+        conflictingStoreError
+      ) {
+        throw conflictingStoreError;
+      }
+
+      if (
+        conflictingStore
+      ) {
+        toast.error(
+          "That website address is already in use. Please choose another one.",
+        );
+
+        setCurrentStepIndex(
+          steps.indexOf(
+            "identity",
+          ),
+        );
+
+        return;
+      }
+
+      /*
+       * Existing store - confirm ownership.
+       */
+      if (targetStoreId) {
         const {
           data:
-            conflictingStore,
+            ownershipCheck,
+          error:
+            ownershipError,
         } =
           await supabase
             .from("stores")
-            .select("id")
-            .eq(
-              "slug",
-              cleanSlug,
+            .select(
+              "id,user_id",
             )
-            .neq(
+            .eq(
               "id",
-              storeId ||
-                "00000000-0000-0000-0000-000000000000",
+              targetStoreId,
             )
             .maybeSingle();
 
         if (
-          conflictingStore
-        ) {
-          toast.error(
-            "That website address is already in use. Please choose another one.",
-          );
-
-          setCurrentStepIndex(
-            steps.indexOf(
-              "identity",
-            ),
-          );
-
-          setSaving(false);
-
-          return;
-        }
-
-        let targetStoreId =
-          storeId;
-
-        if (
-          targetStoreId
-        ) {
-          const {
-            data:
-              ownershipCheck,
-            error:
-              ownershipError,
-          } =
-            await supabase
-              .from("stores")
-              .select(
-                "id,user_id",
-              )
-              .eq(
-                "id",
-                targetStoreId,
-              )
-              .maybeSingle();
-
-          if (
-            ownershipError ||
-            !ownershipCheck
-          ) {
-            throw new Error(
-              "The store could not be found.",
-            );
-          }
-
-          if (
-            ownershipCheck.user_id !==
-            user.id
-          ) {
-            throw new Error(
-              "You do not have permission to update this store.",
-            );
-          }
-        } else {
-          const {
-            data:
-              createdStore,
-            error:
-              createError,
-          } =
-            await supabase
-              .from("stores")
-              .insert({
-                user_id:
-                  user.id,
-                name:
-                  cleanName,
-                slug:
-                  cleanSlug,
-                description:
-                  finalContent.shortDescription,
-                category:
-                  answers.category,
-                brand_color:
-                  answers.primaryColor,
-                instagram_handle:
-                  cleanInstagram ||
-                  null,
-                whatsapp_number:
-                  cleanWhatsapp ||
-                  null,
-                storefront_config:
-                  buildStorefrontConfig(
-                    finalContent,
-                  ),
-              } as any)
-              .select(
-                "id",
-              )
-              .single();
-
-          if (
-            createError
-          ) {
-            throw createError;
-          }
-
-          targetStoreId =
-            createdStore.id;
-        }
-
-        if (
-          !targetStoreId
+          ownershipError ||
+          !ownershipCheck
         ) {
           throw new Error(
-            "The store could not be created.",
+            "The store could not be found.",
           );
         }
 
-        setUploadingLogo(
-          Boolean(
-            logoFile,
-          ),
-        );
-
-        const logoUrl =
-          await uploadLogoIfNeeded(
-            targetStoreId,
+        if (
+          ownershipCheck.user_id !==
+          user.id
+        ) {
+          throw new Error(
+            "You do not have permission to update this store.",
           );
-
-        setUploadingLogo(
-          false,
-        );
-
-        const config =
-          buildStorefrontConfig(
-            finalContent,
-          );
-
+        }
+      } else {
+        /*
+         * New store - create it once.
+         */
         const {
+          data:
+            createdStore,
           error:
-            updateError,
+            createError,
         } =
           await supabase
             .from("stores")
-            .update({
+            .insert({
+              user_id:
+                user.id,
               name:
                 cleanName,
               slug:
@@ -3150,8 +3562,6 @@ const StoreSetupWizard = () => {
                 finalContent.shortDescription,
               category:
                 answers.category,
-              logo_url:
-                logoUrl,
               brand_color:
                 answers.primaryColor,
               instagram_handle:
@@ -3161,31 +3571,64 @@ const StoreSetupWizard = () => {
                 cleanWhatsapp ||
                 null,
               storefront_config:
-                config,
+                buildStorefrontConfig(
+                  finalContent,
+                ),
+              is_active:
+                true,
             } as any)
-            .eq(
+            .select(
               "id",
-              targetStoreId,
             )
-            .eq(
-              "user_id",
-              user.id,
-            );
+            .single();
 
-        if (
-          updateError
-        ) {
-          throw updateError;
+        if (createError) {
+          throw createError;
         }
 
-        await clearDraft();
+        targetStoreId =
+          createdStore.id;
+      }
 
-        setExistingStore(
-          (current) => ({
-            id:
-              targetStoreId!,
-            user_id:
-              user.id,
+      if (!targetStoreId) {
+        throw new Error(
+          "The store could not be created.",
+        );
+      }
+
+      /*
+       * Upload logo only after we have a real store ID.
+       */
+      setUploadingLogo(
+        Boolean(
+          logoFile,
+        ),
+      );
+
+      const logoUrl =
+        await uploadLogoIfNeeded(
+          targetStoreId,
+        );
+
+      setUploadingLogo(
+        false,
+      );
+
+      const config =
+        buildStorefrontConfig(
+          finalContent,
+        );
+
+      /*
+       * Save the finished website.
+       */
+      const {
+        error:
+          updateError,
+      } =
+        await supabase
+          .from("stores")
+          .update({
             name:
               cleanName,
             slug:
@@ -3206,8 +3649,290 @@ const StoreSetupWizard = () => {
               null,
             storefront_config:
               config,
-            ...current,
+            is_active:
+              true,
+          } as any)
+          .eq(
+            "id",
+            targetStoreId,
+          )
+          .eq(
+            "user_id",
+            user.id,
+          );
+
+      if (updateError) {
+        throw updateError;
+      }
+    if (
+  answers.businessModel === "service" &&
+  Array.isArray(finalContent.services) &&
+  finalContent.services.length > 0
+) {
+  const {
+    count: existingServiceCount,
+    error: serviceCountError,
+  } = await supabase
+    .from("services")
+    .select("id", {
+      count: "exact",
+      head: true,
+    })
+    .eq(
+      "store_id",
+      targetStoreId,
+    );
+
+  if (serviceCountError) {
+    throw serviceCountError;
+  }
+
+  if ((existingServiceCount || 0) === 0) {
+    const serviceRows =
+      finalContent.services
+        .filter(
+          (service) =>
+            service?.title?.trim(),
+        )
+        .map(
+          (service, index) => ({
+            store_id:
+              targetStoreId,
+
+            name:
+              service.title.trim(),
+
+            slug:
+              generateSlug(
+                service.title,
+              ) ||
+              `service-${index + 1}`,
+
+            short_description:
+              service.description?.trim() ||
+              null,
+
+            description:
+              service.description?.trim() ||
+              null,
+
+            pricing_type:
+              "quote",
+
+            price:
+              null,
+
+            service_area:
+              cleanText(
+                identity.serviceArea,
+              ) ||
+              null,
+
+            duration_minutes:
+              null,
+
+            cta_type:
+              "enquire",
+
+            is_featured:
+              index === 0,
+
+            is_active:
+              true,
+
+            display_order:
+              index,
           }),
+        );
+
+    const {
+      error: serviceInsertError,
+    } = await supabase
+      .from("services")
+      .insert(
+        serviceRows as any,
+      );
+
+    if (serviceInsertError) {
+      throw serviceInsertError;
+    }
+  }
+}
+
+/*
+ * Keep the newly-created store ID in component
+ * state. This is especially important if Paystack
+ * initialization fails and the seller retries.
+ */
+setExistingStore(
+        (current) => ({
+          ...current,
+          id:
+            targetStoreId!,
+          user_id:
+            user.id,
+          name:
+            cleanName,
+          slug:
+            cleanSlug,
+          description:
+            finalContent.shortDescription,
+          category:
+            answers.category,
+          logo_url:
+            logoUrl,
+          brand_color:
+            answers.primaryColor,
+          instagram_handle:
+            cleanInstagram ||
+            null,
+          whatsapp_number:
+            cleanWhatsapp ||
+            null,
+          storefront_config:
+            config,
+        }),
+      );
+
+      /*
+       * Check whether this store already has
+       * a subscription record.
+       */
+      const {
+        data:
+          existingSubscription,
+        error:
+          subscriptionLookupError,
+      } =
+        await supabase
+          .from(
+            "subscriptions",
+          )
+          .select(
+            "id,plan,is_active",
+          )
+          .eq(
+            "store_id",
+            targetStoreId,
+          )
+          .maybeSingle();
+
+      if (
+        subscriptionLookupError
+      ) {
+        throw subscriptionLookupError;
+      }
+
+      /*
+       * FREE PLAN
+       *
+       * Create or update the subscription immediately.
+       */
+      if (
+        selectedPlan ===
+        "free"
+      ) {
+        if (
+          existingSubscription
+        ) {
+          const {
+            error:
+              freeUpdateError,
+          } =
+            await supabase
+              .from(
+                "subscriptions",
+              )
+              .update({
+                plan:
+                  "free",
+                is_active:
+                  true,
+                updated_at:
+                  new Date().toISOString(),
+              } as any)
+              .eq(
+                "store_id",
+                targetStoreId,
+              );
+
+          if (
+            freeUpdateError
+          ) {
+            throw freeUpdateError;
+          }
+        } else {
+          const {
+            error:
+              freeInsertError,
+          } =
+            await supabase
+              .from(
+                "subscriptions",
+              )
+              .insert({
+                store_id:
+                  targetStoreId,
+                plan:
+                  "free",
+                is_active:
+                  true,
+              } as any);
+
+          if (
+            freeInsertError
+          ) {
+            throw freeInsertError;
+          }
+        }
+
+        await clearDraft();
+
+        /*
+         * Change the browser address without causing
+         * React Router to reload the setup wizard.
+         */
+        window.history.replaceState(
+          window.history.state,
+          "",
+          `/store-setup-wizard?storeId=${targetStoreId}`,
+        );
+
+        setCurrentStepIndex(
+          steps.indexOf(
+            "complete",
+          ),
+        );
+
+        toast.success(
+          "Your website is ready.",
+        );
+
+        window.scrollTo({
+          top: 0,
+          behavior: "smooth",
+        });
+
+        return;
+      }
+
+      /*
+       * PRO PLAN
+       *
+       * If this store is already an active Pro store,
+       * do not charge the seller again.
+       */
+      if (
+        existingSubscription?.plan ===
+          "pro" &&
+        existingSubscription?.is_active
+      ) {
+        await clearDraft();
+
+        window.history.replaceState(
+          window.history.state,
+          "",
+          `/store-setup-wizard?storeId=${targetStoreId}`,
         );
 
         setCurrentStepIndex(
@@ -3221,25 +3946,74 @@ const StoreSetupWizard = () => {
             ? "Your website has been updated."
             : "Your website is ready.",
         );
-      } catch (
-        error
-      ) {
-        console.error(
-          error,
+
+        return;
+      }
+
+      /*
+       * New Pro subscription - initialize Paystack.
+       *
+       * Pro is NOT activated here. The payment
+       * confirmation/webhook must activate it.
+       */
+      const {
+        data:
+          paymentData,
+        error:
+          paymentError,
+      } =
+        await supabase.functions.invoke(
+          "initialize-payment",
+          {
+            body: {
+              store_id:
+                targetStoreId,
+              callback_url:
+                `${window.location.origin}/store/${cleanSlug}?payment=success`,
+            },
+          },
         );
 
-        toast.error(
-          error instanceof Error
-            ? error.message
-            : "Your website could not be saved.",
-        );
-      } finally {
-        setSaving(false);
-        setUploadingLogo(
-          false,
+      if (paymentError) {
+        throw paymentError;
+      }
+
+      if (
+        !paymentData
+          ?.authorization_url
+      ) {
+        throw new Error(
+          "Paystack did not return a payment link.",
         );
       }
-    };
+
+      /*
+       * Only clear the draft after Paystack has
+       * successfully returned a checkout URL.
+       */
+      await clearDraft();
+
+      window.location.href =
+        paymentData.authorization_url;
+    } catch (error) {
+      console.error(
+        "Store setup error:",
+        error,
+      );
+
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Your website could not be saved.",
+      );
+    } finally {
+      setSaving(false);
+
+      setUploadingLogo(
+        false,
+      );
+    }
+  };
 
   const resetWizard =
     async () => {
@@ -3285,149 +4059,180 @@ const StoreSetupWizard = () => {
         0,
       );
     };
-      const renderIdentity =
-    () => (
+     const renderIdentity = () => (
+  <div>
+    <StepHeading
+      eyebrow="Business basics"
+      title="Tell Storvo about your business"
+      description="Add the essentials and choose how customers buy from or engage with your business."
+    />
+
+    <div className="grid gap-5 lg:grid-cols-2">
       <div>
-        <StepHeading
-          eyebrow="Business details"
-          title="Start with the basics"
-          description="Tell Storvo who you are. We will use this information to shape your website."
+        <label className="text-sm font-bold text-foreground">
+          Business name
+        </label>
+
+        <input
+          value={identity.name}
+          onChange={(event) =>
+            updateIdentity(
+              "name",
+              event.target.value,
+            )
+          }
+          placeholder="e.g. Plum n Peaches Events"
+          className="mt-2 h-12 w-full rounded-xl border border-border bg-background px-4 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
         />
+      </div>
 
-        <div className="grid gap-5 lg:grid-cols-2">
-          <div>
-            <label className="text-sm font-bold text-foreground">
-              Business name
-            </label>
+      <div>
+        <label className="text-sm font-bold text-foreground">
+          Website address
+        </label>
 
-            <input
-              value={
-                identity.name
-              }
-              onChange={(
-                event,
-              ) =>
-                updateIdentity(
-                  "name",
-                  event.target
-                    .value,
-                )
-              }
-              placeholder="e.g. Plum n Peaches Events"
-              className="mt-2 h-12 w-full rounded-xl border border-border bg-background px-4 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
-            />
-          </div>
+        <div className="mt-2 flex h-12 overflow-hidden rounded-xl border border-border bg-background focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/10">
+          <span className="flex items-center border-r border-border bg-muted px-3 text-xs text-muted-foreground">
+            storvo.app/
+          </span>
 
-          <div>
-            <label className="text-sm font-bold text-foreground">
-              Website address
-            </label>
+          <input
+            value={identity.slug}
+            onChange={(event) => {
+              setSlugTouched(true);
 
-            <div className="mt-2 flex h-12 overflow-hidden rounded-xl border border-border bg-background focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/10">
-              <span className="flex items-center border-r border-border bg-muted px-3 text-xs text-muted-foreground">
-                storvo.app/
-              </span>
-
-              <input
-                value={
-                  identity.slug
-                }
-                onChange={(
-                  event,
-                ) => {
-                  setSlugTouched(
-                    true,
-                  );
-
-                  updateIdentity(
-                    "slug",
-                    generateSlug(
-                      event.target
-                        .value,
-                    ),
-                  );
-                }}
-                placeholder="your-business"
-                className="min-w-0 flex-1 bg-transparent px-3 text-sm text-foreground outline-none"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="text-sm font-bold text-foreground">
-              WhatsApp number
-            </label>
-
-            <input
-              value={
-                identity.whatsappNumber
-              }
-              onChange={(
-                event,
-              ) =>
-                updateIdentity(
-                  "whatsappNumber",
-                  event.target
-                    .value,
-                )
-              }
-              placeholder="+234..."
-              className="mt-2 h-12 w-full rounded-xl border border-border bg-background px-4 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
-            />
-          </div>
-
-          <div>
-            <label className="text-sm font-bold text-foreground">
-              Instagram handle
-            </label>
-
-            <input
-              value={
-                identity.instagramHandle
-              }
-              onChange={(
-                event,
-              ) =>
-                updateIdentity(
-                  "instagramHandle",
-                  event.target
-                    .value,
-                )
-              }
-              placeholder="@yourbusiness"
-              className="mt-2 h-12 w-full rounded-xl border border-border bg-background px-4 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
-            />
-          </div>
-
-          <div className="lg:col-span-2">
-            <label className="text-sm font-bold text-foreground">
-              Service area or location
-            </label>
-
-            <input
-              value={
-                identity.serviceArea
-              }
-              onChange={(
-                event,
-              ) =>
-                updateIdentity(
-                  "serviceArea",
-                  event.target
-                    .value,
-                )
-              }
-              placeholder="e.g. Lagos, Nigeria or London and surrounding areas"
-              className="mt-2 h-12 w-full rounded-xl border border-border bg-background px-4 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
-            />
-
-            <p className="mt-2 text-xs leading-5 text-muted-foreground">
-              Optional. Useful for service businesses and businesses serving specific locations.
-            </p>
-          </div>
+              updateIdentity(
+                "slug",
+                generateSlug(
+                  event.target.value,
+                ),
+              );
+            }}
+            placeholder="your-business"
+            className="min-w-0 flex-1 bg-transparent px-3 text-sm text-foreground outline-none"
+          />
         </div>
       </div>
-    );
+
+      <div>
+        <label className="text-sm font-bold text-foreground">
+          WhatsApp number
+        </label>
+
+        <input
+          value={identity.whatsappNumber}
+          onChange={(event) =>
+            updateIdentity(
+              "whatsappNumber",
+              event.target.value,
+            )
+          }
+          placeholder="+234..."
+          className="mt-2 h-12 w-full rounded-xl border border-border bg-background px-4 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+        />
+      </div>
+
+      <div>
+        <label className="text-sm font-bold text-foreground">
+          Instagram handle
+        </label>
+
+        <input
+          value={identity.instagramHandle}
+          onChange={(event) =>
+            updateIdentity(
+              "instagramHandle",
+              event.target.value,
+            )
+          }
+          placeholder="@yourbusiness"
+          className="mt-2 h-12 w-full rounded-xl border border-border bg-background px-4 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+        />
+      </div>
+
+      <div className="lg:col-span-2">
+        <label className="text-sm font-bold text-foreground">
+          Location or service area
+        </label>
+
+        <input
+          value={identity.serviceArea}
+          onChange={(event) =>
+            updateIdentity(
+              "serviceArea",
+              event.target.value,
+            )
+          }
+          placeholder="e.g. Lagos, Nigeria or London and surrounding areas"
+          className="mt-2 h-12 w-full rounded-xl border border-border bg-background px-4 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+        />
+
+        <p className="mt-2 text-xs leading-5 text-muted-foreground">
+          Optional. Add where your business operates or the areas you serve.
+        </p>
+      </div>
+    </div>
+
+    <div className="mt-10 border-t border-border pt-8">
+      <div className="mb-5">
+        <p className="text-xs font-black uppercase tracking-[0.16em] text-primary">
+          Business type
+        </p>
+
+        <h3 className="mt-2 text-2xl font-black tracking-tight text-foreground">
+          How do customers buy from you?
+        </h3>
+
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
+          Choose the option that best describes your business. Storvo will adapt your website and dashboard around this choice.
+        </p>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        {businessModels.map((model) => (
+          <SelectionCard
+            key={model.value}
+            selected={
+              answers.businessModel ===
+              model.value
+            }
+            title={model.title}
+            description={
+              model.description
+            }
+            icon={model.icon}
+            onClick={() => {
+              const firstCategory =
+                categoryOptions[
+                  model.value
+                ][0]?.value || "";
+
+              setAnswers((current) => ({
+                ...current,
+                businessModel:
+                  model.value,
+                category:
+                  firstCategory,
+                primaryAction:
+                  actionOptions[
+                    model.value
+                  ][0] || "",
+                secondaryAction:
+                  actionOptions[
+                    model.value
+                  ][1] ||
+                  actionOptions[
+                    model.value
+                  ][0] ||
+                  "",
+              }));
+            }}
+          />
+        ))}
+      </div>
+    </div>
+  </div>
+);
 
   const renderBusinessModel =
     () => (
@@ -3496,29 +4301,46 @@ const StoreSetupWizard = () => {
       </div>
     );
 
-  const renderCategory =
-    () => (
-      <div>
-        <StepHeading
-          eyebrow="Business category"
-          title="Choose the closest category"
-          description="This helps Storvo understand the language, structure and content your website should use."
-        />
+ const renderCategory = () => {
+  const isService =
+    answers.businessModel === "service";
 
-        <div className="grid gap-4 md:grid-cols-2">
+  const isDigital =
+    answers.businessModel === "digital";
+
+  return (
+    <div>
+      <StepHeading
+        eyebrow="What you offer"
+        title={
+          isService
+            ? "What services do you provide?"
+            : isDigital
+              ? "What digital products do you sell?"
+              : "What products do you sell?"
+        }
+        description="Choose the closest category, then tell Storvo what customers can buy, book or enquire about."
+      />
+
+      <div>
+        <p className="text-sm font-bold text-foreground">
+          Choose your category
+        </p>
+
+        <p className="mt-1 text-sm leading-6 text-muted-foreground">
+          Pick the closest match. Storvo will use this to understand the language and structure your website needs.
+        </p>
+
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
           {currentCategoryOptions.map(
             (category) => (
               <SelectionCard
-                key={
-                  category.value
-                }
+                key={category.value}
                 selected={
                   answers.category ===
                   category.value
                 }
-                title={
-                  category.label
-                }
+                title={category.label}
                 description={
                   category.description
                 }
@@ -3533,115 +4355,322 @@ const StoreSetupWizard = () => {
           )}
         </div>
       </div>
-    );
 
-  const renderOffering =
-    () => {
-      const isService =
-        answers.businessModel ===
-        "service";
+      <div className="mt-10 border-t border-border pt-8">
+        <div className="mb-5">
+          <p className="text-sm font-bold text-foreground">
+            {isService
+              ? "Your main services"
+              : isDigital
+                ? "Your main digital products"
+                : "Your main products"}
+          </p>
 
-      const isDigital =
-        answers.businessModel ===
-        "digital";
-
-      return (
-        <div>
-          <StepHeading
-            eyebrow="Your offer"
-            title={
-              isService
-                ? "What services do you offer?"
-                : isDigital
-                  ? "What digital products do you offer?"
-                  : "What products do you sell?"
-            }
-            description={
-              isService
-                ? "List the main services customers can enquire about or book. You can separate them with commas or put each one on a new line."
-                : isDigital
-                  ? "List the digital products, resources or learning materials customers can access."
-                  : "Describe the main products or product categories customers will find in your store."
-            }
-          />
-
-          <textarea
-            value={
-              answers.offering
-            }
-            onChange={(
-              event,
-            ) =>
-              updateAnswer(
-                "offering",
-                event.target
-                  .value,
-              )
-            }
-            placeholder={
-              isService
-                ? "e.g. Event planning, event coordination, wedding planning, décor and venue sourcing"
-                : isDigital
-                  ? "e.g. E-books, business templates, recorded courses and downloadable guides"
-                  : "e.g. Women's clothing, handbags, footwear and accessories"
-            }
-            rows={8}
-            className="w-full resize-none rounded-2xl border border-border bg-background px-4 py-4 text-sm leading-7 text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
-          />
-
-          <div className="mt-4 rounded-2xl border border-border bg-muted/40 p-4">
-            <p className="text-sm font-bold text-foreground">
-              Selected category
-            </p>
-
-            <p className="mt-1 text-sm text-muted-foreground">
-              {getCategoryLabel(
-                answers.businessModel,
-                answers.category,
-              )}
-            </p>
-          </div>
+          <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
+            {isService
+              ? "List the main services customers can enquire about or book. Keep it simple - Storvo will turn your answer into polished website content."
+              : isDigital
+                ? "List the main digital resources customers can buy or access. Storvo will use these to build your website content."
+                : "List the main products or product categories customers will find in your store. Storvo will turn this into stronger website copy."}
+          </p>
         </div>
-      );
-    };
-
-  const renderAudience =
-    () => (
-      <div>
-        <StepHeading
-          eyebrow="Ideal customer"
-          title="Who do you want to attract?"
-          description="Describe the people, families, organisations or customers your business is mainly for."
-        />
 
         <textarea
-          value={
-            answers.targetAudience
-          }
-          onChange={(
-            event,
-          ) =>
+          value={answers.offering}
+          onChange={(event) =>
             updateAnswer(
-              "targetAudience",
-              event.target
-                .value,
+              "offering",
+              event.target.value,
             )
           }
           placeholder={
-            answers.businessModel ===
-            "service"
+            isService
+              ? "e.g. Event planning, wedding coordination, vendor sourcing, corporate events"
+              : isDigital
+                ? "e.g. E-books, business templates, recorded courses, downloadable guides"
+                : "e.g. Women's clothing, handbags, footwear, accessories"
+          }
+          rows={6}
+          className="w-full resize-none rounded-2xl border border-border bg-background px-4 py-4 text-sm leading-7 text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+        />
+<div className="mt-5">
+  <p className="text-sm font-bold text-foreground">
+    Quick suggestions
+  </p>
+
+  <p className="mt-1 text-sm leading-6 text-muted-foreground">
+    Tap any that apply. You can still edit the wording afterwards.
+  </p>
+
+  <div className="mt-3 flex flex-wrap gap-2">
+    {(
+      offeringSuggestions[
+        answers.businessModel
+      ]?.[answers.category] || []
+    ).map((suggestion) => {
+      const currentItems =
+        answers.offering
+          .split(",")
+          .map((item) =>
+            item.trim(),
+          )
+          .filter(Boolean);
+
+      const isSelected =
+        currentItems.some(
+          (item) =>
+            item.toLowerCase() ===
+            suggestion.toLowerCase(),
+        );
+
+      return (
+        <button
+          key={suggestion}
+          type="button"
+          onClick={() => {
+            const nextItems =
+              isSelected
+                ? currentItems.filter(
+                    (item) =>
+                      item.toLowerCase() !==
+                      suggestion.toLowerCase(),
+                  )
+                : [
+                    ...currentItems,
+                    suggestion,
+                  ];
+
+            updateAnswer(
+              "offering",
+              nextItems.join(", "),
+            );
+          }}
+          className={`rounded-full border px-3 py-2 text-xs font-semibold transition ${
+            isSelected
+              ? "border-primary bg-primary text-primary-foreground"
+              : "border-border bg-card text-foreground hover:border-primary hover:text-primary"
+          }`}
+        >
+          {isSelected ? "✓ " : ""}
+          {suggestion}
+        </button>
+      );
+    })}
+  </div>
+</div>
+        <div className="mt-4 rounded-2xl border border-border bg-muted/40 p-4">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">
+            Selected category
+          </p>
+
+          <p className="mt-1 text-sm font-semibold text-foreground">
+            {getCategoryLabel(
+              answers.businessModel,
+              answers.category,
+            )}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+ const renderAudience = () => {
+  const currentAudienceItems =
+    answers.targetAudience
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+
+  const currentDifferenceItems =
+    answers.uniqueSellingPoint
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+
+  const currentAudienceSuggestions =
+    audienceSuggestions[
+      answers.businessModel
+    ]?.[answers.category] || [];
+
+  return (
+    <div>
+      <StepHeading
+        eyebrow="Your customers"
+        title="Who are you trying to reach?"
+        description="Tell Storvo who your business is mainly for and what makes people choose you."
+      />
+
+      <div>
+        <label className="text-sm font-bold text-foreground">
+          Ideal customers
+        </label>
+
+        <p className="mt-1 text-sm leading-6 text-muted-foreground">
+          Describe the people, families, organisations or customers your business is mainly for.
+        </p>
+
+        <textarea
+          value={answers.targetAudience}
+          onChange={(event) =>
+            updateAnswer(
+              "targetAudience",
+              event.target.value,
+            )
+          }
+          placeholder={
+            answers.businessModel === "service"
               ? "e.g. Busy families, working professionals and organisations looking for dependable support"
-              : answers.businessModel ===
-                  "digital"
+              : answers.businessModel === "digital"
                 ? "e.g. Small business owners and professionals who want practical resources they can use immediately"
                 : "e.g. Women aged 25 to 45 who want stylish, affordable everyday fashion"
           }
-          rows={7}
+          rows={5}
+          className="mt-3 w-full resize-none rounded-2xl border border-border bg-background px-4 py-4 text-sm leading-7 text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+        />
+
+        {currentAudienceSuggestions.length > 0 ? (
+          <div className="mt-5">
+            <p className="text-sm font-bold text-foreground">
+              Quick audience ideas
+            </p>
+
+            <p className="mt-1 text-sm leading-6 text-muted-foreground">
+              Tap any that apply - they’ll be added automatically. Tap again to remove.
+            </p>
+
+            <div className="mt-3 flex flex-wrap gap-2">
+              {currentAudienceSuggestions.map(
+                (suggestion) => {
+                  const isSelected =
+                    currentAudienceItems.some(
+                      (item) =>
+                        item.toLowerCase() ===
+                        suggestion.toLowerCase(),
+                    );
+
+                  return (
+                    <button
+                      key={suggestion}
+                      type="button"
+                      onClick={() => {
+                        const nextItems =
+                          isSelected
+                            ? currentAudienceItems.filter(
+                                (item) =>
+                                  item.toLowerCase() !==
+                                  suggestion.toLowerCase(),
+                              )
+                            : [
+                                ...currentAudienceItems,
+                                suggestion,
+                              ];
+
+                        updateAnswer(
+                          "targetAudience",
+                          nextItems.join(", "),
+                        );
+                      }}
+                      className={`rounded-full border px-3 py-2 text-xs font-semibold transition ${
+                        isSelected
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border bg-card text-foreground hover:border-primary hover:text-primary"
+                      }`}
+                    >
+                      {isSelected ? "✓ " : ""}
+                      {suggestion}
+                    </button>
+                  );
+                },
+              )}
+            </div>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="mt-10 border-t border-border pt-8">
+        <div className="mb-5">
+          <p className="text-sm font-bold text-foreground">
+            Why should customers choose you?
+          </p>
+
+          <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
+            Add what makes your business stand out. Storvo will use this to shape your positioning and website copy.
+          </p>
+        </div>
+
+        <textarea
+          value={answers.uniqueSellingPoint}
+          onChange={(event) =>
+            updateAnswer(
+              "uniqueSellingPoint",
+              event.target.value,
+            )
+          }
+          placeholder="e.g. Personal service, fast response, clear communication and close attention to detail"
+          rows={5}
           className="w-full resize-none rounded-2xl border border-border bg-background px-4 py-4 text-sm leading-7 text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
         />
-      </div>
-    );
 
+        <div className="mt-5">
+          <p className="text-sm font-bold text-foreground">
+            Need inspiration?
+          </p>
+
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">
+            Tap any that apply - they’ll be added automatically. Tap again to remove.
+          </p>
+
+          <div className="mt-3 flex flex-wrap gap-2">
+            {differenceSuggestions[
+              answers.businessModel
+            ].map((suggestion) => {
+              const isSelected =
+                currentDifferenceItems.some(
+                  (item) =>
+                    item.toLowerCase() ===
+                    suggestion.toLowerCase(),
+                );
+
+              return (
+                <button
+                  key={suggestion}
+                  type="button"
+                  onClick={() => {
+                    const nextItems =
+                      isSelected
+                        ? currentDifferenceItems.filter(
+                            (item) =>
+                              item.toLowerCase() !==
+                              suggestion.toLowerCase(),
+                          )
+                        : [
+                            ...currentDifferenceItems,
+                            suggestion,
+                          ];
+
+                    updateAnswer(
+                      "uniqueSellingPoint",
+                      nextItems.join(", "),
+                    );
+                  }}
+                  className={`rounded-full border px-3 py-2 text-xs font-semibold transition ${
+                    isSelected
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-card text-foreground hover:border-primary hover:text-primary"
+                  }`}
+                >
+                  {isSelected ? "✓ " : ""}
+                  {suggestion}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
   const renderDifference =
     () => (
       <div>
@@ -3980,7 +5009,8 @@ const StoreSetupWizard = () => {
             </p>
 
             <div className="mt-3 grid gap-3">
-              {brandStyles.map(
+               
+ {brandStyles.map(
                 (style) => (
                   <button
                     key={
@@ -4236,10 +5266,10 @@ const StoreSetupWizard = () => {
               type="button"
               onClick={() =>
                 setCurrentStepIndex(
-                  steps.indexOf(
-                    "offering",
-                  ),
-                )
+  steps.indexOf(
+    "category",
+  ),
+)
               }
               className="w-full rounded-xl border border-border bg-card px-4 py-3 text-sm font-bold text-foreground transition hover:bg-accent"
             >

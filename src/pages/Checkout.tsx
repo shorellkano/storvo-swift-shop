@@ -83,10 +83,22 @@ const [selectedPaymentMethod, setSelectedPaymentMethod] =
     );
   }
 
-  const cartTotal = cart.reduce((sum: number, item: any) => sum + Number(item.product.price) * item.quantity, 0);
-  const deliveryFee = store?.delivery_fee ? Number(store.delivery_fee) : 0;
-  const orderTotal = cartTotal + deliveryFee;
+ const hasPhysicalItems = cart.some(
+  (i: any) => i.product.product_type !== "digital",
+);
 
+const cartTotal = cart.reduce(
+  (sum: number, item: any) =>
+    sum + Number(item.product.price) * item.quantity,
+  0,
+);
+
+const deliveryFee =
+  hasPhysicalItems && store?.delivery_fee
+    ? Number(store.delivery_fee)
+    : 0;
+
+const orderTotal = cartTotal + deliveryFee;
   const formatCurrency = (amount: number) =>
     new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" }).format(amount);
 
@@ -512,7 +524,6 @@ const [selectedPaymentMethod, setSelectedPaymentMethod] =
   }
 
   const brandColor = store.brand_color || "#6366F1";
-  const hasPhysicalItems = cart.some((i: any) => i.product.product_type !== "digital");
 
   return (
     <div className="min-h-screen bg-background py-8 px-4">

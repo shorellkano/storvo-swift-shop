@@ -18,9 +18,14 @@ import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import storvoLogo from "@/assets/storvo-logo.png";
+type BusinessModel =
+  | "product"
+  | "service"
+  | "digital";
 
 type StoreContactFooterProps = {
   storeName: string;
+  businessModel?: BusinessModel;
   storeSlug: string;
   logoUrl?: string | null;
   brandColor: string;
@@ -219,6 +224,7 @@ const displaySocialValue = (
 const StoreContactFooter = ({
   storeName,
   storeSlug,
+  businessModel = "product",
   logoUrl,
   brandColor,
   accentColor = brandColor,
@@ -347,35 +353,51 @@ const StoreContactFooter = ({
   );
 
   const legalLinks = [
-    {
-      label: "Privacy Policy",
-      path: `/store/${storeSlug}/privacy`,
-      visible: true,
-    },
-    {
-      label: "Terms and Conditions",
-      path: `/store/${storeSlug}/terms`,
-      visible: true,
-    },
-    {
-      label: "Returns and Refunds",
-      path: `/store/${storeSlug}/refunds`,
-      visible: showReturnsPolicy,
-    },
-    {
-      label: "Delivery Policy",
-      path: `/store/${storeSlug}/delivery`,
-      visible: showDeliveryPolicy,
-    },
-    {
-      label: "Cookie Policy",
-      path: `/store/${storeSlug}/cookies`,
-      visible: true,
-    },
-  ].filter(
-    (item) =>
-      item.visible,
-  );
+  {
+    label: "Privacy Policy",
+    path: `/store/${storeSlug}/privacy`,
+    visible: true,
+  },
+  {
+    label: "Terms and Conditions",
+    path: `/store/${storeSlug}/terms`,
+    visible: true,
+  },
+  {
+    label:
+      businessModel === "digital"
+        ? "Refund Policy"
+        : "Returns and Refunds",
+    path: `/store/${storeSlug}/refunds`,
+    visible:
+      businessModel === "product" ||
+      businessModel === "digital",
+  },
+  {
+    label: "Delivery Policy",
+    path: `/store/${storeSlug}/delivery`,
+    visible:
+      businessModel === "product",
+  },
+  {
+    label: "Digital Access Policy",
+    path: `/store/${storeSlug}/digital-access`,
+    visible:
+      businessModel === "digital",
+  },
+  {
+    label: "Cancellation Policy",
+    path: `/store/${storeSlug}/cancellations`,
+    visible:
+      businessModel === "service",
+  },
+  {
+    label: "Cookie Policy",
+    path: `/store/${storeSlug}/cookies`,
+    visible: true,
+  },
+].filter((item) => item.visible);
+  
     return (
     <>
       <section

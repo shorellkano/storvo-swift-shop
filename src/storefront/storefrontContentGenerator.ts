@@ -829,73 +829,194 @@ const createGenericServiceDescription = (
   }
 };
 
-const deduplicateServices = (
-  services: ServiceCard[],
+const normaliseServiceTitle = (
+  value: string,
+) =>
+  value
+    .toLowerCase()
+    .replace(
+      /\b(and|the|a|an|for|of|services?|support)\b/g,
+      " ",
+    )
+    .replace(
+      /[^a-z0-9]+/g,
+      " ",
+    )
+    .replace(
+      /\s+/g,
+      " ",
+    )
+    .trim();
+
+const getServiceWords = (
+  value: string,
+) =>
+  new Set(
+    normaliseServiceTitle(
+      value,
+    )
+      .split(" ")
+      .filter(
+        (word) =>
+          word.length > 2,
+      ),
+  );
+
+const servicesOverlap = (
+  first: string,
+  second: string,
 ) => {
-  const seen =
-    new Set<string>();
+  const firstNormalised =
+    normaliseServiceTitle(
+      first,
+    );
 
-  return services.filter(
-    (service) => {
-      const key =
-        service.title
-          .toLowerCase()
-          .replace(
-            /[^a-z0-9]/g,
-            "",
-          );
+  const secondNormalised =
+    normaliseServiceTitle(
+      second,
+    );
 
-      if (
-        !key ||
-        seen.has(key)
-      ) {
-        return false;
-      }
+  if (
+    !firstNormalised ||
+    !secondNormalised
+  ) {
+    return false;
+  }
 
-      seen.add(key);
-      return true;
-    },
+  if (
+    firstNormalised ===
+    secondNormalised
+  ) {
+    return true;
+  }
+
+  if (
+    firstNormalised.includes(
+      secondNormalised,
+    ) ||
+    secondNormalised.includes(
+      firstNormalised,
+    )
+  ) {
+    return true;
+  }
+
+  const firstWords =
+    getServiceWords(first);
+
+  const secondWords =
+    getServiceWords(second);
+
+  if (
+    firstWords.size === 0 ||
+    secondWords.size === 0
+  ) {
+    return false;
+  }
+
+  const sharedWords =
+    [...firstWords].filter(
+      (word) =>
+        secondWords.has(word),
+    );
+
+  const smallerSetSize =
+    Math.min(
+      firstWords.size,
+      secondWords.size,
+    );
+
+  return (
+    sharedWords.length /
+      smallerSetSize >=
+    0.75
   );
 };
 
+const deduplicateServices = (
+  services: ServiceCard[],
+) => {
+  const unique:
+    ServiceCard[] = [];
+
+  services.forEach(
+    (service) => {
+      const alreadyExists =
+        unique.some(
+          (existing) =>
+            servicesOverlap(
+              existing.title,
+              service.title,
+            ),
+        );
+
+      if (
+        !alreadyExists
+      ) {
+        unique.push(
+          service,
+        );
+      }
+    },
+  );
+
+  return unique;
+};
+
+ 
 export const extractStructuredServices = (
   offering: string,
   category: string,
 ): ServiceCard[] => {
-  let aliasMatches:
-    ServiceCard[] = [];
+  let aliasMatches: ServiceCard[] = [];
 
-  if (
-    category === "events"
-  ) {
-    aliasMatches =
-      findAliasServices(
-        offering,
-        EVENT_SERVICE_ALIASES,
-      );
+  let aliases: Array<{
+    phrases: string[];
+    title: string;
+    description: string;
+  }> = [];
+
+  if (category === "events") {
+    aliases = EVENT_SERVICE_ALIASES;
   } else if (
-    category ===
-    "care-staffing"
+    category === "care-staffing"
   ) {
-    aliasMatches =
-      findAliasServices(
-        offering,
-        CARE_SERVICE_ALIASES,
-      );
+    aliases = CARE_SERVICE_ALIASES;
   } else if (
     category === "cleaning"
   ) {
+    aliases = CLEANING_SERVICE_ALIASES;
+  }
+
+  if (aliases.length > 0) {
     aliasMatches =
       findAliasServices(
         offering,
-        CLEANING_SERVICE_ALIASES,
+        aliases,
       );
   }
 
+  const matchedAliasPhrases =
+    aliases
+      .filter((alias) =>
+        alias.phrases.some((phrase) =>
+          offering
+            .toLowerCase()
+            .includes(
+              phrase.toLowerCase(),
+            ),
+        ),
+      )
+      .flatMap(
+        (alias) =>
+          alias.phrases,
+      )
+      .map((phrase) =>
+        phrase.toLowerCase(),
+      );
+
   const rawItems =
-    splitRawOffering(
-      offering,
-    );
+    splitRawOffering(offering);
 
   const genericItems =
     rawItems
@@ -915,8 +1036,7 @@ export const extractStructuredServices = (
           item.toLowerCase();
 
         if (
-          category ===
-            "events" &&
+          category === "events" &&
           EVENT_PROMOTIONAL_PHRASES.some(
             (phrase) =>
               lower === phrase ||
@@ -925,6 +1045,28 @@ export const extractStructuredServices = (
               ),
           )
         ) {
+          return false;
+        }
+
+        /*
+         * If Storvo has already recognised
+         * this raw phrase as a structured
+         * service, do not create another
+         * generic service card from it.
+         *
+         * Example:
+         * "Wedding planning and coordination"
+         * should not appear beside
+         * "Wedding Planning".
+         */
+        const overlapsKnownAlias =
+          matchedAliasPhrases.some(
+            (phrase) =>
+              lower.includes(phrase) ||
+              phrase.includes(lower),
+          );
+
+        if (overlapsKnownAlias) {
           return false;
         }
 
@@ -940,8 +1082,10 @@ export const extractStructuredServices = (
             index +
               aliasMatches.length,
           ),
+
           title:
             titleCase(item),
+
           description:
             createGenericServiceDescription(
               item,
@@ -950,12 +1094,21 @@ export const extractStructuredServices = (
         }),
       );
 
-  return deduplicateServices([
-    ...aliasMatches,
-    ...genericItems,
-  ]).slice(0, 6);
-};
+  const combined =
+    deduplicateServices([
+      ...aliasMatches,
+      ...genericItems,
+    ]);
 
+  /*
+   * Service websites should feel curated,
+   * not like a directory.
+   *
+   * Four homepage services gives enough
+   * variety while keeping the page clean.
+   */
+  return combined.slice(0, 4);
+};
 const getCategoryCopy = (
   businessModel: BusinessModel,
   category: string,
@@ -1117,9 +1270,7 @@ const createIntroduction = (
   const {
     businessName,
     businessModel,
-    offering,
     targetAudience,
-    uniqueSellingPoint,
     serviceArea,
   } = input;
 
@@ -1133,71 +1284,90 @@ const createIntroduction = (
       serviceArea,
     );
 
-  const usp =
-    uniqueSellingPoint
-      .replace(/\s+/g, " ")
-      .trim();
-
   if (
     businessModel === "service"
   ) {
-    const firstSentence =
-      audience
-        ? `${businessName} provides ${offering} for ${audience}${
-            area
-              ? ` in ${area}`
-              : ""
-          }.`
-        : `${businessName} provides ${offering}${
-            area
-              ? ` in ${area}`
-              : ""
-          }.`;
+    if (
+      input.category === "events"
+    ) {
+      if (
+        input.tone === "premium"
+      ) {
+        return area
+          ? `Thoughtfully planned weddings, celebrations and corporate events across ${area}.`
+          : "Thoughtfully planned weddings, celebrations and corporate events.";
+      }
 
-    const secondSentence =
-      usp
-        ? normaliseSentence(usp)
-        : "Every service is delivered with professionalism, clarity and close attention to the client’s needs.";
+      if (
+        input.tone === "warm"
+      ) {
+        return "Beautiful occasions planned with care, creativity and attention to every detail.";
+      }
 
-    return shorten(
-      `${firstSentence} ${secondSentence}`,
-      320,
-    );
+      if (
+        input.tone === "bold"
+      ) {
+        return "Creative ideas, confident planning and seamless event-day delivery.";
+      }
+
+      if (
+        input.tone === "friendly"
+      ) {
+        return "Helping you plan memorable occasions without the unnecessary stress.";
+      }
+
+      return "Professional event planning and coordination from first idea to final delivery.";
+    }
+
+    if (
+      input.category ===
+      "care-staffing"
+    ) {
+      return audience
+        ? `Dependable care and staffing support designed around ${audience}.`
+        : "Dependable care and staffing support designed around individual and household needs.";
+    }
+
+    if (
+      input.category === "cleaning"
+    ) {
+      return area
+        ? `Professional cleaning for homes, properties and workplaces across ${area}.`
+        : "Professional cleaning for homes, properties and workplaces.";
+    }
+
+    if (
+      input.category ===
+        "consulting" ||
+      input.category ===
+        "professional-services"
+    ) {
+      return "Clear professional guidance designed around your goals, challenges and next steps.";
+    }
+
+    if (
+      input.category ===
+      "education-training"
+    ) {
+      return "Practical training and development designed to build confidence, knowledge and capability.";
+    }
+
+    return audience
+      ? `Professional support designed around the needs of ${audience}.`
+      : `${businessName} provides professional support tailored around each client’s needs.`;
   }
 
   if (
     businessModel === "digital"
   ) {
-    const firstSentence =
-      audience
-        ? `${businessName} creates ${offering} for ${audience}.`
-        : `${businessName} creates ${offering}.`;
-
-    const secondSentence =
-      usp
-        ? normaliseSentence(usp)
-        : "Each digital product is designed to be practical, accessible and easy to use.";
-
-    return shorten(
-      `${firstSentence} ${secondSentence}`,
-      320,
-    );
+    return audience
+      ? `${businessName} creates practical digital resources for ${audience}.`
+      : `${businessName} creates practical digital resources for learning, work and everyday progress.`;
   }
 
-  const firstSentence =
-    audience
-      ? `${businessName} offers ${offering} for ${audience}.`
-      : `${businessName} offers ${offering}.`;
-
-  const secondSentence =
-    usp
-      ? normaliseSentence(usp)
-      : "Customers can browse, order and shop with confidence.";
-
-  return shorten(
-    `${firstSentence} ${secondSentence}`,
-    320,
-  );
+  return audience
+    ? `${businessName} offers carefully selected products for ${audience}.`
+    : `${businessName} offers carefully selected products with simple online ordering.`;
 };
 
 const createAboutText = (
@@ -1206,7 +1376,6 @@ const createAboutText = (
   const {
     businessName,
     businessModel,
-    offering,
     targetAudience,
     uniqueSellingPoint,
     serviceArea,
@@ -1230,23 +1399,88 @@ const createAboutText = (
   if (
     businessModel === "service"
   ) {
-    return shorten(
-      [
-        `${businessName} provides ${offering}${
-          audience
-            ? ` for ${audience}`
+    if (
+      input.category === "events"
+    ) {
+      const locationSentence =
+        area
+          ? ` Based in ${area}, the team works with clients to turn ideas into well-organised, memorable occasions.`
+          : " The team works closely with clients to turn ideas into well-organised, memorable occasions.";
+
+      const differenceSentence =
+        usp
+          ? ` ${shorten(
+              normaliseSentence(
+                usp,
+              ),
+              140,
+            )}`
+          : "";
+
+      return shorten(
+        `${businessName} is an event planning and coordination business focused on creating beautifully considered celebrations and professional events.${locationSentence}${differenceSentence}`,
+        300,
+      );
+    }
+
+    if (
+      input.category ===
+      "care-staffing"
+    ) {
+      return shorten(
+        `${businessName} helps ${
+          audience ||
+          "individuals and families"
+        } find dependable care and household support.${
+          area
+            ? ` Services are available across ${area}.`
             : ""
         }${
-          area
-            ? ` in ${area}`
+          usp
+            ? ` ${normaliseSentence(
+                usp,
+              )}`
             : ""
-        }.`,
+        }`,
+        300,
+      );
+    }
+
+    if (
+      input.category === "cleaning"
+    ) {
+      return shorten(
+        `${businessName} provides dependable professional cleaning for homes, properties and workplaces.${
+          area
+            ? ` The team serves customers across ${area}.`
+            : ""
+        }${
+          usp
+            ? ` ${normaliseSentence(
+                usp,
+              )}`
+            : ""
+        }`,
+        300,
+      );
+    }
+
+    return shorten(
+      `${businessName} provides professional support designed around ${
+        audience ||
+        "each client’s needs"
+      }.${
+        area
+          ? ` Services are available across ${area}.`
+          : ""
+      }${
         usp
-          ? normaliseSentence(usp)
-          : "The focus is on dependable service, clear communication and support tailored to each client.",
-        "Every enquiry is handled with care so customers can understand their options and choose the right support.",
-      ].join(" "),
-      520,
+          ? ` ${normaliseSentence(
+              usp,
+            )}`
+          : ""
+      }`,
+      300,
     );
   }
 
@@ -1254,34 +1488,32 @@ const createAboutText = (
     businessModel === "digital"
   ) {
     return shorten(
-      [
-        `${businessName} creates ${offering}${
-          audience
-            ? ` for ${audience}`
-            : ""
-        }.`,
+      `${businessName} creates practical digital resources for ${
+        audience ||
+        "customers looking to learn, create and work more effectively"
+      }.${
         usp
-          ? normaliseSentence(usp)
-          : "Each resource is created to provide practical value and easy digital access.",
-        "Customers can browse available resources and access the right digital product for their needs.",
-      ].join(" "),
-      520,
+          ? ` ${normaliseSentence(
+              usp,
+            )}`
+          : ""
+      }`,
+      300,
     );
   }
 
   return shorten(
-    [
-      `${businessName} offers ${offering}${
-        audience
-          ? ` for ${audience}`
-          : ""
-      }.`,
+    `${businessName} offers thoughtfully selected products for ${
+      audience ||
+      "everyday customers"
+    }.${
       usp
-        ? normaliseSentence(usp)
-        : "The collection is selected with quality, value and customer experience in mind.",
-      "Customers can browse available products, order securely and discover items that suit their needs.",
-    ].join(" "),
-    520,
+        ? ` ${normaliseSentence(
+            usp,
+          )}`
+        : ""
+    }`,
+    300,
   );
 };
 

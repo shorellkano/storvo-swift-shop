@@ -2,7 +2,6 @@ import {
   Camera,
   Link2,
   Loader2,
-  LockKeyhole,
   Quote,
   Trash2,
   UploadCloud,
@@ -58,85 +57,7 @@ const FounderProfileSettings = ({
   onClearImage,
   onUpgrade,
 }: FounderProfileSettingsProps) => {
-  if (!isPro) {
-    return (
-      <Card className="overflow-hidden border-primary/20 shadow-card">
-        <CardHeader className="bg-gradient-to-br from-primary/5 via-background to-accent/20">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <CardTitle className="flex items-center gap-2 text-lg">
-                  <UserRound className="h-5 w-5 text-primary" />
-                  Founder or Leadership Profile
-                </CardTitle>
-
-                <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800">
-                  Pro
-                </span>
-              </div>
-
-              <CardDescription className="mt-2 max-w-2xl">
-                Add a professional founder, CEO or leadership profile with a
-                photo, biography, quote and profile link.
-              </CardDescription>
-            </div>
-
-            <LockKeyhole className="h-6 w-6 text-primary" />
-          </div>
-        </CardHeader>
-
-        <CardContent className="pt-6">
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="rounded-xl border border-border bg-muted/30 p-4">
-              <Camera className="h-5 w-5 text-primary" />
-
-              <p className="mt-3 font-semibold text-foreground">
-                Build personal trust
-              </p>
-
-              <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                Introduce the person behind the business with a professional
-                image.
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-border bg-muted/30 p-4">
-              <Quote className="h-5 w-5 text-primary" />
-
-              <p className="mt-3 font-semibold text-foreground">
-                Share your story
-              </p>
-
-              <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                Add a short biography, role and personal brand message.
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-border bg-muted/30 p-4">
-              <Link2 className="h-5 w-5 text-primary" />
-
-              <p className="mt-3 font-semibold text-foreground">
-                Strengthen credibility
-              </p>
-
-              <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                Link visitors to a LinkedIn page or professional profile.
-              </p>
-            </div>
-          </div>
-
-          <Button
-            type="button"
-            className="mt-5"
-            onClick={onUpgrade}
-          >
-            <LockKeyhole className="mr-2 h-4 w-4" />
-            Unlock with Storvo Pro
-          </Button>
-        </CardContent>
-      </Card>
-    );
-  }
+ 
 
   return (
     <Card className="shadow-card">

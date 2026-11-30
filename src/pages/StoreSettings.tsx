@@ -1572,9 +1572,8 @@ setPaymentMode(
           homepage.enquiryButtonText.trim(),
 
         founder: {
-          enabled:
-            isPro &&
-            homepage.founder.enabled,
+  enabled:
+    homepage.founder.enabled,
 
           sectionLabel: cleanText(
             homepage.founder.sectionLabel,

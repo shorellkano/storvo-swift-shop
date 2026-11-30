@@ -1,59 +1,130 @@
-import { useEffect, useMemo, useState } from "react";
 import {
-  ChevronDown,
-  ChevronUp,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+
+import {
+  ArrowLeft,
+  BriefcaseBusiness,
   Mail,
   MessageCircle,
+  Repeat2,
   Search,
-  ShoppingBag,
   TrendingUp,
-  UserRound,
   Users,
 } from "lucide-react";
-import { toast } from "sonner";
+
+import { useNavigate } from "react-router-dom";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useStore } from "@/hooks/useStore";
+
+import DashboardSidebar from "@/components/dashboard/DashboardSidebar";
+
 import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import DashboardSidebar from "@/components/dashboard/DashboardSidebar";
-import { Input } from "@/components/ui/input";
+
 import { Button } from "@/components/ui/button";
 
 const db = supabase as any;
 
-type CustomerOrder = {
-  id: string;
-  order_number: string;
-  total: number;
-  status: string;
-  created_at: string;
-};
+type BusinessModel =
+  | "physical"
+  | "digital"
+  | "service";
 
-type CustomerRecord = {
+interface CustomerRecord {
   id: string;
   store_id: string;
   name: string;
-  phone: string;
   email: string | null;
-  address: string | null;
-  city: string | null;
-  state: string | null;
+  phone: string | null;
+  address?: string | null;
+  city?: string | null;
+  state?: string | null;
   created_at: string;
   updated_at: string;
-  orders?: CustomerOrder[];
+}
+
+interface CustomerSummary
+  extends CustomerRecord {
+  activityCount: number;
+  value: number;
+  lastActivity: string | null;
+}
+
+const resolveBusinessModel = (
+  store: any,
+): BusinessModel => {
+  const config =
+    store?.storefront_config &&
+    typeof store.storefront_config ===
+      "object"
+      ? store.storefront_config
+      : {};
+
+  const configuredModel =
+    config.businessModel ||
+    config.storefrontType ||
+    config.fulfilmentType ||
+    config.storefront?.type ||
+    config.storefront?.mode;
+
+  if (
+    configuredModel === "service" ||
+    config.fulfilmentType === "service"
+  ) {
+    return "service";
+  }
+
+  if (
+    configuredModel === "digital" ||
+    config.fulfilmentType === "digital"
+  ) {
+    return "digital";
+  }
+
+  return "physical";
 };
 
-const COMPLETED_REVENUE_STATUSES = [
-  "paid",
-  "processing",
-  "shipped",
-  "delivered",
-];
+const formatCurrency = (
+  amount: number,
+) =>
+  new Intl.NumberFormat(
+    "en-NG",
+    {
+      style: "currency",
+      currency: "NGN",
+      maximumFractionDigits: 0,
+    },
+  ).format(amount);
+
+const formatDate = (
+  value: string | null,
+) => {
+  if (!value) {
+    return null;
+  }
+
+  return new Intl.DateTimeFormat(
+    "en-NG",
+    {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    },
+  ).format(
+    new Date(value),
+  );
+};
 
 const Customers = () => {
+  const navigate =
+    useNavigate();
+
   const {
     store,
     role,
@@ -63,79 +134,64 @@ const Customers = () => {
   const [
     customers,
     setCustomers,
-  ] = useState<CustomerRecord[]>([]);
+  ] =
+    useState<
+      CustomerSummary[]
+    >([]);
 
   const [
     loading,
     setLoading,
-  ] = useState(true);
+  ] =
+    useState(true);
 
   const [
     search,
     setSearch,
-  ] = useState("");
+  ] =
+    useState("");
 
-  const [
-    expandedCustomerId,
-    setExpandedCustomerId,
-  ] = useState<string | null>(
-    null,
-  );
+  const businessModel =
+    resolveBusinessModel(
+      store,
+    );
 
-  const formatCurrency = (
-    amount: number,
-  ) =>
-    new Intl.NumberFormat(
-      "en-NG",
-      {
-        style: "currency",
-        currency: "NGN",
-      },
-    ).format(amount);
+  const isService =
+    businessModel ===
+    "service";
 
-  const formatDate = (
-    value?: string | null,
-  ) => {
-    if (!value) {
-      return "No orders yet";
+  useEffect(() => {
+    if (!store?.id) {
+      return;
     }
 
-    return new Date(
-      value,
-    ).toLocaleDateString(
-      "en-NG",
-      {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      },
-    );
-  };
+    const fetchCustomers =
+      async () => {
+        setLoading(true);
 
-  const fetchCustomers =
-    async () => {
-      if (!store?.id) {
-        return;
-      }
-
-      setLoading(true);
-
-      try {
         const {
-          data,
-          error,
+          data:
+            customerRows,
+          error:
+            customerError,
         } = await db
-          .from("customers")
-          .select(`
-            *,
-            orders (
+          .from(
+            "customers",
+          )
+          .select(
+            `
               id,
-              order_number,
-              total,
-              status,
-              created_at
-            )
-          `)
+              store_id,
+              name,
+              email,
+              phone,
+              address,
+              city,
+              state,
+              created_at,
+              updated_at
+            `,
+          )
           .eq(
             "store_id",
             store.id,
@@ -143,145 +199,289 @@ const Customers = () => {
           .order(
             "created_at",
             {
-              ascending: false,
+              ascending:
+                false,
             },
           );
 
-        if (error) {
-          throw error;
-        }
-
-        const rows =
-          (data || []).map(
-            (
-              customer: CustomerRecord,
-            ) => ({
-              ...customer,
-              orders:
-                Array.isArray(
-                  customer.orders,
-                )
-                  ? [
-                      ...customer.orders,
-                    ].sort(
-                      (
-                        a,
-                        b,
-                      ) =>
-                        new Date(
-                          b.created_at,
-                        ).getTime() -
-                        new Date(
-                          a.created_at,
-                        ).getTime(),
-                    )
-                  : [],
-            }),
+        if (
+          customerError
+        ) {
+          console.error(
+            "Could not load customers:",
+            customerError,
           );
 
-        setCustomers(rows);
-      } catch (error) {
-        console.error(
-          "Could not load customers:",
-          error,
+          setCustomers(
+            [],
+          );
+
+          setLoading(
+            false,
+          );
+
+          return;
+        }
+
+        const baseCustomers =
+          (customerRows ||
+            []) as CustomerRecord[];
+
+        if (
+          baseCustomers.length ===
+          0
+        ) {
+          setCustomers(
+            [],
+          );
+
+          setLoading(
+            false,
+          );
+
+          return;
+        }
+
+        if (isService) {
+          const {
+            data:
+              enquiryRows,
+            error:
+              enquiryError,
+          } = await db
+            .from(
+              "service_enquiries",
+            )
+            .select(
+              `
+                id,
+                customer_id,
+                status,
+                quote_amount,
+                created_at
+              `,
+            )
+            .eq(
+              "store_id",
+              store.id,
+            )
+            .eq(
+              "status",
+              "won",
+            );
+
+          if (
+            enquiryError
+          ) {
+            console.error(
+              "Could not load won enquiries:",
+              enquiryError,
+            );
+          }
+
+          const wonEnquiries =
+            enquiryRows ||
+            [];
+
+          const enriched =
+            baseCustomers.map(
+              (
+                customer,
+              ) => {
+                const customerEnquiries =
+                  wonEnquiries.filter(
+                    (
+                      enquiry:
+                        any,
+                    ) =>
+                      enquiry.customer_id ===
+                      customer.id,
+                  );
+
+                const value =
+                  customerEnquiries.reduce(
+                    (
+                      total:
+                        number,
+                      enquiry:
+                        any,
+                    ) =>
+                      total +
+                      Number(
+                        enquiry.quote_amount ||
+                          0,
+                      ),
+                    0,
+                  );
+
+                const lastActivity =
+                  customerEnquiries
+                    .map(
+                      (
+                        enquiry:
+                          any,
+                      ) =>
+                        enquiry.created_at,
+                    )
+                    .filter(
+                      Boolean,
+                    )
+                    .sort(
+                      (
+                        a:
+                          string,
+                        b:
+                          string,
+                      ) =>
+                        new Date(
+                          b,
+                        ).getTime() -
+                        new Date(
+                          a,
+                        ).getTime(),
+                    )[0] ||
+                  null;
+
+                return {
+                  ...customer,
+                  activityCount:
+                    customerEnquiries.length,
+                  value,
+                  lastActivity,
+                };
+              },
+            );
+
+          setCustomers(
+            enriched,
+          );
+
+          setLoading(
+            false,
+          );
+
+          return;
+        }
+
+        const {
+          data: orderRows,
+          error: orderError,
+        } = await db
+          .from("orders")
+          .select(
+            `
+              id,
+              customer_id,
+              total,
+              status,
+              created_at
+            `,
+          )
+          .eq(
+            "store_id",
+            store.id,
+          );
+
+        if (orderError) {
+          console.error(
+            "Could not load customer orders:",
+            orderError,
+          );
+        }
+
+        const orders =
+          orderRows || [];
+
+        const enriched =
+          baseCustomers.map(
+            (
+              customer,
+            ) => {
+              const customerOrders =
+                orders.filter(
+                  (
+                    order:
+                      any,
+                  ) =>
+                    order.customer_id ===
+                    customer.id,
+                );
+
+              const value =
+                customerOrders.reduce(
+                  (
+                    total:
+                      number,
+                    order:
+                      any,
+                  ) =>
+                    total +
+                    Number(
+                      order.total ||
+                        0,
+                    ),
+                  0,
+                );
+
+              const lastActivity =
+                customerOrders
+                  .map(
+                    (
+                      order:
+                        any,
+                    ) =>
+                      order.created_at,
+                  )
+                  .filter(Boolean)
+                  .sort(
+                    (
+                      a:
+                        string,
+                      b:
+                        string,
+                    ) =>
+                      new Date(
+                        b,
+                      ).getTime() -
+                      new Date(
+                        a,
+                      ).getTime(),
+                  )[0] ||
+                null;
+
+              return {
+                ...customer,
+                activityCount:
+                  customerOrders.length,
+                value,
+                lastActivity,
+              };
+            },
+          );
+
+        setCustomers(
+          enriched,
         );
 
-        toast.error(
-          "Could not load customers.",
+        setLoading(
+          false,
         );
-      } finally {
-        setLoading(false);
-      }
-    };
+      };
 
-  useEffect(() => {
-    if (!store?.id) {
-      return;
-    }
-
-    void fetchCustomers();
-
-    const channel =
-      supabase
-        .channel(
-          `customers:${store.id}`,
-        )
-        .on(
-          "postgres_changes",
-          {
-            event: "*",
-            schema: "public",
-            table: "customers",
-            filter:
-              `store_id=eq.${store.id}`,
-          },
-          () => {
-            void fetchCustomers();
-          },
-        )
-        .on(
-          "postgres_changes",
-          {
-            event: "*",
-            schema: "public",
-            table: "orders",
-            filter:
-              `store_id=eq.${store.id}`,
-          },
-          () => {
-            void fetchCustomers();
-          },
-        )
-        .subscribe();
-
-    return () => {
-      supabase.removeChannel(
-        channel,
-      );
-    };
-  }, [store?.id]);
-
-  const getOrders = (
-    customer: CustomerRecord,
-  ) =>
-    customer.orders || [];
-
-  const getPaidOrders = (
-    customer: CustomerRecord,
-  ) =>
-    getOrders(
-      customer,
-    ).filter((order) =>
-      COMPLETED_REVENUE_STATUSES.includes(
-        order.status,
-      ),
-    );
-
-  const getCustomerSpend = (
-    customer: CustomerRecord,
-  ) =>
-    getPaidOrders(
-      customer,
-    ).reduce(
-      (
-        total,
-        order,
-      ) =>
-        total +
-        Number(
-          order.total || 0,
-        ),
-      0,
-    );
+    fetchCustomers();
+  }, [
+    store?.id,
+    isService,
+  ]);
 
   const filteredCustomers =
     useMemo(() => {
-      const query =
+      const term =
         search
           .trim()
           .toLowerCase();
 
-      if (!query) {
+      if (!term) {
         return customers;
       }
 
@@ -290,17 +490,17 @@ const Customers = () => {
           customer.name
             ?.toLowerCase()
             .includes(
-              query,
-            ) ||
-          customer.phone
-            ?.toLowerCase()
-            .includes(
-              query,
+              term,
             ) ||
           customer.email
             ?.toLowerCase()
             .includes(
-              query,
+              term,
+            ) ||
+          customer.phone
+            ?.toLowerCase()
+            .includes(
+              term,
             ),
       );
     }, [
@@ -314,65 +514,149 @@ const Customers = () => {
   const repeatCustomers =
     customers.filter(
       (customer) =>
-        getOrders(
-          customer,
-        ).length > 1,
+        customer.activityCount >
+        1,
     ).length;
 
-  const totalCustomerRevenue =
+  const activeCustomers =
+    customers.filter(
+      (customer) =>
+        customer.activityCount >
+        0,
+    ).length;
+
+  const totalValue =
     customers.reduce(
       (
         total,
         customer,
       ) =>
         total +
-        getCustomerSpend(
-          customer,
-        ),
+        customer.value,
       0,
     );
 
-  const customersWithOrders =
-    customers.filter(
-      (customer) =>
-        getOrders(
-          customer,
-        ).length > 0,
-    ).length;
+  const stats =
+    isService
+      ? [
+          {
+            label:
+              "Total clients",
+            value:
+              totalCustomers.toString(),
+            icon: Users,
+          },
+          {
+            label:
+              "Repeat clients",
+            value:
+              repeatCustomers.toString(),
+            icon: Repeat2,
+          },
+          {
+            label:
+              "Clients with wins",
+            value:
+              activeCustomers.toString(),
+            icon:
+              BriefcaseBusiness,
+          },
+          {
+            label:
+              "Won value",
+            value:
+              formatCurrency(
+                totalValue,
+              ),
+            icon:
+              TrendingUp,
+          },
+        ]
+      : [
+          {
+            label:
+              "Total customers",
+            value:
+              totalCustomers.toString(),
+            icon: Users,
+          },
+          {
+            label:
+              "Repeat customers",
+            value:
+              repeatCustomers.toString(),
+            icon: Repeat2,
+          },
+          {
+            label:
+              "Customers with orders",
+            value:
+              activeCustomers.toString(),
+            icon:
+              BriefcaseBusiness,
+          },
+          {
+            label:
+              "Customer revenue",
+            value:
+              formatCurrency(
+                totalValue,
+              ),
+            icon:
+              TrendingUp,
+          },
+        ];
 
   const openWhatsApp = (
-    customer: CustomerRecord,
+    customer:
+      CustomerSummary,
   ) => {
-    const number =
+    if (!customer.phone) {
+      return;
+    }
+
+    const phone =
       customer.phone.replace(
         /\D/g,
         "",
       );
 
-    if (!number) {
-      toast.error(
-        "No phone number available.",
-      );
-      return;
-    }
-
     const message =
-      encodeURIComponent(
-        `Hi ${customer.name}, this is ${store?.name}.`,
-      );
+      isService
+        ? `Hello ${customer.name}, thank you for choosing ${store?.name}.`
+        : `Hello ${customer.name}, thank you for shopping with ${store?.name}.`;
 
     window.open(
-      `https://wa.me/${number}?text=${message}`,
+      `https://wa.me/${phone}?text=${encodeURIComponent(
+        message,
+      )}`,
       "_blank",
       "noopener,noreferrer",
     );
   };
 
+  const openEmail = (
+    customer:
+      CustomerSummary,
+  ) => {
+    if (!customer.email) {
+      return;
+    }
+
+    window.location.href =
+      `mailto:${customer.email}`;
+  };
+
   if (
     storeLoading ||
-    !store
+    !store ||
+    loading
   ) {
-    return null;
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+      </div>
+    );
   }
 
   return (
@@ -383,391 +667,259 @@ const Customers = () => {
           role={role}
         />
 
-        <div className="flex flex-1 flex-col">
-          <header className="flex h-14 items-center gap-3 border-b border-border/60 bg-card px-4">
-            <SidebarTrigger className="mr-1" />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="sticky top-0 z-30 flex h-16 items-center border-b border-border bg-background/95 px-4 backdrop-blur md:px-6">
+            <SidebarTrigger className="mr-3" />
 
-            <Users className="h-5 w-5 text-primary" />
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() =>
+                navigate(
+                  "/dashboard",
+                )
+              }
+            >
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Dashboard
+            </Button>
 
-            <h2 className="flex-1 font-display text-lg font-semibold text-foreground">
-              Customers
-            </h2>
+            <div className="mx-3 hidden h-5 w-px bg-border sm:block" />
 
-            {!loading &&
-              customers.length >
-                0 && (
-                <span className="text-sm text-muted-foreground">
-                  {
-                    customers.length
-                  }{" "}
-                  total
-                </span>
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              {isService ? (
+                <BriefcaseBusiness className="h-5 w-5 text-primary" />
+              ) : (
+                <Users className="h-5 w-5 text-primary" />
               )}
-          </header>
 
-          <main className="flex-1 space-y-5 bg-background p-4 md:p-6">
-            <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-card">
-                <div className="mb-2 flex items-center gap-2">
-                  <Users className="h-4 w-4 text-primary" />
-
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Total customers
-                  </p>
-                </div>
-
-                <p className="font-display text-2xl font-bold text-foreground">
-                  {totalCustomers}
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-card">
-                <div className="mb-2 flex items-center gap-2">
-                  <UserRound className="h-4 w-4 text-violet-500" />
-
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Repeat customers
-                  </p>
-                </div>
-
-                <p className="font-display text-2xl font-bold text-foreground">
-                  {repeatCustomers}
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-card">
-                <div className="mb-2 flex items-center gap-2">
-                  <ShoppingBag className="h-4 w-4 text-amber-500" />
-
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Customers with orders
-                  </p>
-                </div>
-
-                <p className="font-display text-2xl font-bold text-foreground">
-                  {customersWithOrders}
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-card">
-                <div className="mb-2 flex items-center gap-2">
-                  <TrendingUp className="h-4 w-4 text-emerald-500" />
-
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Customer revenue
-                  </p>
-                </div>
-
-                <p className="font-display text-xl font-bold text-foreground">
-                  {formatCurrency(
-                    totalCustomerRevenue,
-                  )}
-                </p>
-              </div>
-            </section>
-
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-
-              <Input
-                value={search}
-                onChange={(event) =>
-                  setSearch(
-                    event.target.value,
-                  )
-                }
-                placeholder="Search customers by name, phone or email"
-                className="pl-9"
-              />
+              <h1 className="truncate font-display text-lg font-semibold text-foreground">
+                {isService
+                  ? "Clients"
+                  : "Customers"}
+              </h1>
             </div>
 
-            {loading ? (
-              <div className="space-y-3">
-                {[1, 2, 3].map(
-                  (item) => (
+            <span className="text-sm text-muted-foreground">
+              {totalCustomers}{" "}
+              total
+            </span>
+          </header>
+
+          <main className="flex-1 bg-background p-4 md:p-6">
+            <div className="mx-auto w-full max-w-6xl space-y-6">
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                {stats.map(
+                  (stat) => (
                     <div
                       key={
-                        item
+                        stat.label
                       }
-                      className="h-36 animate-pulse rounded-2xl bg-muted/50"
-                    />
+                      className="rounded-2xl border border-border/60 bg-card p-5 shadow-card"
+                    >
+                      <div className="flex items-center justify-between">
+                        <p className="text-sm font-medium text-muted-foreground">
+                          {
+                            stat.label
+                          }
+                        </p>
+
+                        <div className="rounded-xl bg-primary/10 p-2 text-primary">
+                          <stat.icon className="h-4 w-4" />
+                        </div>
+                      </div>
+
+                      <p className="mt-3 font-display text-2xl font-bold text-foreground">
+                        {
+                          stat.value
+                        }
+                      </p>
+                    </div>
                   ),
                 )}
               </div>
-            ) : customers.length ===
-              0 ? (
-              <div className="flex flex-col items-center justify-center rounded-2xl border border-border/60 bg-card p-16 text-center shadow-card">
-                <Users className="mb-4 h-12 w-12 text-muted-foreground" />
 
-                <h3 className="font-display text-lg font-semibold text-foreground">
-                  No customers yet
-                </h3>
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
-                <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
-                  Customers will appear here automatically when they place orders through your Storvo storefront.
-                </p>
-              </div>
-            ) : filteredCustomers.length ===
-              0 ? (
-              <div className="rounded-2xl border border-border/60 bg-card p-10 text-center">
-                <p className="text-muted-foreground">
-                  No customers match your search.
-                </p>
-
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="mt-3"
-                  onClick={() =>
+                <input
+                  value={search}
+                  onChange={(
+                    event,
+                  ) =>
                     setSearch(
-                      "",
+                      event.target
+                        .value,
                     )
                   }
-                >
-                  Clear search
-                </Button>
+                  placeholder={
+                    isService
+                      ? "Search clients by name, phone or email"
+                      : "Search customers by name, phone or email"
+                  }
+                  className="h-11 w-full rounded-xl border border-border bg-background pl-10 pr-4 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+                />
               </div>
-            ) : (
-              <div className="space-y-3">
-                {filteredCustomers.map(
-                  (
-                    customer,
-                  ) => {
-                    const orders =
-                      getOrders(
-                        customer,
-                      );
 
-                    const totalSpend =
-                      getCustomerSpend(
-                        customer,
-                      );
+              {filteredCustomers.length ===
+              0 ? (
+                <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-16 text-center">
+                  <Users className="mx-auto mb-4 h-10 w-10 text-muted-foreground/60" />
 
-                    const lastOrder =
-                      orders[0];
+                  <h2 className="font-display text-lg font-semibold text-foreground">
+                    {isService
+                      ? "No clients yet"
+                      : "No customers yet"}
+                  </h2>
 
-                    const isExpanded =
-                      expandedCustomerId ===
-                      customer.id;
-
-                    return (
-                      <article
+                  <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+                    {isService
+                      ? "Clients will appear here automatically when a service enquiry is marked as Won."
+                      : "Customers will appear here after they place an order."}
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {filteredCustomers.map(
+                    (
+                      customer,
+                    ) => (
+                      <div
                         key={
                           customer.id
                         }
-                        className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-card"
+                        className="rounded-2xl border border-border/60 bg-card p-5 shadow-card"
                       >
-                        <div className="p-5">
-                          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-3">
-                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                                  <UserRound className="h-5 w-5" />
-                                </div>
+                        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+                          <div className="min-w-0">
+                            <div className="flex items-start gap-3">
+                              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                                <Users className="h-5 w-5 text-primary" />
+                              </div>
 
-                                <div className="min-w-0">
-                                  <h3 className="truncate font-display text-base font-bold text-foreground">
-                                    {
-                                      customer.name
-                                    }
-                                  </h3>
+                              <div className="min-w-0">
+                                <h3 className="truncate font-display text-base font-semibold text-foreground">
+                                  {
+                                    customer.name
+                                  }
+                                </h3>
 
-                                  <p className="mt-0.5 text-sm text-muted-foreground">
+                                {customer.phone && (
+                                  <p className="mt-1 text-sm text-muted-foreground">
                                     {
                                       customer.phone
                                     }
                                   </p>
-                                </div>
-                              </div>
+                                )}
 
-                              {customer.email && (
-                                <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
-                                  <Mail className="h-4 w-4" />
+                                {customer.email && (
+                                  <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+                                    <Mail className="h-4 w-4 shrink-0" />
 
-                                  {
-                                    customer.email
-                                  }
-                                </p>
-                              )}
-
-                              {(customer.address ||
-                                customer.city ||
-                                customer.state) && (
-                                <p className="mt-2 text-xs leading-5 text-muted-foreground">
-                                  {[
-                                    customer.address,
-                                    customer.city,
-                                    customer.state,
-                                  ]
-                                    .filter(
-                                      Boolean,
-                                    )
-                                    .join(
-                                      ", ",
-                                    )}
-                                </p>
-                              )}
-                            </div>
-
-                            <div className="grid grid-cols-3 gap-3 lg:min-w-[360px]">
-                              <div className="rounded-xl bg-muted/40 p-3">
-                                <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                                  Orders
-                                </p>
-
-                                <p className="mt-1 font-display text-lg font-bold text-foreground">
-                                  {
-                                    orders.length
-                                  }
-                                </p>
-                              </div>
-
-                              <div className="rounded-xl bg-muted/40 p-3">
-                                <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                                  Spend
-                                </p>
-
-                                <p className="mt-1 truncate font-display text-sm font-bold text-foreground">
-                                  {formatCurrency(
-                                    totalSpend,
-                                  )}
-                                </p>
-                              </div>
-
-                              <div className="rounded-xl bg-muted/40 p-3">
-                                <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                                  Last order
-                                </p>
-
-                                <p className="mt-1 text-xs font-semibold text-foreground">
-                                  {formatDate(
-                                    lastOrder?.created_at,
-                                  )}
-                                </p>
+                                    <span className="truncate">
+                                      {
+                                        customer.email
+                                      }
+                                    </span>
+                                  </div>
+                                )}
                               </div>
                             </div>
                           </div>
 
-                          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                openWhatsApp(
-                                  customer,
-                                )
-                              }
-                              className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-white transition hover:opacity-90"
-                              style={{
-                                backgroundColor:
-                                  "#25D366",
-                              }}
-                            >
-                              <MessageCircle className="h-3.5 w-3.5" />
-                              WhatsApp
-                            </button>
+                          <div className="grid w-full gap-3 sm:grid-cols-3 lg:w-auto">
+                            <div className="min-w-[110px] rounded-xl bg-muted/50 px-4 py-3">
+                              <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                {isService
+                                  ? "Won enquiries"
+                                  : "Orders"}
+                              </p>
 
-                            {customer.email && (
-                              <a
-                                href={`mailto:${customer.email}`}
-                                className="inline-flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-xs font-semibold text-foreground transition hover:bg-accent"
-                              >
-                                <Mail className="h-3.5 w-3.5" />
-                                Email
-                              </a>
-                            )}
-
-                            {orders.length >
-                              0 && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setExpandedCustomerId(
-                                    isExpanded
-                                      ? null
-                                      : customer.id,
-                                  )
+                              <p className="mt-1 font-display text-lg font-bold text-foreground">
+                                {
+                                  customer.activityCount
                                 }
-                                className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-muted px-3 py-2 text-xs font-semibold text-muted-foreground transition hover:bg-accent hover:text-foreground"
-                              >
-                                {isExpanded
-                                  ? "Hide orders"
-                                  : "View orders"}
+                              </p>
+                            </div>
 
-                                {isExpanded ? (
-                                  <ChevronUp className="h-3.5 w-3.5" />
-                                ) : (
-                                  <ChevronDown className="h-3.5 w-3.5" />
+                            <div className="min-w-[110px] rounded-xl bg-muted/50 px-4 py-3">
+                              <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                {isService
+                                  ? "Won value"
+                                  : "Spend"}
+                              </p>
+
+                              <p className="mt-1 font-display text-sm font-bold text-foreground">
+                                {formatCurrency(
+                                  customer.value,
                                 )}
-                              </button>
-                            )}
+                              </p>
+                            </div>
+
+                            <div className="min-w-[120px] rounded-xl bg-muted/50 px-4 py-3">
+                              <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                {isService
+                                  ? "Last enquiry"
+                                  : "Last order"}
+                              </p>
+
+                              <p className="mt-1 text-sm font-semibold text-foreground">
+                                {customer.lastActivity
+                                  ? formatDate(
+                                      customer.lastActivity,
+                                    )
+                                  : isService
+                                    ? "No won enquiry"
+                                    : "No orders yet"}
+                              </p>
+                            </div>
                           </div>
                         </div>
 
-                        {isExpanded &&
-                          orders.length >
-                            0 && (
-                            <div className="border-t border-border bg-muted/20 px-5 py-4">
-                              <p className="mb-3 text-xs font-bold uppercase tracking-wide text-muted-foreground">
-                                Order history
-                              </p>
+                        {(customer.phone ||
+                          customer.email) && (
+                          <div className="mt-5 flex flex-wrap gap-2 border-t border-border pt-4">
+                            {customer.phone && (
+                              <Button
+                                type="button"
+                                size="sm"
+                                className="gap-2 bg-emerald-500 text-white hover:bg-emerald-600"
+                                onClick={() =>
+                                  openWhatsApp(
+                                    customer,
+                                  )
+                                }
+                              >
+                                <MessageCircle className="h-4 w-4" />
+                                WhatsApp
+                              </Button>
+                            )}
 
-                              <div className="space-y-2">
-                                {orders.map(
-                                  (
-                                    order,
-                                  ) => (
-                                    <a
-                                      key={
-                                        order.id
-                                      }
-                                      href={`/order/${order.order_number}`}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="flex flex-col gap-2 rounded-xl border border-border/60 bg-card p-3 transition hover:border-primary/40 sm:flex-row sm:items-center sm:justify-between"
-                                    >
-                                      <div>
-                                        <p className="text-sm font-semibold text-foreground">
-                                          #
-                                          {
-                                            order.order_number
-                                          }
-                                        </p>
-
-                                        <p className="mt-1 text-xs text-muted-foreground">
-                                          {formatDate(
-                                            order.created_at,
-                                          )}
-                                        </p>
-                                      </div>
-
-                                      <div className="flex items-center gap-3">
-                                        <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium capitalize text-muted-foreground">
-                                          {
-                                            order.status
-                                          }
-                                        </span>
-
-                                        <span className="text-sm font-bold text-foreground">
-                                          {formatCurrency(
-                                            Number(
-                                              order.total ||
-                                                0,
-                                            ),
-                                          )}
-                                        </span>
-                                      </div>
-                                    </a>
-                                  ),
-                                )}
-                              </div>
-                            </div>
-                          )}
-                      </article>
-                    );
-                  },
-                )}
-              </div>
-            )}
+                            {customer.email && (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="secondary"
+                                className="gap-2"
+                                onClick={() =>
+                                  openEmail(
+                                    customer,
+                                  )
+                                }
+                              >
+                                <Mail className="h-4 w-4" />
+                                Email
+                              </Button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    ),
+                  )}
+                </div>
+              )}
+            </div>
           </main>
         </div>
       </div>

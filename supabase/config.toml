@@ -1,5 +1,4 @@
-project_id = "atmaningbrrrdfiajzcy"
-
+project_id = "iwpduihkkzijilcdwhyf"
 [functions.initialize-payment]
 verify_jwt = false
 

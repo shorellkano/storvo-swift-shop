@@ -34,7 +34,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import StoreContactFooter from "@/components/storefront/StoreContactFooter";
-
+import ServiceEnquiryModal from "@/components/storefront/ServiceEnquiryModal";
 type ServiceItem = {
   title: string;
   description: string;
@@ -407,6 +407,14 @@ const ServiceWebsite = ({
     showAllServices,
     setShowAllServices,
   ] = useState(false);
+
+const [
+  selectedEnquiryService,
+  setSelectedEnquiryService,
+] =
+  useState<string | null>(
+    null,
+  );
 
   const aboutPreview =
     useMemo(
@@ -1018,6 +1026,7 @@ const ServiceWebsite = ({
                 ) : (
                   <ArrowRight className="h-4 w-4" />
                 )}
+                
               </button>
             )}
           </div>
@@ -1074,11 +1083,11 @@ const ServiceWebsite = ({
 
                     <button
                       type="button"
-                      onClick={() =>
-                        onServiceEnquiry(
-                          service.title,
-                        )
-                      }
+                     onClick={() =>
+  setSelectedEnquiryService(
+    service.title,
+  )
+}
                       className="mt-6 inline-flex items-center gap-2 text-sm font-black"
                       style={{
                         color:
@@ -1397,10 +1406,11 @@ const ServiceWebsite = ({
       )}
 
       <StoreContactFooter
-        storeName={
-          storeName
-        }
-        storeSlug={
+  storeName={
+    storeName
+  }
+  businessModel="service"
+  storeSlug={
           window.location.pathname
             .split(
               "/store/",
@@ -1466,11 +1476,44 @@ const ServiceWebsite = ({
         showReturnsPolicy={
           showReturnsPolicy
         }
+       
         onWhatsApp={
           onSecondaryAction
         }
       />
-    </div>
+
+      <ServiceEnquiryModal
+        open={Boolean(
+          selectedEnquiryService,
+        )}
+        serviceTitle={
+          selectedEnquiryService ||
+          ""
+        }
+        storeName={
+          storeName
+        }
+        brandColor={
+          brandColor
+        }
+        onClose={() =>
+          setSelectedEnquiryService(
+            null,
+          )
+        }
+        onWhatsApp={() => {
+          if (
+            selectedEnquiryService
+          ) {
+            onServiceEnquiry(
+              selectedEnquiryService,
+            );
+          }
+        }}
+      />
+
+      </div>
+    
   );
 };
 

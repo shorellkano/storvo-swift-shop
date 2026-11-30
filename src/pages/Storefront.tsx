@@ -24,6 +24,7 @@ import {
 } from "lucide-react";import ProductImageCarousel from "@/components/product/ProductImageCarousel";
 import VerifiedBadge from "@/components/VerifiedBadge";
 import { toast } from "sonner";
+import StoreContactFooter from "@/components/storefront/StoreContactFooter";
 import ShareSheet from "@/components/dashboard/ShareSheet";
 import CartDrawer from "@/components/storefront/CartDrawer";
 import ServiceWebsite from "@/components/storefront/ServiceWebsite";
@@ -334,6 +335,7 @@ const Storefront = () => {
   const location = useLocation();
   const [store, setStore] = useState<any>(null);
   const [products, setProducts] = useState<any[]>([]);
+  const [serviceRecords, setServiceRecords] = useState<ServiceItem[]>([]);
   const [showCart, setShowCart] = useState(false);
   const { cart, addToCart: hookAddToCart, updateQuantity, removeFromCart, cartCount, cartTotal } = useCart(slug);
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
@@ -396,7 +398,36 @@ const [activeCategory, setActiveCategory] = useState("All");
 
       const { data: { user } } = await supabase.auth.getUser();
       if (user && user.id === storeData.user_id) setIsOwner(true);
+if (!user || user.id !== storeData.user_id) {
+  const visitKey = `storvo-store-view-${storeData.id}`;
 
+  const alreadyTracked =
+    sessionStorage.getItem(visitKey);
+
+  if (!alreadyTracked) {
+    try {
+      const { error: viewError } = await db
+        .from("store_views")
+        .insert({
+          store_id: storeData.id,
+          source:
+            detectSocialSource() ||
+            document.referrer ||
+            "direct",
+          path: window.location.pathname,
+        });
+
+      if (!viewError) {
+        sessionStorage.setItem(
+          visitKey,
+          "1",
+        );
+      }
+    } catch {
+      // Visitor tracking must never break the storefront.
+    }
+  }
+}
       const { data: sub } = await supabase
         .from("subscriptions")
         .select("plan, is_active")
@@ -405,10 +436,67 @@ const [activeCategory, setActiveCategory] = useState("All");
       if (sub?.plan === "pro" && sub?.is_active) setIsPro(true);
 
       if (serviceStore) {
-        setProducts([]);
-        setLoading(false);
-        return;
-      }
+  const {
+    data: serviceRows,
+    error: serviceError,
+ } = await db
+  .from("services")
+    .select(
+      "id,name,short_description,description,display_order,is_active",
+    )
+    .eq(
+      "store_id",
+      storeData.id,
+    )
+    .eq(
+      "is_active",
+      true,
+    )
+    .order(
+      "display_order",
+      {
+        ascending: true,
+      },
+    )
+    .order(
+      "created_at",
+      {
+        ascending: true,
+      },
+    );
+
+  if (serviceError) {
+    console.error(
+      "Could not load storefront services:",
+      serviceError,
+    );
+  }
+
+  const liveServices =
+    (serviceRows || []).map(
+      (service: any) => ({
+        title:
+          cleanDisplayText(
+            service.name,
+          ),
+
+        description:
+          cleanDisplayText(
+            service.short_description ||
+              service.description,
+          ),
+      }),
+    );
+
+  setServiceRecords(
+    liveServices,
+  );
+
+  setProducts([]);
+  setLoading(false);
+
+  return;
+}
 
       const { data: prods } = await supabase
         .from("products")
@@ -558,6 +646,7 @@ const [activeCategory, setActiveCategory] = useState("All");
 
   const businessModel = resolveBusinessModel(store);
   const isServiceStore = businessModel === "service";
+  const isDigitalStore = businessModel === "digital";
   const serviceContent = resolveServiceContent(store);
   const brandColor = store.brand_color || serviceContent.brandColor || "#6366F1";
   const accentColor = serviceContent.accentColor || brandColor;
@@ -619,7 +708,11 @@ const [activeCategory, setActiveCategory] = useState("All");
             primaryCta={serviceContent.primaryCta}
             secondaryCta={serviceContent.secondaryCta}
             enquiryButtonText={serviceContent.enquiryButtonText}
-            services={serviceContent.services}
+            services={
+  serviceRecords.length > 0
+    ? serviceRecords
+    : serviceContent.services
+}
             trustPoints={serviceContent.trustPoints}
             processSteps={serviceContent.processSteps}
             reasons={serviceContent.reasons}
@@ -755,53 +848,45 @@ const [activeCategory, setActiveCategory] = useState("All");
       </div>
     );
   }
-const productConfig = asObject(store.storefront_config);
-const productHomepage = asObject(productConfig.homepage);
-const generatedContent = asObject(productConfig.generatedContent);
+  const digitalConfig = asObject(store.storefront_config);
+const digitalHomepage = asObject(digitalConfig.homepage);
+const digitalGenerated = asObject(digitalConfig.generatedContent);
 
-const productHeadline = firstString(
-  productHomepage.heroHeadline,
-  generatedContent.headline,
-  `Discover ${store.name}`,
+const digitalHeadline = firstString(
+  digitalHomepage.heroHeadline,
+  digitalGenerated.headline,
+  `Digital resources from ${store.name}`,
 );
 
-const productDescription = firstString(
-  productHomepage.heroDescription,
-  generatedContent.introduction,
-  generatedContent.shortDescription,
+const digitalDescription = firstString(
+  digitalHomepage.heroDescription,
+  digitalGenerated.introduction,
+  digitalGenerated.shortDescription,
   store.description,
+  "Explore digital products you can purchase and access online.",
 );
 
-const productPrimaryCta = firstString(
-  productHomepage.primaryCta,
-  "Shop now",
+const digitalPrimaryCta = firstString(
+  digitalHomepage.primaryCta,
+  "Browse digital products",
 );
 
-const productSecondaryCta = firstString(
-  productHomepage.secondaryCta,
-  "Browse products",
+const digitalSecondaryCta = firstString(
+  digitalHomepage.secondaryCta,
+  "View all resources",
 );
 
-const productSectionTitle = firstString(
-  productHomepage.sectionTitle,
-  "Shop the collection",
+const digitalSectionTitle = firstString(
+  digitalHomepage.sectionTitle,
+  "Digital collection",
 );
 
-const productSectionSubtitle = firstString(
-  productHomepage.sectionSubtitle,
-  "Browse the available products and choose what suits you.",
+const digitalSectionSubtitle = firstString(
+  digitalHomepage.sectionSubtitle,
+  "Browse downloadable resources, courses, templates and other digital products.",
 );
 
-const showProductSearch =
-  productHomepage.showSearch !== false;
-
-const showProductCategories =
-  productHomepage.showCategories !== false;
-
-const showProductTrust =
-  productHomepage.showTrustStrip !== false;
-
-const firstProductImage =
+const digitalFirstImage =
   products
     .flatMap(
       (product: any) =>
@@ -812,6 +897,74 @@ const firstProductImage =
         (a.display_order || 0) -
         (b.display_order || 0),
     )[0]?.image_url || null;
+const productConfig = asObject(store.storefront_config);
+const productHomepage = asObject(productConfig.homepage);
+const generatedContent = asObject(productConfig.generatedContent);
+
+const productHeadline = isDigitalStore
+  ? digitalHeadline
+  : firstString(
+      productHomepage.heroHeadline,
+      generatedContent.headline,
+      `Discover ${store.name}`,
+    );
+const productDescription = isDigitalStore
+  ? digitalDescription
+  : firstString(
+      productHomepage.heroDescription,
+      generatedContent.introduction,
+      generatedContent.shortDescription,
+      store.description,
+    );
+const productPrimaryCta = isDigitalStore
+  ? digitalPrimaryCta
+  : firstString(
+      productHomepage.primaryCta,
+      "Shop now",
+    );
+
+const productSecondaryCta = isDigitalStore
+  ? digitalSecondaryCta
+  : firstString(
+      productHomepage.secondaryCta,
+      "Browse products",
+    );
+
+const productSectionTitle = isDigitalStore
+  ? digitalSectionTitle
+  : firstString(
+      productHomepage.sectionTitle,
+      "Shop the collection",
+    );
+
+const productSectionSubtitle = isDigitalStore
+  ? digitalSectionSubtitle
+  : firstString(
+      productHomepage.sectionSubtitle,
+      "Browse the available products and choose what suits you.",
+    );
+
+const showProductSearch =
+  productHomepage.showSearch !== false;
+
+const showProductCategories =
+  productHomepage.showCategories !== false;
+
+const showProductTrust =
+  productHomepage.showTrustStrip !== false;
+
+const firstProductImage = isDigitalStore
+  ? digitalFirstImage
+  : products
+      .flatMap(
+        (product: any) =>
+          product.product_images || [],
+      )
+      .sort(
+        (a: any, b: any) =>
+          (a.display_order || 0) -
+          (b.display_order || 0),
+      )[0]?.image_url || null;
 
 const categories = [
   "All",
@@ -938,20 +1091,34 @@ const filteredProducts = products.filter(
             <Zap className="h-4 w-4 shrink-0 text-primary" />
 
             <p className="text-sm font-medium text-foreground">
-              Quick checkout enabled -
-              tap{" "}
-              <span className="font-bold">
-                Buy Now
-              </span>{" "}
-              on any product
+              {isDigitalStore ? (
+  <>
+    Digital checkout enabled -
+    tap{" "}
+    <span className="font-bold">
+      Buy digital product
+    </span>{" "}
+    to get access.
+  </>
+) : (
+  <>
+    Quick checkout enabled -
+    tap{" "}
+    <span className="font-bold">
+      Buy Now
+    </span>{" "}
+    on any product
+  </>
+)}
             </p>
           </div>
 
           {products.length === 0 ? (
             <div className="py-20 text-center">
               <p className="text-muted-foreground">
-                No products available yet.
-                Check back soon!
+                {isDigitalStore
+  ? "No digital products available yet. Check back soon!"
+  : "No products available yet. Check back soon!"}
               </p>
             </div>
           ) : (
@@ -1164,12 +1331,19 @@ const filteredProducts = products.filter(
             secondaryCtaLabel={
               productSecondaryCta
             }
-            featuredLabel="Featured collection"
-            featuredText={
-              products.length === 1
-                ? "1 product available"
-                : `${products.length} products available`
-            }
+featuredLabel={
+  isDigitalStore
+    ? "Featured digital product"
+    : "Featured collection"
+}           featuredText={
+  isDigitalStore
+    ? products.length === 1
+      ? "1 digital product available"
+      : `${products.length} digital products available`
+    : products.length === 1
+      ? "1 product available"
+      : `${products.length} products available`
+}
             onShopNow={() =>
               document
                 .getElementById(
@@ -1222,12 +1396,14 @@ const filteredProducts = products.filter(
                     "Protected order process",
                 },
                 {
-                  icon: Truck,
-                  title:
-                    "Delivery options",
-                  description:
-                    "Confirmed during checkout",
-                },
+  icon: isDigitalStore ? Zap : Truck,
+  title: isDigitalStore
+    ? "Instant access"
+    : "Delivery options",
+  description: isDigitalStore
+    ? "Access details after purchase"
+    : "Confirmed during checkout",
+},
               ].map((item) => {
                 const Icon =
                   item.icon;
@@ -1278,8 +1454,7 @@ const filteredProducts = products.filter(
                         brandColor,
                     }}
                   >
-                    Explore the store
-                  </p>
+{isDigitalStore ? "Explore digital products" : "Explore the store"}                  </p>
 
                   <h2 className="mt-1 font-display text-2xl font-bold text-foreground">
                     {
@@ -1312,8 +1487,11 @@ const filteredProducts = products.filter(
                             .value,
                         )
                       }
-                      placeholder="Search products..."
-                      className="h-12 w-full rounded-xl border border-border bg-background pl-11 pr-4 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
+placeholder={
+  isDigitalStore
+    ? "Search digital products..."
+    : "Search products..."
+}                      className="h-12 w-full rounded-xl border border-border bg-background pl-11 pr-4 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
                     />
                   </div>
                 )}
@@ -1534,7 +1712,7 @@ const filteredProducts = products.filter(
                               ) : (
                                 <>
                                   <ShoppingCart className="mr-1.5 h-4 w-4" />
-                                  Add
+                                  {isDigitalStore ? "Get access" : "Add"}
                                 </>
                               )}
                             </button>
@@ -1618,11 +1796,17 @@ const filteredProducts = products.filter(
                     <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">{selectedProduct.description}</p>
                   )}
 
-                  {selectedProduct.track_inventory && (
-                    <p className="text-xs text-muted-foreground">
-                      {outOfStock ? "Out of stock" : `${selectedProduct.stock_quantity} in stock`}
-                    </p>
-                  )}
+                  {!isDigitalStore && selectedProduct.track_inventory && (
+  <p className="text-xs text-muted-foreground">
+    {outOfStock ? "Out of stock" : `${selectedProduct.stock_quantity} in stock`}
+  </p>
+)}
+
+{isDigitalStore && (
+  <p className="text-xs font-medium text-muted-foreground">
+    Digital product - no delivery required.
+  </p>
+)}
 
                   {/* Related Products */}
                   {relatedProducts.length > 0 && (
@@ -1680,8 +1864,8 @@ const filteredProducts = products.filter(
                             navigate(`/store/${slug}/checkout`, { state: { cart: newCart, store } });
                           }}
                         >
-                          <Zap className="mr-2 h-4 w-4" /> Buy Now
-                        </Button>
+<Zap className="mr-2 h-4 w-4" />
+{isDigitalStore ? "Buy digital product" : "Buy Now"}                        </Button>
                         <Button
                           size="lg"
                           variant="outline"
@@ -1690,8 +1874,8 @@ const filteredProducts = products.filter(
                           disabled={outOfStock}
                           onClick={() => { hookAddToCart(selectedProduct); setSelectedProduct(null); toast.success(`${selectedProduct.name} added to cart`); }}
                         >
-                          <ShoppingCart className="mr-2 h-4 w-4" /> Add to Cart
-                          {cartCount > 0 && (
+<ShoppingCart className="mr-2 h-4 w-4" />
+{isDigitalStore ? "Get access" : "Add to Cart"}                          {cartCount > 0 && (
                             <span
                               className="ml-2 flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold text-white"
                               style={{ background: brandColor }}
@@ -1897,15 +2081,105 @@ const filteredProducts = products.filter(
         brandColor={brandColor}
         deliveryFee={deliveryFee}
       />
+<ShareSheet
+  open={!!shareTarget}
+  onClose={() => setShareTarget(null)}
+  url={shareTarget?.url || ""}
+  title={shareTarget?.title || ""}
+  text={shareTarget?.text}
+/>
 
-      <ShareSheet
-        open={!!shareTarget}
-        onClose={() => setShareTarget(null)}
-        url={shareTarget?.url || ""}
-        title={shareTarget?.title || ""}
-        text={shareTarget?.text}
-      />
-
+<div className="mx-auto max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
+  <StoreContactFooter
+    storeName={store.name}
+    storeSlug={slug || ""}
+    businessModel={
+      isDigitalStore
+        ? "digital"
+        : "product"
+    }
+    logoUrl={store.logo_url}
+    brandColor={brandColor}
+    accentColor={accentColor}
+    phone={
+      store.phone_number ||
+      store.phone ||
+      null
+    }
+    whatsapp={
+      store.whatsapp_number ||
+      null
+    }
+    email={
+      store.email ||
+      store.business_email ||
+      null
+    }
+    address={
+      store.address ||
+      store.business_address ||
+      null
+    }
+    openingHours={
+      store.opening_hours ||
+      store.storefront_config
+        ?.homepage
+        ?.openingHours ||
+      null
+    }
+    instagram={
+      store.instagram_handle ||
+      null
+    }
+    facebook={
+      store.facebook_handle ||
+      store.storefront_config
+        ?.homepage
+        ?.facebook ||
+      null
+    }
+    tiktok={
+      store.tiktok_handle ||
+      store.storefront_config
+        ?.homepage
+        ?.tiktok ||
+      null
+    }
+    linkedin={
+      store.linkedin_handle ||
+      store.storefront_config
+        ?.homepage
+        ?.linkedin ||
+      null
+    }
+    x={
+      store.x_handle ||
+      store.twitter_handle ||
+      store.storefront_config
+        ?.homepage
+        ?.x ||
+      null
+    }
+    youtube={
+      store.youtube_handle ||
+      store.storefront_config
+        ?.homepage
+        ?.youtube ||
+      null
+    }
+    snapchat={
+      store.snapchat_handle ||
+      store.storefront_config
+        ?.homepage
+        ?.snapchat ||
+      null
+    }
+    isPro={isPro}
+    onWhatsApp={() =>
+      openBusinessWhatsApp()
+    }
+  />
+</div>
       {/* Footer */}
       {!isPro ? (
         <footer className="border-t border-border/60 py-8 text-center bg-card/50">
