@@ -14,6 +14,7 @@ import {
   BrowserRouter,
   Routes,
   Route,
+  useLocation,
 } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 
@@ -51,6 +52,252 @@ import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
+const PLATFORM_DOMAIN = "storvo.co";
+
+const RESERVED_SUBDOMAINS = new Set([
+  "app",
+  "www",
+  "api",
+  "admin",
+]);
+
+function getMerchantSubdomain(): string | null {
+  const hostname = window.location.hostname.toLowerCase();
+
+  const domainSuffix = `.${PLATFORM_DOMAIN}`;
+
+  if (!hostname.endsWith(domainSuffix)) {
+    return null;
+  }
+
+  const subdomain = hostname.slice(
+    0,
+    -domainSuffix.length,
+  );
+
+  if (
+    !subdomain ||
+    RESERVED_SUBDOMAINS.has(subdomain) ||
+    !/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(subdomain)
+  ) {
+    return null;
+  }
+
+  return subdomain;
+}
+
+const AppRoutes = () => {
+  const location = useLocation();
+  const merchantSubdomain = getMerchantSubdomain();
+
+  // Render the merchant storefront at the subdomain root
+  // while preserving the clean public-facing URL.
+  const resolvedLocation =
+    merchantSubdomain && location.pathname === "/"
+      ? {
+          ...location,
+          pathname: `/store/${merchantSubdomain}`,
+        }
+      : location;
+
+  return (
+    <Routes location={resolvedLocation}>
+      <Route path="/" element={<Index />} />
+
+      <Route path="/auth" element={<AuthPage />} />
+
+      <Route
+        path="/setup"
+        element={<StoreSetupWizard />}
+      />
+
+      <Route
+        path="/store-setup-wizard"
+        element={<StoreSetupWizard />}
+      />
+
+      <Route
+        path="/dashboard"
+        element={<Dashboard />}
+      />
+
+      <Route
+        path="/dashboard/products"
+        element={<Products />}
+      />
+
+      <Route
+        path="/dashboard/products/new"
+        element={<AddProduct />}
+      />
+
+      <Route
+        path="/dashboard/products/:id/edit"
+        element={<EditProduct />}
+      />
+
+      <Route
+        path="/dashboard/products/:id/preview"
+        element={<ProductPreview />}
+      />
+
+      <Route
+        path="/dashboard/services"
+        element={<Services />}
+      />
+
+      <Route
+        path="/dashboard/services/new"
+        element={<AddService />}
+      />
+
+      <Route
+        path="/dashboard/services/:id/edit"
+        element={<AddService />}
+      />
+
+      <Route
+        path="/dashboard/enquiries"
+        element={<Enquiries />}
+      />
+
+      <Route
+        path="/dashboard/orders"
+        element={<Orders />}
+      />
+
+      <Route
+        path="/dashboard/customers"
+        element={<Customers />}
+      />
+
+      <Route
+        path="/dashboard/analytics"
+        element={<Analytics />}
+      />
+
+      <Route
+        path="/dashboard/settings"
+        element={<StoreSettings />}
+      />
+
+      <Route
+        path="/dashboard/verification"
+        element={<VerificationPage />}
+      />
+
+      <Route
+        path="/dashboard/growth"
+        element={<GrowthToolsPage />}
+      />
+
+      <Route
+        path="/dashboard/offers"
+        element={<OffersPage />}
+      />
+
+      <Route
+        path="/dashboard/team"
+        element={<TeamMembersPage />}
+      />
+
+      <Route
+        path="/dashboard/links"
+        element={<LinksPage />}
+      />
+
+      <Route
+        path="/dashboard/collections"
+        element={<CollectionsPage />}
+      />
+
+      <Route
+        path="/invite/:token"
+        element={<InviteAccept />}
+      />
+
+      {/* Public storefront */}
+      <Route
+        path="/store/:slug"
+        element={<Storefront />}
+      />
+
+      <Route
+        path="/store/:storeSlug/p/:productSlug"
+        element={<ProductPage />}
+      />
+
+      <Route
+        path="/store/:storeSlug/c/:collectionSlug"
+        element={<CollectionPage />}
+      />
+
+      <Route
+        path="/store/:slug/checkout"
+        element={<Checkout />}
+      />
+
+      {/* Store-specific legal pages */}
+      <Route
+        path="/store/:slug/:policy"
+        element={<StoreLegalPage />}
+      />
+
+      <Route
+        path="/order/:orderNumber"
+        element={<OrderStatus />}
+      />
+
+      <Route
+        path="/reset-password"
+        element={<ResetPassword />}
+      />
+
+      {/* Storvo platform legal pages */}
+      <Route
+        path="/legal/:page"
+        element={<Legal />}
+      />
+
+      <Route
+        path="/legal"
+        element={<Legal />}
+      />
+
+      <Route
+        path="/agency/apply"
+        element={<AgencyApply />}
+      />
+
+      <Route
+        path="/agency/dashboard"
+        element={<AgencyDashboard />}
+      />
+
+      <Route
+        path="/partners"
+        element={<Partners />}
+      />
+
+      <Route
+        path="/ref/:username"
+        element={<AffiliateRef />}
+      />
+
+      <Route
+        path="/affiliate/dashboard"
+        element={<AffiliateDashboard />}
+      />
+
+      {/* Keep the catch-all route last */}
+      <Route
+        path="*"
+        element={<NotFound />}
+      />
+    </Routes>
+  );
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
@@ -59,203 +306,7 @@ const App = () => (
 
       <BrowserRouter>
         <AuthProvider>
-          <Routes>
-            <Route
-              path="/"
-              element={<Index />}
-            />
-
-            <Route
-              path="/auth"
-              element={<AuthPage />}
-            />
-
-            <Route
-              path="/setup"
-              element={<StoreSetupWizard />}
-            />
-
-            <Route
-              path="/store-setup-wizard"
-              element={<StoreSetupWizard />}
-            />
-
-            <Route
-              path="/dashboard"
-              element={<Dashboard />}
-            />
-
-            <Route
-              path="/dashboard/products"
-              element={<Products />}
-            />
-
-            <Route
-              path="/dashboard/products/new"
-              element={<AddProduct />}
-            />
-
-            <Route
-              path="/dashboard/products/:id/edit"
-              element={<EditProduct />}
-            />
-
-            <Route
-              path="/dashboard/products/:id/preview"
-              element={<ProductPreview />}
-            />
-
-            <Route
-              path="/dashboard/services"
-              element={<Services />}
-            />
-
-            <Route
-              path="/dashboard/services/new"
-              element={<AddService />}
-            />
-<Route
-  path="/dashboard/services/:id/edit"
-  element={<AddService />}
-/>
-<Route
-  path="/dashboard/enquiries"
-  element={<Enquiries />}
-/>
-            <Route
-              path="/dashboard/orders"
-              element={<Orders />}
-            />
-
-            <Route
-              path="/dashboard/customers"
-              element={<Customers />}
-            />
-
-            <Route
-              path="/dashboard/analytics"
-              element={<Analytics />}
-            />
-
-            <Route
-              path="/dashboard/settings"
-              element={<StoreSettings />}
-            />
-
-            <Route
-              path="/dashboard/verification"
-              element={<VerificationPage />}
-            />
-
-            <Route
-              path="/dashboard/growth"
-              element={<GrowthToolsPage />}
-            />
-
-            <Route
-              path="/dashboard/offers"
-              element={<OffersPage />}
-            />
-
-            <Route
-              path="/dashboard/team"
-              element={<TeamMembersPage />}
-            />
-
-            <Route
-              path="/dashboard/links"
-              element={<LinksPage />}
-            />
-
-            <Route
-              path="/dashboard/collections"
-              element={<CollectionsPage />}
-            />
-
-            <Route
-              path="/invite/:token"
-              element={<InviteAccept />}
-            />
-
-            {/* Public storefront */}
-            <Route
-              path="/store/:slug"
-              element={<Storefront />}
-            />
-
-            <Route
-              path="/store/:storeSlug/p/:productSlug"
-              element={<ProductPage />}
-            />
-
-            <Route
-              path="/store/:storeSlug/c/:collectionSlug"
-              element={<CollectionPage />}
-            />
-
-            <Route
-              path="/store/:slug/checkout"
-              element={<Checkout />}
-            />
-
-            {/* Store-specific legal pages */}
-            <Route
-              path="/store/:slug/:policy"
-              element={<StoreLegalPage />}
-            />
-
-            <Route
-              path="/order/:orderNumber"
-              element={<OrderStatus />}
-            />
-
-            <Route
-              path="/reset-password"
-              element={<ResetPassword />}
-            />
-
-            {/* Storvo platform legal pages */}
-            <Route
-              path="/legal/:page"
-              element={<Legal />}
-            />
-
-            <Route
-              path="/legal"
-              element={<Legal />}
-            />
-
-            <Route
-              path="/agency/apply"
-              element={<AgencyApply />}
-            />
-
-            <Route
-              path="/agency/dashboard"
-              element={<AgencyDashboard />}
-            />
-
-            <Route
-              path="/partners"
-              element={<Partners />}
-            />
-
-            <Route
-              path="/ref/:username"
-              element={<AffiliateRef />}
-            />
-
-            <Route
-              path="/affiliate/dashboard"
-              element={<AffiliateDashboard />}
-            />
-
-            {/* Keep the catch-all route last */}
-            <Route
-              path="*"
-              element={<NotFound />}
-            />
-          </Routes>
+          <AppRoutes />
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>

@@ -1,4 +1,8 @@
-import { useMemo, useState } from "react";
+import {
+  useMemo,
+  useState,
+} from "react";
+
 import {
   ArrowRight,
   Baby,
@@ -6,15 +10,16 @@ import {
   CalendarDays,
   Camera,
   Car,
-  ExternalLink,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   ClipboardCheck,
   CookingPot,
+  ExternalLink,
   HeartHandshake,
   Home,
   Images,
+  MapPin,
   Menu,
   MessageCircle,
   Palette,
@@ -23,7 +28,6 @@ import {
   ShieldCheck,
   Sparkles,
   SprayCan,
-  Store,
   UserRound,
   Users,
   UtensilsCrossed,
@@ -33,8 +37,10 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+
 import StoreContactFooter from "@/components/storefront/StoreContactFooter";
 import ServiceEnquiryModal from "@/components/storefront/ServiceEnquiryModal";
+
 type ServiceItem = {
   title: string;
   description: string;
@@ -66,6 +72,7 @@ type ServiceWebsiteProps = {
   email?: string | null;
   address?: string | null;
   openingHours?: string | null;
+
   instagram?: string | null;
   facebook?: string | null;
   tiktok?: string | null;
@@ -85,6 +92,7 @@ type ServiceWebsiteProps = {
   founderButtonText?: string;
 
   isPro: boolean;
+
   showDeliveryPolicy?: boolean;
   showReturnsPolicy?: boolean;
 
@@ -123,9 +131,11 @@ type ServiceWebsiteProps = {
 
   onPrimaryAction: () => void;
   onSecondaryAction: () => void;
+
   onServiceEnquiry: (
     serviceTitle: string,
   ) => void;
+
   onGalleryImageClick: (
     item: GalleryItem,
   ) => void;
@@ -134,7 +144,7 @@ type ServiceWebsiteProps = {
 const cleanText = (
   value: string,
 ) =>
-  value
+  (value || "")
     .replace(/â€¦|Â…/g, "…")
     .replace(/â€™|Â’/g, "'")
     .replace(
@@ -153,11 +163,10 @@ const limitWords = (
   value: string,
   maximumWords: number,
 ) => {
-  const words = cleanText(
-    value,
-  )
-    .split(" ")
-    .filter(Boolean);
+  const words =
+    cleanText(value)
+      .split(" ")
+      .filter(Boolean);
 
   if (
     words.length <=
@@ -181,9 +190,7 @@ const getServiceIcon = (
     serviceTitle.toLowerCase();
 
   if (
-    title.includes(
-      "wedding",
-    ) ||
+    title.includes("wedding") ||
     title.includes(
       "celebration",
     )
@@ -213,12 +220,8 @@ const getServiceIcon = (
   }
 
   if (
-    title.includes(
-      "vendor",
-    ) ||
-    title.includes(
-      "supplier",
-    )
+    title.includes("vendor") ||
+    title.includes("supplier")
   ) {
     return Users;
   }
@@ -227,9 +230,7 @@ const getServiceIcon = (
     title.includes(
       "coordination",
     ) ||
-    title.includes(
-      "planning",
-    )
+    title.includes("planning")
   ) {
     return ClipboardCheck;
   }
@@ -238,15 +239,14 @@ const getServiceIcon = (
     title.includes(
       "photography",
     ) ||
-    title.includes("photo")
+    title.includes("photo") ||
+    title.includes("video")
   ) {
     return Camera;
   }
 
   if (
-    title.includes(
-      "catering",
-    ) ||
+    title.includes("catering") ||
     title.includes("food") ||
     title.includes("dish")
   ) {
@@ -262,9 +262,7 @@ const getServiceIcon = (
 
   if (
     title.includes("car") ||
-    title.includes(
-      "driver",
-    ) ||
+    title.includes("driver") ||
     title.includes(
       "transport",
     )
@@ -273,9 +271,7 @@ const getServiceIcon = (
   }
 
   if (
-    title.includes(
-      "clean",
-    ) ||
+    title.includes("clean") ||
     title.includes(
       "housekeeping",
     )
@@ -285,41 +281,30 @@ const getServiceIcon = (
 
   if (
     title.includes("care") ||
-    title.includes(
-      "elderly",
-    ) ||
-    title.includes(
-      "support",
-    )
+    title.includes("elderly") ||
+    title.includes("support")
   ) {
     return HeartHandshake;
   }
 
   if (
-    title.includes(
-      "nanny",
-    ) ||
+    title.includes("nanny") ||
     title.includes("child")
   ) {
     return Baby;
   }
 
   if (
-    title.includes(
-      "property",
-    ) ||
+    title.includes("property") ||
     title.includes("home")
   ) {
     return Home;
   }
 
   if (
-    title.includes(
-      "creative",
-    ) ||
-    title.includes(
-      "design",
-    )
+    title.includes("creative") ||
+    title.includes("design") ||
+    title.includes("print")
   ) {
     return WandSparkles;
   }
@@ -333,6 +318,7 @@ const ServiceWebsite = ({
   email,
   address,
   openingHours,
+
   instagram,
   facebook,
   tiktok,
@@ -354,6 +340,7 @@ const ServiceWebsite = ({
     "Learn more",
 
   isPro,
+
   showDeliveryPolicy = false,
   showReturnsPolicy = false,
 
@@ -365,27 +352,28 @@ const ServiceWebsite = ({
 
   aboutTitle,
   aboutText,
+
   serviceArea,
 
   primaryCta,
   secondaryCta,
-  enquiryButtonText,
 
   services,
   trustPoints,
   processSteps,
+  reasons,
 
   whyChooseHeading,
   heroEyebrow,
   aboutHighlightHeading,
   servicesIntroduction,
 
-  reasons,
   galleryItems,
   upcomingEvents,
 
   brandColor,
   accentColor,
+
   isOwner,
 
   onPrimaryAction,
@@ -404,70 +392,72 @@ const ServiceWebsite = ({
   ] = useState(false);
 
   const [
+    founderExpanded,
+    setFounderExpanded,
+  ] = useState(false);
+
+  const [
     showAllServices,
     setShowAllServices,
   ] = useState(false);
 
-const [
-  selectedEnquiryService,
-  setSelectedEnquiryService,
-] =
-  useState<string | null>(
-    null,
-  );
+  const [
+    selectedEnquiryService,
+    setSelectedEnquiryService,
+  ] =
+    useState<string | null>(
+      null,
+    );
+
+  const safeIntroduction =
+    cleanText(introduction);
+
+  const safeAbout =
+    cleanText(aboutText);
 
   const aboutPreview =
     useMemo(
       () =>
         limitWords(
-          aboutText,
-          55,
+          safeAbout,
+          58,
         ),
-      [aboutText],
+      [safeAbout],
     );
 
   const hasLongAbout =
-    useMemo(
-      () =>
-        cleanText(
-          aboutText,
-        )
-          .split(" ")
-          .filter(Boolean)
-          .length > 55,
-      [aboutText],
-    );
-
-  const visibleServices =
-    showAllServices
-      ? services.slice(
-          0,
-          8,
-        )
-      : services.slice(
-          0,
-          3,
-        );
+    safeAbout
+      .split(" ")
+      .filter(Boolean)
+      .length > 58;
 
   const safeFounderName =
-    cleanText(
-      founderName,
-    );
+    cleanText(founderName);
 
   const safeFounderRole =
-    cleanText(
-      founderRole,
-    );
+    cleanText(founderRole);
 
   const safeFounderBio =
-    cleanText(
-      founderBio,
-    );
+    cleanText(founderBio);
 
   const safeFounderQuote =
-    cleanText(
-      founderQuote,
+    cleanText(founderQuote);
+
+  const founderBioPreview =
+    useMemo(
+      () =>
+        limitWords(
+          safeFounderBio,
+          72,
+        ),
+      [safeFounderBio],
     );
+
+  const hasLongFounderBio =
+    safeFounderBio
+      .split(" ")
+      .filter(Boolean)
+      .length > 72;
 
   const showFounderSection =
     founderEnabled &&
@@ -479,7 +469,33 @@ const [
 
   const founderLink =
     founderProfileUrl.trim();
-      const navigationItems = [
+
+  const heroVisual =
+    galleryItems.find(
+      (item) =>
+        Boolean(
+          item.imageUrl,
+        ),
+    );
+
+  const visibleServices =
+    showAllServices
+      ? services.slice(0, 8)
+      : services.slice(0, 3);
+
+  const heroTrust =
+    trustPoints
+      .map(cleanText)
+      .filter(Boolean)
+      .slice(0, 3);
+
+  const compactReasons =
+    reasons
+      .map(cleanText)
+      .filter(Boolean)
+      .slice(0, 5);
+
+  const navigationItems = [
     {
       label: "Home",
       id: "service-home",
@@ -488,9 +504,8 @@ const [
     {
       label: "About",
       id: "service-about",
-      visible: Boolean(
-        aboutText,
-      ),
+      visible:
+        Boolean(safeAbout),
     },
     {
       label: "Founder",
@@ -544,151 +559,1117 @@ const [
       });
   };
 
+  const storeSlug =
+    window.location.pathname
+      .split("/store/")[1]
+      ?.split("/")[0] || "";
+
   return (
-    <div className="space-y-6">
-      <section
-        id="service-home"
-        className="scroll-mt-24 overflow-hidden rounded-3xl border border-border/60 bg-card shadow-sm"
-      >
-        <div className="border-b border-border/60 px-5 py-4 sm:px-7">
-          <div className="flex items-center justify-between gap-4">
-            <button
-              type="button"
-              onClick={() =>
-                scrollToSection(
-                  "service-home",
-                )
-              }
-              className="flex min-w-0 items-center gap-3"
-            >
-              {logoUrl ? (
-                <img
-                  src={logoUrl}
-                  alt={`${storeName} logo`}
-                  className="h-10 w-10 rounded-xl object-contain"
-                />
-              ) : (
-                <span
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-black text-white"
+    <>
+      <div className="space-y-5 pb-24 lg:space-y-7 lg:pb-0">
+        {/* =====================================================
+            HERO / NAVIGATION
+        ====================================================== */}
+        <section
+          id="service-home"
+          className="scroll-mt-24 overflow-hidden rounded-[2rem] border border-border/60 bg-card shadow-sm"
+        >
+          <div className="border-b border-border/60 bg-card/95 px-5 py-4 backdrop-blur sm:px-7">
+            <div className="flex items-center justify-between gap-4">
+              <button
+                type="button"
+                onClick={() =>
+                  scrollToSection(
+                    "service-home",
+                  )
+                }
+                className="flex min-w-0 items-center gap-3"
+              >
+                {logoUrl ? (
+                  <img
+                    src={logoUrl}
+                    alt={`${storeName} logo`}
+                    className="h-11 w-11 shrink-0 rounded-xl object-contain"
+                  />
+                ) : (
+                  <span
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white"
+                    style={{
+                      backgroundColor:
+                        brandColor,
+                    }}
+                  >
+                    {storeName
+                      .charAt(0)
+                      .toUpperCase()}
+                  </span>
+                )}
+
+               <span className="truncate font-display text-base font-bold text-foreground sm:text-lg">
+  {storeName}
+</span>
+              </button>
+
+              <nav className="hidden items-center gap-1 lg:flex">
+                {navigationItems.map(
+                  (item) => (
+                    <button
+                      key={
+                        item.id
+                      }
+                      type="button"
+                      onClick={() =>
+                        scrollToSection(
+                          item.id,
+                        )
+                      }
+                      className="rounded-xl px-3 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                    >
+                      {item.label}
+                    </button>
+                  ),
+                )}
+              </nav>
+
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={
+                    onSecondaryAction
+                  }
+                  className="hidden font-bold text-white sm:inline-flex"
                   style={{
                     backgroundColor:
                       brandColor,
                   }}
                 >
-                  {storeName
-                    .charAt(0)
-                    .toUpperCase()}
-                </span>
+                  <MessageCircle className="mr-2 h-4 w-4" />
+                  Contact
+                </Button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setMobileMenuOpen(
+                      (current) =>
+                        !current,
+                    )
+                  }
+                  className="flex h-11 w-11 items-center justify-center rounded-2xl border border-border bg-background lg:hidden"
+                  aria-label="Open navigation"
+                >
+                  {mobileMenuOpen ? (
+                    <X className="h-5 w-5" />
+                  ) : (
+                    <Menu className="h-5 w-5" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {mobileMenuOpen && (
+              <div className="mt-4 grid gap-1 border-t border-border/60 pt-4 lg:hidden">
+                {navigationItems.map(
+                  (item) => (
+                    <button
+                      key={
+                        item.id
+                      }
+                      type="button"
+                      onClick={() =>
+                        scrollToSection(
+                          item.id,
+                        )
+                      }
+                      className="rounded-xl px-4 py-3 text-left text-sm font-bold text-foreground transition hover:bg-muted"
+                    >
+                      {
+                        item.label
+                      }
+                    </button>
+                  ),
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="grid lg:grid-cols-[1.02fr_0.98fr]">
+            <div className="flex flex-col justify-center px-6 py-9 sm:px-9 sm:py-12 lg:px-12 lg:py-16">
+              {heroEyebrow && (
+                <div
+                  className="inline-flex w-fit rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-[0.2em]"
+                  style={{
+                    color:
+                      brandColor,
+                    backgroundColor: `${brandColor}10`,
+                  }}
+                >
+                  {heroEyebrow}
+                </div>
               )}
 
-              <span className="truncate font-display text-base font-black text-foreground sm:text-lg">
-                {storeName}
-              </span>
-            </button>
+              <h1 className= "mt-6 max-w-[15ch] font-display text-[2.65rem] font-bold leading-[0.98] tracking-[-0.045em] text-foreground sm:text-5xl lg:text-[4.25rem]">
+                {cleanText(
+                  headline,
+                )}
+              </h1>
 
-            <div className="hidden items-center gap-1 lg:flex">
-              {navigationItems.map(
-                (item) => (
-                  <button
-                    key={
-                      item.id
-                    }
-                    type="button"
-                    onClick={() =>
-                      scrollToSection(
-                        item.id,
-                      )
-                    }
-                    className="rounded-xl px-3 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-muted hover:text-foreground"
-                  >
-                    {item.label}
-                  </button>
-                ),
+              <div
+                className="mt-7 h-1.5 w-24 rounded-full"
+                style={{
+                  backgroundColor:
+                    accentColor,
+                }}
+              />
+
+              {safeIntroduction && (
+                <p className="mt-7 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+                  {limitWords(
+                    safeIntroduction,
+                    38,
+                  )}
+                </p>
+              )}
+
+              <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
+                <Button
+                  type="button"
+                  size="lg"
+                  onClick={
+                    onPrimaryAction
+                  }
+                  className="h-13 rounded-2xl px-6 font-bold text-white shadow-sm"
+                  style={{
+                    backgroundColor:
+                      brandColor,
+                  }}
+                >
+                  {primaryCta}
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Button>
+
+                <Button
+                  type="button"
+                  size="lg"
+                  variant="outline"
+                  onClick={
+                    onSecondaryAction
+                  }
+                  className="h-13 rounded-2xl px-6 font-bold"
+                >
+                  <MessageCircle className="mr-2 h-5 w-5" />
+                  {secondaryCta}
+                </Button>
+              </div>
+
+              {(serviceArea ||
+                heroTrust.length >
+                  0) && (
+                <div className="mt-9 grid gap-3 sm:grid-cols-2">
+                  {serviceArea && (
+                    <div className="rounded-2xl border border-border/60 bg-muted/30 p-4">
+                      <div className="flex items-center gap-2">
+                        <MapPin
+                          className="h-4 w-4"
+                          style={{
+                            color:
+                              brandColor,
+                          }}
+                        />
+
+                        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+                          Service area
+                        </p>
+                      </div>
+
+                      <p className="mt-2 text-sm font-bold leading-6 text-foreground">
+                        {serviceArea}
+                      </p>
+                    </div>
+                  )}
+
+                  {heroTrust[0] && (
+                    <div className="rounded-2xl border border-border/60 bg-muted/30 p-4">
+                      <div className="flex items-center gap-2">
+                        <ShieldCheck
+                          className="h-4 w-4"
+                          style={{
+                            color:
+                              brandColor,
+                          }}
+                        />
+
+                        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+                          Why clients choose us
+                        </p>
+                      </div>
+
+                      <p className="mt-2 text-sm font-bold leading-6 text-foreground">
+                        {limitWords(
+                          heroTrust[0],
+                          13,
+                        )}
+                      </p>
+                    </div>
+                  )}
+                </div>
               )}
             </div>
 
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                size="sm"
-                onClick={
-                  onSecondaryAction
-                }
-                className="hidden sm:inline-flex"
-                style={{
-                  backgroundColor:
-                    brandColor,
-                }}
-              >
-                <MessageCircle className="mr-2 h-4 w-4" />
-                Contact
-              </Button>
-
+            {heroVisual ? (
               <button
                 type="button"
                 onClick={() =>
-                  setMobileMenuOpen(
-                    (current) =>
-                      !current,
+                  onGalleryImageClick(
+                    heroVisual,
                   )
                 }
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-background lg:hidden"
-                aria-label="Open navigation"
+                className="group relative min-h-[390px] overflow-hidden text-left sm:min-h-[520px] lg:min-h-[650px]"
               >
-                {mobileMenuOpen ? (
-                  <X className="h-5 w-5" />
-                ) : (
-                  <Menu className="h-5 w-5" />
-                )}
-              </button>
-            </div>
-          </div>
+                <img
+                  src={
+                    heroVisual.imageUrl
+                  }
+                  alt={
+                    heroVisual.title ||
+                    storeName
+                  }
+                  className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.025]"
+                />
 
-          {mobileMenuOpen && (
-            <div className="mt-4 grid gap-2 border-t border-border/60 pt-4 lg:hidden">
-              {navigationItems.map(
-                (item) => (
-                  <button
-                    key={
-                      item.id
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-transparent" />
+
+                <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/70">
+                    Featured work
+                  </p>
+
+                  <h2 className="mt-2 font-display text-2xl font-bold sm:text-3xl">
+                    {
+                      heroVisual.title
                     }
+                  </h2>
+
+                  {heroVisual.location && (
+                    <p className="mt-2 text-sm text-white/80">
+                      {
+                        heroVisual.location
+                      }
+                    </p>
+                  )}
+                </div>
+              </button>
+            ) : (
+              <div
+                className="relative flex min-h-[390px] items-end overflow-hidden p-7 text-white sm:min-h-[520px] sm:p-10 lg:min-h-[650px]"
+                style={{
+                  background: `linear-gradient(145deg, ${brandColor} 0%, ${accentColor} 100%)`,
+                }}
+              >
+                <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/10" />
+
+                <div className="absolute -bottom-28 -left-24 h-80 w-80 rounded-full bg-white/5" />
+
+                <div className="relative max-w-lg">
+                  <ShieldCheck className="h-11 w-11" />
+
+                  <p className="mt-8 text-xs font-bold uppercase tracking-[0.2em] text-white/70">
+                    {aboutHighlightHeading ||
+                      "Professional service"}
+                  </p>
+
+                  <h2 className="mt-4 font-display text-3xl font-bold leading-[1.06] sm:text-4xl">
+                    {heroTrust[0]
+                      ? limitWords(
+                          heroTrust[0],
+                          14,
+                        )
+                      : "Professional support, thoughtfully delivered."}
+                  </h2>
+
+                  {heroTrust.length >
+                    1 && (
+                    <div className="mt-8 grid gap-3">
+                      {heroTrust
+                        .slice(1)
+                        .map(
+                          (
+                            item,
+                          ) => (
+                            <div
+                              key={
+                                item
+                              }
+                              className="flex items-start gap-3 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm"
+                            >
+                              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
+
+                              <p className="text-sm font-semibold leading-6">
+                                {limitWords(
+                                  item,
+                                  16,
+                                )}
+                              </p>
+                            </div>
+                          ),
+                        )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* =====================================================
+            QUICK TRUST STRIP
+        ====================================================== */}
+        {trustPoints.length >
+          0 && (
+          <section className="overflow-hidden rounded-[2rem] border border-border/60 bg-card shadow-sm">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4">
+              {trustPoints
+                .slice(0, 4)
+                .map(
+                  (
+                    item,
+                    index,
+                  ) => (
+                    <div
+                      key={`${item}-${index}`}
+                      className="flex items-start gap-3 border-b border-border/60 p-5 last:border-b-0 sm:border-r sm:[&:nth-child(2n)]:border-r-0 lg:border-b-0 lg:[&:nth-child(2n)]:border-r lg:last:border-r-0"
+                    >
+                      <CheckCircle2
+                        className="mt-0.5 h-5 w-5 shrink-0"
+                        style={{
+                          color:
+                            brandColor,
+                        }}
+                      />
+
+                      <p className="text-sm font-bold leading-6 text-foreground">
+                        {limitWords(
+                          item,
+                          11,
+                        )}
+                      </p>
+                    </div>
+                  ),
+                )}
+            </div>
+          </section>
+        )}
+
+        {/* =====================================================
+            ABOUT
+        ====================================================== */}
+        {safeAbout && (
+          <section
+            id="service-about"
+            className="scroll-mt-24 overflow-hidden rounded-[2rem] border border-border/60 bg-card shadow-sm"
+          >
+            <div className="grid lg:grid-cols-[0.42fr_0.58fr]">
+              <div
+                className="p-7 text-white sm:p-10"
+                style={{
+                  background: `linear-gradient(145deg, ${brandColor}, ${accentColor})`,
+                }}
+              >
+                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/70">
+                  About the business
+                </p>
+
+                <h2 className="mt-4 max-w-md font-display text-3xl font-bold leading-[1.05] sm:text-4xl">
+                  {aboutTitle}
+                </h2>
+
+                {serviceArea && (
+                  <div className="mt-9 rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-sm">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/70">
+                      Serving
+                    </p>
+
+                    <p className="mt-2 text-base font-bold">
+                      {serviceArea}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              <div className="p-7 sm:p-10 lg:p-12">
+                <p className="text-base leading-8 text-muted-foreground sm:text-lg sm:leading-9">
+                  {aboutExpanded
+                    ? safeAbout
+                    : aboutPreview}
+                </p>
+
+                {hasLongAbout && (
+                  <button
                     type="button"
                     onClick={() =>
-                      scrollToSection(
-                        item.id,
+                      setAboutExpanded(
+                        (current) =>
+                          !current,
                       )
                     }
-                    className="rounded-xl px-4 py-3 text-left text-sm font-semibold text-foreground transition hover:bg-muted"
+                    className="mt-6 inline-flex items-center gap-2 text-sm font-bold"
+                    style={{
+                      color:
+                        brandColor,
+                    }}
                   >
-                    {item.label}
+                    {aboutExpanded
+                      ? "Show less"
+                      : "Read more"}
+
+                    {aboutExpanded ? (
+                      <ChevronUp className="h-4 w-4" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4" />
+                    )}
                   </button>
-                ),
+                )}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* =====================================================
+            FOUNDER
+        ====================================================== */}
+        {showFounderSection && (
+          <section
+            id="service-founder"
+            className="scroll-mt-24 overflow-hidden rounded-[2rem] border border-border/60 bg-card shadow-sm"
+          >
+            <div className="grid lg:grid-cols-[0.47fr_0.53fr]">
+              <div className="relative min-h-[420px] bg-muted sm:min-h-[560px]">
+                {founderPhotoUrl ? (
+                  <img
+                    src={
+                      founderPhotoUrl
+                    }
+                    alt={
+                      safeFounderName ||
+                      "Founder"
+                    }
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                ) : (
+                  <div
+                    className="absolute inset-0 flex items-center justify-center"
+                    style={{
+                      background: `linear-gradient(145deg, ${brandColor}16, ${accentColor}25)`,
+                      color:
+                        brandColor,
+                    }}
+                  >
+                    <UserRound className="h-24 w-24" />
+                  </div>
+                )}
+              </div>
+
+              <div className="p-7 sm:p-10 lg:p-12">
+                <p
+                  className="text-[11px] font-bold uppercase tracking-[0.2em]"
+                  style={{
+                    color:
+                      brandColor,
+                  }}
+                >
+                  {founderSectionTitle}
+                </p>
+
+                {safeFounderName && (
+                  <h2 className="mt-4 font-display text-3xl font-bold leading-tight text-foreground sm:text-4xl">
+                    {safeFounderName}
+                  </h2>
+                )}
+
+                {safeFounderRole && (
+                  <p
+                    className="mt-2 text-sm font-bold uppercase tracking-[0.12em]"
+                    style={{
+                      color:
+                        brandColor,
+                    }}
+                  >
+                    {safeFounderRole}
+                  </p>
+                )}
+
+                {safeFounderQuote && (
+                  <div className="mt-7 rounded-3xl border border-border/60 bg-muted/25 p-6">
+                    <Quote
+                      className="h-7 w-7"
+                      style={{
+                        color:
+                          brandColor,
+                      }}
+                    />
+
+                    <p className="mt-5 text-lg font-bold leading-8 text-foreground">
+                      “
+                      {
+                        safeFounderQuote
+                      }
+                      ”
+                    </p>
+                  </div>
+                )}
+
+                {safeFounderBio && (
+                  <div className="mt-7">
+                    <p className="text-base leading-8 text-muted-foreground">
+                      {founderExpanded
+                        ? safeFounderBio
+                        : founderBioPreview}
+                    </p>
+
+                    {hasLongFounderBio && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setFounderExpanded(
+                            (
+                              current,
+                            ) =>
+                              !current,
+                          )
+                        }
+                        className="mt-4 inline-flex items-center gap-2 text-sm font-bold"
+                        style={{
+                          color:
+                            brandColor,
+                        }}
+                      >
+                        {founderExpanded
+                          ? "Show less"
+                          : "Read more"}
+
+                        {founderExpanded ? (
+                          <ChevronUp className="h-4 w-4" />
+                        ) : (
+                          <ChevronDown className="h-4 w-4" />
+                        )}
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {founderLink && (
+                  <a
+                    href={
+                      founderLink
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-7 inline-flex items-center gap-2 text-sm font-bold"
+                    style={{
+                      color:
+                        brandColor,
+                    }}
+                  >
+                    {founderButtonText}
+
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* =====================================================
+            SERVICES
+        ====================================================== */}
+        {services.length > 0 && (
+          <section
+            id="service-services"
+            className="scroll-mt-24 rounded-[2rem] border border-border/60 bg-card p-6 shadow-sm sm:p-9 lg:p-10"
+          >
+            <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+              <div>
+                <p
+                  className="text-[11px] font-bold uppercase tracking-[0.2em]"
+                  style={{
+                    color:
+                      brandColor,
+                  }}
+                >
+                  What we do
+                </p>
+
+                <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-foreground sm:text-4xl">
+                  Featured services
+                </h2>
+
+                {servicesIntroduction && (
+                  <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
+                    {limitWords(
+                      servicesIntroduction,
+                      26,
+                    )}
+                  </p>
+                )}
+              </div>
+
+              {services.length >
+                3 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setShowAllServices(
+                      (
+                        current,
+                      ) =>
+                        !current,
+                    )
+                  }
+                  className="inline-flex items-center gap-2 text-sm font-bold"
+                  style={{
+                    color:
+                      brandColor,
+                  }}
+                >
+                  {showAllServices
+                    ? "Show featured"
+                    : "View all services"}
+
+                  {showAllServices ? (
+                    <ChevronUp className="h-4 w-4" />
+                  ) : (
+                    <ArrowRight className="h-4 w-4" />
+                  )}
+                </button>
               )}
             </div>
-          )}
-        </div>
 
-        <div className="grid lg:grid-cols-[1.08fr_0.92fr]">
-          <div className="p-6 sm:p-10 lg:p-12">
+            <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {visibleServices.map(
+                (
+                  service,
+                  index,
+                ) => {
+                  const Icon =
+                    getServiceIcon(
+                      service.title,
+                    );
+
+                  return (
+                    <article
+                      key={`${service.title}-${index}`}
+                      className="group flex min-h-[245px] flex-col overflow-hidden rounded-3xl border border-border/60 bg-background transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+                    >
+                      <div
+                        className="h-1.5 w-full"
+                        style={{
+                          background: `linear-gradient(90deg, ${brandColor}, ${accentColor})`,
+                        }}
+                      />
+
+                      <div className="flex flex-1 flex-col p-6">
+                        <div className="flex items-start justify-between gap-4">
+                          <span
+                            className="flex h-12 w-12 items-center justify-center rounded-2xl"
+                            style={{
+                              backgroundColor: `${brandColor}12`,
+                              color:
+                                brandColor,
+                            }}
+                          >
+                            <Icon className="h-6 w-6" />
+                          </span>
+
+                          <span className="text-xs font-bold tracking-[0.16em] text-muted-foreground/40">
+                            0
+                            {index +
+                              1}
+                          </span>
+                        </div>
+
+                        <h3 className="mt-6 text-xl font-bold leading-tight text-foreground">
+                          {
+                            service.title
+                          }
+                        </h3>
+
+                        {service.description && (
+                          <p className="mt-3 flex-1 text-sm leading-7 text-muted-foreground">
+                            {limitWords(
+                              service.description,
+                              22,
+                            )}
+                          </p>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSelectedEnquiryService(
+                              service.title,
+                            )
+                          }
+                          className="mt-6 inline-flex items-center gap-2 text-left text-sm font-bold"
+                          style={{
+                            color:
+                              brandColor,
+                          }}
+                        >
+                          Enquire about this service
+
+                          <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                        </button>
+                      </div>
+                    </article>
+                  );
+                },
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* =====================================================
+            WHY CHOOSE US
+        ====================================================== */}
+        {compactReasons.length >
+          0 && (
+          <section className="overflow-hidden rounded-[2rem] border border-border/60 bg-card shadow-sm">
+            <div className="grid lg:grid-cols-[0.43fr_0.57fr]">
+              <div
+                className="relative overflow-hidden p-7 text-white sm:p-10 lg:p-12"
+                style={{
+                  background: `linear-gradient(145deg, ${brandColor}, ${accentColor})`,
+                }}
+              >
+                <div className="absolute -right-20 -top-20 h-52 w-52 rounded-full bg-white/10" />
+
+                <ShieldCheck className="relative h-10 w-10" />
+
+                <p className="relative mt-8 text-[11px] font-bold uppercase tracking-[0.2em] text-white/70">
+                  Why choose us
+                </p>
+
+                <h2 className="relative mt-4 max-w-md font-display text-3xl font-bold leading-[1.08] sm:text-4xl">
+                  {whyChooseHeading}
+                </h2>
+              </div>
+
+              <div className="grid gap-3 p-6 sm:p-9 lg:p-10">
+                {compactReasons.map(
+                  (
+                    reason,
+                    index,
+                  ) => (
+                    <div
+                      key={`${reason}-${index}`}
+                      className="flex items-start gap-4 rounded-2xl border border-border/60 bg-muted/20 p-5"
+                    >
+                      <CheckCircle2
+                        className="mt-0.5 h-5 w-5 shrink-0"
+                        style={{
+                          color:
+                            brandColor,
+                        }}
+                      />
+
+                      <p className="text-sm font-bold leading-7 text-foreground sm:text-base">
+                        {limitWords(
+                          reason,
+                          18,
+                        )}
+                      </p>
+                    </div>
+                  ),
+                )}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* =====================================================
+            PROCESS
+        ====================================================== */}
+        {processSteps.length >
+          0 && (
+          <section className="rounded-[2rem] border border-border/60 bg-card p-6 shadow-sm sm:p-9 lg:p-10">
             <p
-              className="text-xs font-black uppercase tracking-[0.2em]"
+              className="text-[11px] font-bold uppercase tracking-[0.2em]"
               style={{
                 color:
                   brandColor,
               }}
             >
-              {heroEyebrow}
+              How it works
             </p>
 
-            <h1 className="mt-5 max-w-3xl font-display text-4xl font-black leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-              {headline}
-            </h1>
+            <h2 className="mt-3 font-display text-3xl font-bold text-foreground sm:text-4xl">
+              A clear path from enquiry to delivery.
+            </h2>
 
-            {introduction && (
-              <p className="mt-6 max-w-2xl text-base leading-8 text-muted-foreground sm:text-lg">
-                {introduction}
-              </p>
+            <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+              {processSteps
+                .slice(0, 4)
+                .map(
+                  (
+                    step,
+                    index,
+                  ) => (
+                    <article
+                      key={`${step.title}-${index}`}
+                      className="rounded-3xl border border-border/60 bg-background p-5"
+                    >
+                      <span
+                        className="flex h-10 w-10 items-center justify-center rounded-xl text-sm font-bold"
+                        style={{
+                          backgroundColor: `${brandColor}12`,
+                          color:
+                            brandColor,
+                        }}
+                      >
+                        0
+                        {index +
+                          1}
+                      </span>
+
+                      <h3 className="mt-5 text-base font-bold leading-6 text-foreground">
+                        {
+                          step.title
+                        }
+                      </h3>
+
+                      {step.description && (
+                        <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                          {limitWords(
+                            step.description,
+                            19,
+                          )}
+                        </p>
+                      )}
+                    </article>
+                  ),
+                )}
+            </div>
+          </section>
+        )}
+
+        {/* =====================================================
+            GALLERY
+        ====================================================== */}
+        {(galleryItems.length >
+          0 ||
+          isOwner) && (
+          <section
+            id="service-gallery"
+            className="scroll-mt-24 rounded-[2rem] border border-border/60 bg-card p-6 shadow-sm sm:p-9 lg:p-10"
+          >
+            <p
+              className="text-[11px] font-bold uppercase tracking-[0.2em]"
+              style={{
+                color:
+                  brandColor,
+              }}
+            >
+              Our work
+            </p>
+
+            <h2 className="mt-3 font-display text-3xl font-bold text-foreground sm:text-4xl">
+              Work, moments and highlights.
+            </h2>
+
+            {galleryItems.length >
+            0 ? (
+              <div className="mt-8 grid auto-rows-[210px] gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {galleryItems
+                  .slice(0, 6)
+                  .map(
+                    (
+                      item,
+                      index,
+                    ) => (
+                      <button
+                        type="button"
+                        key={`${item.title}-${index}`}
+                        onClick={() =>
+                          onGalleryImageClick(
+                            item,
+                          )
+                        }
+                        className={`group relative overflow-hidden rounded-3xl text-left ${
+                          index ===
+                          0
+                            ? "sm:row-span-2"
+                            : ""
+                        }`}
+                      >
+                        <img
+                          src={
+                            item.imageUrl
+                          }
+                          alt={
+                            item.title
+                          }
+                          className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                        />
+
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/5 to-transparent" />
+
+                        <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+                          <h3 className="font-display text-xl font-bold">
+                            {
+                              item.title
+                            }
+                          </h3>
+
+                          {(item.date ||
+                            item.location) && (
+                            <p className="mt-2 text-xs text-white/75">
+                              {[
+                                item.date,
+                                item.location,
+                              ]
+                                .filter(
+                                  Boolean,
+                                )
+                                .join(
+                                  " • ",
+                                )}
+                            </p>
+                          )}
+                        </div>
+                      </button>
+                    ),
+                  )}
+              </div>
+            ) : (
+              <div className="mt-8 flex min-h-[260px] flex-col items-center justify-center rounded-3xl border-2 border-dashed border-border bg-muted/20 px-6 text-center">
+                <Images className="h-10 w-10 text-muted-foreground" />
+
+                <h3 className="mt-4 text-lg font-bold text-foreground">
+                  Build your visual portfolio
+                </h3>
+
+                <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
+                  Add real work, project or service images in Store Settings. They will automatically strengthen this page.
+                </p>
+              </div>
             )}
+          </section>
+        )}
+
+        {/* =====================================================
+            EVENTS
+        ====================================================== */}
+        {upcomingEvents.length >
+          0 && (
+          <section
+            id="service-events"
+            className="scroll-mt-24 rounded-[2rem] border border-border/60 bg-card p-6 shadow-sm sm:p-9 lg:p-10"
+          >
+            <p
+              className="text-[11px] font-bold uppercase tracking-[0.2em]"
+              style={{
+                color:
+                  brandColor,
+              }}
+            >
+              Upcoming
+            </p>
+
+            <h2 className="mt-3 font-display text-3xl font-bold text-foreground sm:text-4xl">
+              Upcoming events
+            </h2>
+
+            <div className="mt-8 grid gap-4 md:grid-cols-2">
+              {upcomingEvents.map(
+                (
+                  event,
+                  index,
+                ) => (
+                  <article
+                    key={`${event.title}-${index}`}
+                    className="flex gap-4 rounded-3xl border border-border/60 bg-background p-5"
+                  >
+                    <span
+                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
+                      style={{
+                        backgroundColor: `${brandColor}12`,
+                        color:
+                          brandColor,
+                      }}
+                    >
+                      <CalendarDays className="h-6 w-6" />
+                    </span>
+
+                    <div>
+                      <h3 className="font-bold text-foreground">
+                        {
+                          event.title
+                        }
+                      </h3>
+
+                      <p
+                        className="mt-1 text-sm font-bold"
+                        style={{
+                          color:
+                            brandColor,
+                        }}
+                      >
+                        {
+                          event.date
+                        }
+                      </p>
+
+                      {event.description && (
+                        <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                          {limitWords(
+                            event.description,
+                            22,
+                          )}
+                        </p>
+                      )}
+
+                      {event.location && (
+                        <p className="mt-3 text-xs font-semibold text-muted-foreground">
+                          {
+                            event.location
+                          }
+                        </p>
+                      )}
+                    </div>
+                  </article>
+                ),
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* =====================================================
+            FINAL CONVERSION PANEL
+        ====================================================== */}
+        <section
+          className="relative overflow-hidden rounded-[2rem] p-7 text-white shadow-sm sm:p-10 lg:p-12"
+          style={{
+            background: `linear-gradient(135deg, ${brandColor} 0%, ${accentColor} 100%)`,
+          }}
+        >
+          <div className="absolute -right-20 -top-20 h-60 w-60 rounded-full bg-white/10" />
+
+          <div className="relative max-w-2xl">
+            <MessageCircle className="h-10 w-10" />
+
+            <p className="mt-7 text-[11px] font-bold uppercase tracking-[0.2em] text-white/70">
+              Start a conversation
+            </p>
+
+            <h2 className="mt-4 font-display text-3xl font-bold leading-[1.08] sm:text-4xl lg:text-[2.75rem]">
+              Ready to discuss what you need?
+            </h2>
+
+            <p className="mt-5 max-w-xl text-sm leading-7 text-white/80 sm:text-base">
+              Tell {storeName} what you are looking for and take the next step without unnecessary back-and-forth.
+            </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button
@@ -697,13 +1678,10 @@ const [
                 onClick={
                   onPrimaryAction
                 }
-                className="font-bold text-white"
-                style={{
-                  backgroundColor:
-                    brandColor,
-                }}
+                className="rounded-2xl bg-white font-bold text-slate-950 hover:bg-white/90"
               >
                 {primaryCta}
+
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
 
@@ -714,806 +1692,152 @@ const [
                 onClick={
                   onSecondaryAction
                 }
-                className="font-bold"
+                className="rounded-2xl border-white/30 bg-white/10 font-bold text-white hover:bg-white/20 hover:text-white"
               >
                 <MessageCircle className="mr-2 h-5 w-5" />
                 {secondaryCta}
               </Button>
             </div>
-
-            {serviceArea && (
-              <div className="mt-8 rounded-2xl border border-border/60 bg-muted/30 p-4">
-                <p className="text-xs font-black uppercase tracking-[0.16em] text-muted-foreground">
-                  Service area
-                </p>
-
-                <p className="mt-2 text-sm font-semibold leading-6 text-foreground">
-                  {serviceArea}
-                </p>
-              </div>
-            )}
-          </div>
-
-          <div
-            className="relative flex min-h-[340px] items-center justify-center overflow-hidden p-8 sm:min-h-[440px]"
-            style={{
-              background: `linear-gradient(145deg, ${brandColor}, ${accentColor})`,
-            }}
-          >
-            <div
-              className="absolute -right-16 -top-16 h-56 w-56 rounded-full opacity-20"
-              style={{
-                backgroundColor:
-                  "#ffffff",
-              }}
-            />
-
-            <div
-              className="absolute -bottom-20 -left-20 h-72 w-72 rounded-full opacity-10"
-              style={{
-                backgroundColor:
-                  "#ffffff",
-              }}
-            />
-
-            <div className="relative max-w-md text-center text-white">
-              <Sparkles className="mx-auto h-11 w-11" />
-
-              <p className="mt-7 text-xs font-black uppercase tracking-[0.2em] text-white/70">
-                {aboutHighlightHeading}
-              </p>
-
-              <p className="mt-4 font-display text-2xl font-black leading-tight sm:text-3xl">
-                {limitWords(
-                  introduction ||
-                    aboutText,
-                  24,
-                )}
-              </p>
-
-              {trustPoints.length >
-                0 && (
-                <div className="mt-7 grid gap-3 text-left">
-                  {trustPoints
-                    .slice(0, 3)
-                    .map(
-                      (
-                        item,
-                      ) => (
-                        <div
-                          key={
-                            item
-                          }
-                          className="flex items-start gap-3 rounded-2xl bg-white/10 p-3 backdrop-blur-sm"
-                        >
-                          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
-
-                          <span className="text-sm font-semibold leading-6 text-white">
-                            {item}
-                          </span>
-                        </div>
-                      ),
-                    )}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {aboutText && (
-        <section
-          id="service-about"
-          className="scroll-mt-24 rounded-3xl border border-border/60 bg-card p-6 shadow-sm sm:p-9"
-        >
-          <div className="grid gap-8 lg:grid-cols-[0.78fr_1.22fr]">
-            <div>
-              <p
-                className="text-xs font-black uppercase tracking-[0.18em]"
-                style={{
-                  color:
-                    brandColor,
-                }}
-              >
-                About
-              </p>
-
-              <h2 className="mt-3 font-display text-3xl font-black leading-tight text-foreground sm:text-4xl">
-                {aboutTitle}
-              </h2>
-            </div>
-
-            <div>
-              <p className="text-base leading-8 text-muted-foreground">
-                {aboutExpanded
-                  ? cleanText(
-                      aboutText,
-                    )
-                  : aboutPreview}
-              </p>
-
-              {hasLongAbout && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setAboutExpanded(
-                      (
-                        current,
-                      ) =>
-                        !current,
-                    )
-                  }
-                  className="mt-4 inline-flex items-center gap-2 text-sm font-bold"
-                  style={{
-                    color:
-                      brandColor,
-                  }}
-                >
-                  {aboutExpanded
-                    ? "Show less"
-                    : "Read more"}
-
-                  {aboutExpanded ? (
-                    <ChevronUp className="h-4 w-4" />
-                  ) : (
-                    <ChevronDown className="h-4 w-4" />
-                  )}
-                </button>
-              )}
-            </div>
           </div>
         </section>
-      )}
 
-      {showFounderSection && (
-        <section
-          id="service-founder"
-          className="scroll-mt-24 overflow-hidden rounded-3xl border border-border/60 bg-card shadow-sm"
-        >
-          <div className="grid lg:grid-cols-[0.72fr_1.28fr]">
-            <div
-              className="flex min-h-[300px] items-center justify-center p-7 sm:p-10"
-              style={{
-                background: `linear-gradient(145deg, ${brandColor}16, ${accentColor}24)`,
-              }}
-            >
-              {founderPhotoUrl ? (
-                <img
-                  src={
-                    founderPhotoUrl
-                  }
-                  alt={
-                    safeFounderName ||
-                    "Founder"
-                  }
-                  className="aspect-square w-full max-w-[280px] rounded-3xl object-cover shadow-lg"
-                />
-              ) : (
-                <div
-                  className="flex aspect-square w-full max-w-[280px] items-center justify-center rounded-3xl"
-                  style={{
-                    backgroundColor: `${brandColor}14`,
-                    color:
-                      brandColor,
-                  }}
-                >
-                  <UserRound className="h-20 w-20" />
-                </div>
-              )}
-            </div>
-
-            <div className="p-7 sm:p-10">
-              <p
-                className="text-xs font-black uppercase tracking-[0.18em]"
-                style={{
-                  color:
-                    brandColor,
-                }}
-              >
-                {founderSectionTitle}
-              </p>
-
-              {safeFounderName && (
-                <h2 className="mt-3 font-display text-3xl font-black text-foreground sm:text-4xl">
-                  {safeFounderName}
-                </h2>
-              )}
-
-              {safeFounderRole && (
-                <p className="mt-2 text-sm font-bold text-muted-foreground">
-                  {safeFounderRole}
-                </p>
-              )}
-
-              {safeFounderBio && (
-                <p className="mt-6 leading-8 text-muted-foreground">
-                  {safeFounderBio}
-                </p>
-              )}
-
-              {safeFounderQuote && (
-                <div className="mt-7 rounded-2xl border border-border/60 bg-muted/30 p-5">
-                  <Quote
-                    className="h-6 w-6"
-                    style={{
-                      color:
-                        brandColor,
-                    }}
-                  />
-
-                  <p className="mt-3 font-semibold italic leading-7 text-foreground">
-                    “
-                    {
-                      safeFounderQuote
-                    }
-                    ”
-                  </p>
-                </div>
-              )}
-
-              {founderLink && (
-                <a
-                  href={
-                    founderLink
-                  }
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-6 inline-flex items-center gap-2 text-sm font-bold"
-                  style={{
-                    color:
-                      brandColor,
-                  }}
-                >
-                  {founderButtonText}
-                  <ExternalLink className="h-4 w-4" />
-                </a>
-              )}
-            </div>
-          </div>
-        </section>
-      )}
-                  
-      {services.length > 0 && (
-        <section
-          id="service-services"
-          className="scroll-mt-24 rounded-3xl border border-border/60 bg-card p-6 shadow-sm sm:p-9"
-        >
-          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-            <div>
-              <p
-                className="text-xs font-black uppercase tracking-[0.2em]"
-                style={{
-                  color:
-                    brandColor,
-                }}
-              >
-                What we do
-              </p>
-
-              <h2 className="mt-2 font-display text-3xl font-black text-foreground sm:text-4xl">
-                Featured services
-              </h2>
-
-              <p className="mt-3 max-w-2xl leading-7 text-muted-foreground">
-                {servicesIntroduction}
-              </p>
-            </div>
-
-            {services.length >
-              3 && (
-              <button
-                type="button"
-                onClick={() =>
-                  setShowAllServices(
-                    (
-                      current,
-                    ) =>
-                      !current,
-                  )
-                }
-                className="inline-flex items-center gap-2 text-sm font-black"
-                style={{
-                  color:
-                    brandColor,
-                }}
-              >
-                {showAllServices
-                  ? "Show featured services"
-                  : "View all services"}
-
-                {showAllServices ? (
-                  <ChevronUp className="h-4 w-4" />
-                ) : (
-                  <ArrowRight className="h-4 w-4" />
-                )}
-                
-              </button>
-            )}
-          </div>
-
-          <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {visibleServices.map(
-              (
-                service,
-                index,
-              ) => {
-                const Icon =
-                  getServiceIcon(
-                    service.title,
-                  );
-
-                return (
-                  <article
-                    key={`${service.title}-${index}`}
-                    className="group flex min-h-[230px] flex-col rounded-2xl border border-border/70 bg-background p-6 transition hover:-translate-y-1 hover:shadow-lg"
-                  >
-                    <div className="flex items-start justify-between gap-4">
-                      <span
-                        className="flex h-12 w-12 items-center justify-center rounded-2xl transition group-hover:scale-105"
-                        style={{
-                          backgroundColor: `${brandColor}12`,
-                          color:
-                            brandColor,
-                        }}
-                      >
-                        <Icon className="h-6 w-6" />
-                      </span>
-
-                      <span className="text-sm font-black text-muted-foreground/40">
-                        0
-                        {index +
-                          1}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-6 text-xl font-black text-foreground">
-                      {
-                        service.title
-                      }
-                    </h3>
-
-                    {service.description && (
-                      <p className="mt-3 flex-1 text-sm leading-7 text-muted-foreground">
-                        {limitWords(
-                          service.description,
-                          24,
-                        )}
-                      </p>
-                    )}
-
-                    <button
-                      type="button"
-                     onClick={() =>
-  setSelectedEnquiryService(
-    service.title,
-  )
-}
-                      className="mt-6 inline-flex items-center gap-2 text-sm font-black"
-                      style={{
-                        color:
-                          brandColor,
-                      }}
-                    >
-                      Enquire about this service
-                      <ArrowRight className="h-4 w-4" />
-                    </button>
-                  </article>
-                );
-              },
-            )}
-          </div>
-        </section>
-      )}
-
-      <section
-        id="service-gallery"
-        className="scroll-mt-24 rounded-3xl border border-border/60 bg-card p-6 shadow-sm sm:p-9"
-      >
-        <div>
-          <p
-            className="text-xs font-black uppercase tracking-[0.2em]"
-            style={{
-              color:
-                brandColor,
-            }}
-          >
-            Visual showcase
-          </p>
-
-          <h2 className="mt-2 font-display text-3xl font-black text-foreground sm:text-4xl">
-            Past work and highlights
-          </h2>
-        </div>
-
-        {galleryItems.length >
-        0 ? (
-          <div className="mt-8 grid auto-rows-[220px] gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {galleryItems.map(
-              (
-                item,
-                index,
-              ) => (
-                <button
-                  type="button"
-                  key={`${item.title}-${index}`}
-                  onClick={() =>
-                    onGalleryImageClick(
-                      item,
-                    )
-                  }
-                  className={`group relative overflow-hidden rounded-2xl text-left ${
-                    index === 0
-                      ? "sm:row-span-2"
-                      : ""
-                  }`}
-                >
-                  <img
-                    src={
-                      item.imageUrl
-                    }
-                    alt={
-                      item.title
-                    }
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                  />
-
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
-
-                  <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-                    <h3 className="font-display text-xl font-black">
-                      {
-                        item.title
-                      }
-                    </h3>
-
-                    {(item.date ||
-                      item.location) && (
-                      <p className="mt-2 text-xs text-white/75">
-                        {[
-                          item.date,
-                          item.location,
-                        ]
-                          .filter(
-                            Boolean,
-                          )
-                          .join(
-                            " • ",
-                          )}
-                      </p>
-                    )}
-                  </div>
-                </button>
-              ),
-            )}
-          </div>
-        ) : isOwner ? (
-          <div className="mt-8 flex min-h-[260px] flex-col items-center justify-center rounded-3xl border-2 border-dashed border-border bg-muted/20 px-6 text-center">
-            <Images className="h-10 w-10 text-muted-foreground" />
-
-            <h3 className="mt-4 text-lg font-black text-foreground">
-              Your gallery will appear here
-            </h3>
-
-            <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
-              Upload at least one image in Store Settings, add its title, enable Show Gallery and save your changes.
-            </p>
-          </div>
-        ) : null}
-      </section>
-
-      {processSteps.length >
-        0 && (
-        <section className="rounded-3xl border border-border/60 bg-card p-6 shadow-sm sm:p-9">
-          <p
-            className="text-xs font-black uppercase tracking-[0.2em]"
-            style={{
-              color:
-                brandColor,
-            }}
-          >
-            Simple process
-          </p>
-
-          <h2 className="mt-2 font-display text-3xl font-black text-foreground sm:text-4xl">
-            How it works
-          </h2>
-
-          <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {processSteps
-              .slice(
-                0,
-                4,
-              )
-              .map(
-                (
-                  step,
-                  index,
-                ) => (
-                  <article
-                    key={
-                      step.title
-                    }
-                    className="rounded-2xl border border-border/60 bg-background p-5"
-                  >
-                    <span
-                      className="flex h-10 w-10 items-center justify-center rounded-xl text-sm font-black"
-                      style={{
-                        backgroundColor: `${brandColor}12`,
-                        color:
-                          brandColor,
-                      }}
-                    >
-                      0
-                      {index +
-                        1}
-                    </span>
-
-                    <h3 className="mt-5 font-black text-foreground">
-                      {
-                        step.title
-                      }
-                    </h3>
-
-                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                      {limitWords(
-                        step.description,
-                        22,
-                      )}
-                    </p>
-                  </article>
-                ),
-              )}
-          </div>
-        </section>
-      )}
-
-      {upcomingEvents.length >
-        0 && (
-        <section
-          id="service-events"
-          className="scroll-mt-24 rounded-3xl border border-border/60 bg-card p-6 shadow-sm sm:p-9"
-        >
-          <p
-            className="text-xs font-black uppercase tracking-[0.2em]"
-            style={{
-              color:
-                brandColor,
-            }}
-          >
-            Upcoming
-          </p>
-
-          <h2 className="mt-2 font-display text-3xl font-black text-foreground sm:text-4xl">
-            Upcoming events
-          </h2>
-
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
-            {upcomingEvents.map(
-              (
-                event,
-                index,
-              ) => (
-                <article
-                  key={`${event.title}-${index}`}
-                  className="flex gap-4 rounded-2xl border border-border/60 bg-background p-5"
-                >
-                  <span
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
-                    style={{
-                      backgroundColor: `${brandColor}12`,
-                      color:
-                        brandColor,
-                    }}
-                  >
-                    <CalendarDays className="h-6 w-6" />
-                  </span>
-
-                  <div>
-                    <h3 className="font-black text-foreground">
-                      {
-                        event.title
-                      }
-                    </h3>
-
-                    <p
-                      className="mt-1 text-sm font-bold"
-                      style={{
-                        color:
-                          brandColor,
-                      }}
-                    >
-                      {
-                        event.date
-                      }
-                    </p>
-
-                    {event.description && (
-                      <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                        {limitWords(
-                          event.description,
-                          22,
-                        )}
-                      </p>
-                    )}
-
-                    {event.location && (
-                      <p className="mt-3 text-xs text-muted-foreground">
-                        {
-                          event.location
-                        }
-                      </p>
-                    )}
-                  </div>
-                </article>
-              ),
-            )}
-          </div>
-        </section>
-      )}
-            {reasons.length > 0 && (
-        <section className="overflow-hidden rounded-3xl border border-border/60 bg-card shadow-sm">
-          <div className="grid lg:grid-cols-[0.85fr_1.15fr]">
-            <div
-              className="p-7 text-white sm:p-10"
-              style={{
-                backgroundColor:
-                  brandColor,
-              }}
-            >
-              <ShieldCheck className="h-9 w-9" />
-
-              <p className="mt-7 text-xs font-black uppercase tracking-[0.2em] text-white/70">
-                Why choose us
-              </p>
-
-              <h2 className="mt-3 font-display text-3xl font-black leading-tight sm:text-4xl">
-                {whyChooseHeading}
-              </h2>
-            </div>
-
-            <div className="grid gap-3 p-6 sm:p-9">
-              {reasons
-                .slice(0, 5)
-                .map(
-                  (
-                    reason,
-                  ) => (
-                    <div
-                      key={
-                        reason
-                      }
-                      className="flex items-start gap-3 rounded-2xl border border-border/60 bg-background p-4"
-                    >
-                      <CheckCircle2
-                        className="mt-0.5 h-5 w-5 shrink-0"
-                        style={{
-                          color:
-                            brandColor,
-                        }}
-                      />
-
-                      <p className="text-sm font-semibold leading-6 text-foreground">
-                        {
-                          reason
-                        }
-                      </p>
-                    </div>
-                  ),
-                )}
-            </div>
-          </div>
-        </section>
-      )}
-
-      <StoreContactFooter
-  storeName={
-    storeName
-  }
-  businessModel="service"
-  storeSlug={
-          window.location.pathname
-            .split(
-              "/store/",
-            )[1]
-            ?.split(
-              "/",
-            )[0] || ""
-        }
-        logoUrl={
-          logoUrl
-        }
-        brandColor={
-          brandColor
-        }
-        accentColor={
-          accentColor
-        }
-        phone={
-          phone
-        }
-        whatsapp={
-          whatsapp
-        }
-        email={
-          email
-        }
-        address={
-          address
-        }
-        serviceArea={
-          serviceArea
-        }
-        openingHours={
-          openingHours
-        }
-        instagram={
-          instagram
-        }
-        facebook={
-          facebook
-        }
-        tiktok={
-          tiktok
-        }
-        linkedin={
-          linkedin
-        }
-        x={
-          x
-        }
-        youtube={
-          youtube
-        }
-        snapchat={
-          snapchat
-        }
-        isPro={
-          isPro
-        }
-        showDeliveryPolicy={
-          showDeliveryPolicy
-        }
-        showReturnsPolicy={
-          showReturnsPolicy
-        }
-       
-        onWhatsApp={
-          onSecondaryAction
-        }
-      />
-
-      <ServiceEnquiryModal
-        open={Boolean(
-          selectedEnquiryService,
-        )}
-        serviceTitle={
-          selectedEnquiryService ||
-          ""
-        }
-        storeName={
-          storeName
-        }
-        brandColor={
-          brandColor
-        }
-        onClose={() =>
-          setSelectedEnquiryService(
-            null,
-          )
-        }
-        onWhatsApp={() => {
-          if (
-            selectedEnquiryService
-          ) {
-            onServiceEnquiry(
-              selectedEnquiryService,
-            );
+        {/* =====================================================
+            EXISTING CONTACT / LEGAL / SOCIAL FOOTER
+        ====================================================== */}
+        <StoreContactFooter
+          storeName={
+            storeName
           }
-        }}
-      />
+          businessModel="service"
+          storeSlug={
+            storeSlug
+          }
+          logoUrl={
+            logoUrl
+          }
+          brandColor={
+            brandColor
+          }
+          accentColor={
+            accentColor
+          }
+          phone={
+            phone
+          }
+          whatsapp={
+            whatsapp
+          }
+          email={
+            email
+          }
+          address={
+            address
+          }
+          serviceArea={
+            serviceArea
+          }
+          openingHours={
+            openingHours
+          }
+          instagram={
+            instagram
+          }
+          facebook={
+            facebook
+          }
+          tiktok={
+            tiktok
+          }
+          linkedin={
+            linkedin
+          }
+          x={x}
+          youtube={
+            youtube
+          }
+          snapchat={
+            snapchat
+          }
+          isPro={
+            isPro
+          }
+          showDeliveryPolicy={
+            showDeliveryPolicy
+          }
+          showReturnsPolicy={
+            showReturnsPolicy
+          }
+          onWhatsApp={
+            onSecondaryAction
+          }
+        />
 
+        <ServiceEnquiryModal
+          open={Boolean(
+            selectedEnquiryService,
+          )}
+          serviceTitle={
+            selectedEnquiryService ||
+            ""
+          }
+          storeName={
+            storeName
+          }
+          brandColor={
+            brandColor
+          }
+          onClose={() =>
+            setSelectedEnquiryService(
+              null,
+            )
+          }
+          onWhatsApp={() => {
+            if (
+              selectedEnquiryService
+            ) {
+              onServiceEnquiry(
+                selectedEnquiryService,
+              );
+            }
+          }}
+        />
       </div>
-    
+
+      {/* =====================================================
+          MOBILE CONVERSION BAR
+      ====================================================== */}
+      <div className="fixed inset-x-3 bottom-3 z-40 rounded-2xl border border-border/60 bg-background/95 p-2 shadow-2xl backdrop-blur-xl lg:hidden">
+        <div className="grid grid-cols-[0.78fr_1.22fr] gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={
+              onSecondaryAction
+            }
+            className="h-12 rounded-xl font-bold"
+          >
+            <MessageCircle className="mr-2 h-4 w-4" />
+            Contact
+          </Button>
+
+          <Button
+            type="button"
+            onClick={
+              onPrimaryAction
+            }
+            className="h-12 rounded-xl font-bold text-white"
+            style={{
+              backgroundColor:
+                brandColor,
+            }}
+          >
+            {primaryCta}
+
+            <ArrowRight className="ml-2 h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+    </>
   );
 };
 
