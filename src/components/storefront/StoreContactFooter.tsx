@@ -15,14 +15,12 @@ import {
   Youtube,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-
 import { Button } from "@/components/ui/button";
 import storvoLogo from "@/assets/storvo-logo.png";
 type BusinessModel =
   | "product"
   | "service"
   | "digital";
-
 type StoreContactFooterProps = {
   storeName: string;
   businessModel?: BusinessModel;
@@ -48,7 +46,6 @@ type StoreContactFooterProps = {
   showReturnsPolicy?: boolean;
   onWhatsApp?: () => void;
 };
-
 type SocialPlatform =
   | "instagram"
   | "facebook"
@@ -57,7 +54,6 @@ type SocialPlatform =
   | "x"
   | "youtube"
   | "snapchat";
-
 type SocialItem = {
   platform: SocialPlatform;
   label: string;
@@ -65,7 +61,6 @@ type SocialItem = {
   url: string;
   Icon: typeof Instagram;
 };
-
 const cleanValue = (
   value?: string | null,
 ) => {
@@ -75,7 +70,6 @@ const cleanValue = (
   ) {
     return "";
   }
-
   return value
     .replace(/â€¦|Â…/g, "…")
     .replace(/â€™|Â’/g, "'")
@@ -86,19 +80,15 @@ const cleanValue = (
     .replace(/\s+/g, " ")
     .trim();
 };
-
 const normalisePhoneLink = (
   phone: string,
 ) => phone.replace(/[^\d+]/g, "");
-
 const normaliseWhatsAppLink = (
   phone: string,
 ) => phone.replace(/\D/g, "");
-
 const isFullUrl = (
   value: string,
 ) => /^https?:\/\//i.test(value.trim());
-
 const cleanSocialHandle = (
   value: string,
 ) =>
@@ -106,21 +96,17 @@ const cleanSocialHandle = (
     .trim()
     .replace(/^@/, "")
     .replace(/^\/+|\/+$/g, "");
-
 const createSocialUrl = (
   platform: SocialPlatform,
   rawValue: string,
 ) => {
   const value = rawValue.trim();
-
   if (!value) {
     return "";
   }
-
   if (isFullUrl(value)) {
     return value;
   }
-
   const withoutDomain = value
     .replace(
       /^(www\.)?(instagram\.com|facebook\.com|fb\.com|tiktok\.com|linkedin\.com|x\.com|twitter\.com|youtube\.com|youtu\.be|snapchat\.com)\//i,
@@ -128,20 +114,16 @@ const createSocialUrl = (
     )
     .replace(/^@/, "")
     .replace(/^\/+|\/+$/g, "");
-
   switch (platform) {
     case "instagram":
       return `https://instagram.com/${withoutDomain}`;
-
     case "facebook":
       return `https://facebook.com/${withoutDomain}`;
-
     case "tiktok":
       return `https://tiktok.com/@${withoutDomain.replace(
         /^@/,
         "",
       )}`;
-
     case "linkedin":
       if (
         /^(company|in)\//i.test(
@@ -150,32 +132,25 @@ const createSocialUrl = (
       ) {
         return `https://linkedin.com/${withoutDomain}`;
       }
-
       return `https://linkedin.com/in/${withoutDomain}`;
-
     case "x":
       return `https://x.com/${withoutDomain}`;
-
     case "youtube":
       if (
-        /^(channel|c|user|@)\//i.test(
+        /^(channel|c|user)\//i.test(
           withoutDomain,
         ) ||
         withoutDomain.startsWith("@")
       ) {
         return `https://youtube.com/${withoutDomain}`;
       }
-
       return `https://youtube.com/@${withoutDomain}`;
-
     case "snapchat":
       return `https://snapchat.com/add/${withoutDomain}`;
-
     default:
       return "";
   }
 };
-
 const displaySocialValue = (
   platform: SocialPlatform,
   value: string,
@@ -185,17 +160,14 @@ const displaySocialValue = (
       const parsed = new URL(value);
       const path = parsed.pathname
         .replace(/^\/+|\/+$/g, "");
-
       if (path) {
         const finalPart =
           path.split("/").filter(Boolean).pop() ||
           path;
-
         return platform === "linkedin"
           ? finalPart
           : `@${finalPart.replace(/^@/, "")}`;
       }
-
       return parsed.hostname.replace(
         /^www\./,
         "",
@@ -204,23 +176,19 @@ const displaySocialValue = (
       return value;
     }
   }
-
   const cleaned = cleanSocialHandle(
     value.replace(
       /^(www\.)?(instagram\.com|facebook\.com|fb\.com|tiktok\.com|linkedin\.com|x\.com|twitter\.com|youtube\.com|youtu\.be|snapchat\.com)\//i,
       "",
     ),
   );
-
   if (platform === "linkedin") {
     return cleaned
       .replace(/^(company|in)\//i, "")
       .replace(/^@/, "");
   }
-
   return `@${cleaned.replace(/^@/, "")}`;
 };
-
 const StoreContactFooter = ({
   storeName,
   storeSlug,
@@ -247,22 +215,17 @@ const StoreContactFooter = ({
   onWhatsApp,
 }: StoreContactFooterProps) => {
   const safePhone = cleanValue(phone);
-
   const safeWhatsApp =
     cleanValue(whatsapp);
-
   const safeEmail =
     cleanValue(email);
-
   const safeAddress =
     cleanValue(address);
-
   const safeServiceArea =
     cleanValue(serviceArea);
-
   const safeOpeningHours =
     cleanValue(openingHours);
-
+  const isService = businessModel === "service";
   const socialItems = (
     [
       {
@@ -341,7 +304,6 @@ const StoreContactFooter = ({
       Boolean(item.value) &&
       Boolean(item.url),
   );
-
   const hasContactDetails = Boolean(
     safePhone ||
       safeWhatsApp ||
@@ -351,7 +313,6 @@ const StoreContactFooter = ({
       safeOpeningHours ||
       socialItems.length > 0,
   );
-
   const legalLinks = [
   {
     label: "Privacy Policy",
@@ -397,47 +358,42 @@ const StoreContactFooter = ({
     visible: true,
   },
 ].filter((item) => item.visible);
-  
     return (
     <>
       <section
         id="store-contact"
         className="scroll-mt-24 overflow-hidden rounded-3xl border border-border/60 bg-card shadow-sm"
       >
-        <div className="grid lg:grid-cols-[0.78fr_1.22fr]">
+        <div className={isService ? "flex flex-col" : "grid lg:grid-cols-[0.78fr_1.22fr]"}>
           <div
-            className="flex flex-col justify-between p-7 text-white sm:p-10"
-            style={{
+            className={isService ? "flex flex-col gap-5 border-b border-border/60 p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between" : "flex flex-col justify-between p-7 text-white sm:p-10"}
+            style={isService ? undefined : {
               background: `linear-gradient(145deg, ${brandColor}, ${accentColor})`,
             }}
           >
             <div>
-              <MessageCircle className="h-10 w-10" />
-
-              <p className="mt-8 text-xs font-black uppercase tracking-[0.2em] text-white/70">
+              {!isService && <MessageCircle className="h-10 w-10" />}
+              <p className={isService ? "text-xs font-bold uppercase tracking-[0.18em]" : "mt-8 text-xs font-bold uppercase tracking-[0.2em] text-white/70"} style={isService ? { color: brandColor } : undefined}>
                 Contact
               </p>
-
-              <h2 className="mt-3 font-display text-3xl font-black leading-tight sm:text-4xl">
-                Let&apos;s start a conversation.
+              <h2 className={isService ? "mt-2 font-display text-2xl font-bold leading-tight text-foreground sm:text-3xl" : "mt-3 font-display text-3xl font-bold leading-tight sm:text-4xl"}>
+                {isService ? `Get in touch with ${storeName}` : "Let's start a conversation."}
               </h2>
-
-              <p className="mt-4 max-w-md leading-7 text-white/80">
-                Contact {storeName} directly for enquiries, availability and service information.
+              <p className={isService ? "mt-2 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base" : "mt-4 max-w-md leading-7 text-white/80"}>
+                {isService ? "Find contact details, service locations and social channels below." : `Contact ${storeName} directly for enquiries, availability and service information.`}
               </p>
             </div>
-
             {safeWhatsApp && (
               <Button
                 type="button"
                 size="lg"
-                className="mt-10 w-full bg-white text-foreground hover:bg-white/90 sm:w-fit"
+                className={isService ? "min-h-12 w-full shrink-0 rounded-xl font-bold text-white sm:w-fit" : "mt-10 w-full bg-white text-foreground hover:bg-white/90 sm:w-fit"}
+                style={isService ? { backgroundColor: brandColor } : undefined}
                 onClick={() => {
                   if (onWhatsApp) {
                     onWhatsApp();
                     return;
                   }
-
                   window.open(
                     `https://wa.me/${normaliseWhatsAppLink(
                       safeWhatsApp,
@@ -452,10 +408,9 @@ const StoreContactFooter = ({
               </Button>
             )}
           </div>
-
-          <div className="p-6 sm:p-9">
+          <div className={isService ? "p-6 sm:p-8" : "p-6 sm:p-9"}>
             {hasContactDetails ? (
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className={isService ? "flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:[&>*]:min-w-0 sm:[&>*]:flex-1 sm:[&>*]:basis-[230px]" : "grid gap-4 sm:grid-cols-2"}>
                 {safePhone && (
                   <a
                     href={`tel:${normalisePhoneLink(
@@ -472,17 +427,14 @@ const StoreContactFooter = ({
                     >
                       <Phone className="h-5 w-5" />
                     </span>
-
                     <p className="mt-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                       Phone
                     </p>
-
                     <p className="mt-1 break-words font-bold text-foreground">
                       {safePhone}
                     </p>
                   </a>
                 )}
-
                 {safeEmail && (
                   <a
                     href={`mailto:${safeEmail}`}
@@ -497,19 +449,15 @@ const StoreContactFooter = ({
                     >
                       <Mail className="h-5 w-5" />
                     </span>
-
                     <p className="mt-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                       Email
                     </p>
-
                     <p className="mt-1 break-all font-bold text-foreground">
                       {safeEmail}
                     </p>
                   </a>
                 )}
-
-                {(safeAddress ||
-                  safeServiceArea) && (
+                {safeAddress && (
                   <div className="rounded-2xl border border-border/60 bg-background p-5">
                     <span
                       className="flex h-11 w-11 items-center justify-center rounded-xl"
@@ -520,26 +468,23 @@ const StoreContactFooter = ({
                     >
                       <MapPin className="h-5 w-5" />
                     </span>
-
                     <p className="mt-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                      Location
+                      Physical address
                     </p>
-
                     {safeAddress && (
                       <p className="mt-1 font-bold leading-6 text-foreground">
                         {safeAddress}
                       </p>
                     )}
-
-                    {safeServiceArea && (
-                      <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                        Service area:{" "}
-                        {safeServiceArea}
-                      </p>
-                    )}
                   </div>
                 )}
-
+                {safeServiceArea && (
+                  <div className="rounded-2xl border border-border/60 bg-background p-5">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl" style={{ backgroundColor: `${brandColor}12`, color: brandColor }}><MapPin className="h-5 w-5" /></span>
+                    <p className="mt-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">Service area</p>
+                    <p className="mt-1 break-words font-bold leading-6 text-foreground">{safeServiceArea}</p>
+                  </div>
+                )}
                 {safeOpeningHours && (
                   <div className="rounded-2xl border border-border/60 bg-background p-5">
                     <span
@@ -551,17 +496,14 @@ const StoreContactFooter = ({
                     >
                       <Clock3 className="h-5 w-5" />
                     </span>
-
                     <p className="mt-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                       Opening hours
                     </p>
-
                     <p className="mt-1 whitespace-pre-line font-bold leading-6 text-foreground">
                       {safeOpeningHours}
                     </p>
                   </div>
                 )}
-
                 {socialItems.map(
                   ({
                     platform,
@@ -586,11 +528,9 @@ const StoreContactFooter = ({
                       >
                         <Icon className="h-5 w-5" />
                       </span>
-
                       <p className="mt-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                         {label}
                       </p>
-
                       <p className="mt-1 break-all font-bold text-foreground">
                         {displaySocialValue(
                           platform,
@@ -600,7 +540,6 @@ const StoreContactFooter = ({
                     </a>
                   ),
                 )}
-
                 {safeWhatsApp && (
                   <button
                     type="button"
@@ -609,7 +548,6 @@ const StoreContactFooter = ({
                         onWhatsApp();
                         return;
                       }
-
                       window.open(
                         `https://wa.me/${normaliseWhatsAppLink(
                           safeWhatsApp,
@@ -629,11 +567,9 @@ const StoreContactFooter = ({
                     >
                       <MessageCircle className="h-5 w-5" />
                     </span>
-
                     <p className="mt-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                       WhatsApp
                     </p>
-
                     <p className="mt-1 font-bold text-foreground">
                       {safeWhatsApp}
                     </p>
@@ -641,13 +577,11 @@ const StoreContactFooter = ({
                 )}
               </div>
             ) : (
-              <div className="flex min-h-[300px] flex-col items-center justify-center rounded-3xl border-2 border-dashed border-border bg-muted/20 px-6 text-center">
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-muted/20 px-6 py-8 text-center">
                 <Store className="h-10 w-10 text-muted-foreground" />
-
                 <h3 className="mt-4 text-lg font-black text-foreground">
                   Contact details are being updated
                 </h3>
-
                 <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
                   The business owner has not published contact information yet.
                 </p>
@@ -680,18 +614,15 @@ const StoreContactFooter = ({
                       .toUpperCase()}
                   </span>
                 )}
-
                 <div>
                   <p className="font-display text-lg font-black text-foreground">
                     {storeName}
                   </p>
-
                   <p className="text-xs text-muted-foreground">
                     Powered commerce and business website
                   </p>
                 </div>
               </div>
-
               <div className="mt-5 flex items-center gap-2 text-sm text-muted-foreground">
                 <ShieldCheck
                   className="h-4 w-4"
@@ -699,16 +630,13 @@ const StoreContactFooter = ({
                     color: brandColor,
                   }}
                 />
-
                 Securely hosted on Storvo
               </div>
             </div>
-
             <div>
               <p className="text-xs font-black uppercase tracking-[0.18em] text-muted-foreground">
                 Policies and information
               </p>
-
               <nav className="mt-4 grid gap-3 sm:grid-cols-2">
                 {legalLinks.map(
                   (item) => (
@@ -725,7 +653,6 @@ const StoreContactFooter = ({
                     </Link>
                   ),
                 )}
-
                 <button
                   type="button"
                   onClick={() => {
@@ -747,14 +674,12 @@ const StoreContactFooter = ({
               </nav>
             </div>
           </div>
-
           <div className="mt-9 flex flex-col gap-4 border-t border-border/60 pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
             <p>
               ©{" "}
               {new Date().getFullYear()}{" "}
               {storeName}. All rights reserved.
             </p>
-
             {!isPro && (
               <a
                 href="https://app.storvo.co"
@@ -767,7 +692,6 @@ const StoreContactFooter = ({
                   alt="Storvo"
                   className="h-5 w-auto"
                 />
-
                 Create your website with Storvo
               </a>
             )}
@@ -777,5 +701,4 @@ const StoreContactFooter = ({
     </>
   );
 };
-
 export default StoreContactFooter;

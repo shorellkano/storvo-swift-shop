@@ -22,6 +22,7 @@ import { toast } from "sonner";
 const db = supabase as any;
 
 interface ServiceEnquiryModalProps {
+  storeSlug?: string;
   open: boolean;
   serviceTitle: string;
   storeName: string;
@@ -73,6 +74,7 @@ const resolveStoreSlug =
   };
 
 const ServiceEnquiryModal = ({
+  storeSlug: suppliedStoreSlug,
   open,
   serviceTitle,
   storeName,
@@ -187,7 +189,7 @@ const ServiceEnquiryModal = ({
       }
 
       const storeSlug =
-        resolveStoreSlug();
+        suppliedStoreSlug || resolveStoreSlug();
 
       if (!storeSlug) {
         toast.error(

@@ -1,3 +1,4 @@
+
 import {
   useEffect,
   useMemo,
@@ -70,6 +71,10 @@ type StoreIdentity = {
   whatsappNumber: string;
   instagramHandle: string;
   serviceArea: string;
+  businessEmail: string;
+  businessPhone: string;
+  businessAddress: string;
+  businessHours: string;
 };
 
 type SetupAnswers = {
@@ -151,6 +156,10 @@ const initialIdentity: StoreIdentity = {
   whatsappNumber: "",
   instagramHandle: "",
   serviceArea: "",
+  businessEmail: "",
+  businessPhone: "",
+  businessAddress: "",
+  businessHours: "",
 };
 
 const initialAnswers: SetupAnswers = {
@@ -2439,12 +2448,7 @@ const StoreSetupWizard = () => {
           store.storefront_config ||
           {};
 
-        const businessModel =
-          (
-            config.businessModel ||
-            config.business_model ||
-            "product"
-          ) as BusinessModel;
+        const businessModel = ([config.businessModel, config.business_model, config.storefrontType, config.homepage?.storefrontType, config.storefront?.type, config.storefront?.mode, config.fulfilmentType].find(value => value === "product" || value === "digital" || value === "service") || "product") as BusinessModel;
 
         const category =
           config.category ||
@@ -2456,6 +2460,10 @@ const StoreSetupWizard = () => {
 
         const storedIdentity: StoreIdentity =
           {
+            businessEmail: config.publicContact?.email || "",
+            businessPhone: config.publicContact?.phone || "",
+            businessAddress: config.publicContact?.address || "",
+            businessHours: config.publicContact?.openingHours || "",
             name:
               cleanText(
                 store.name ||
@@ -2478,8 +2486,8 @@ const StoreSetupWizard = () => {
               ),
             serviceArea:
               cleanText(
-                config.serviceArea ||
-                  config.service_area ||
+                config.homepage?.serviceArea ?? config.serviceArea ??
+                  config.service_area ??
                   "",
               ),
           };
@@ -3327,6 +3335,19 @@ if (!cleanText(identity.slug)) {
     (
       finalContent: GeneratedContent,
     ) => ({
+      ...(existingStore?.storefront_config || {}),
+      homepage: {
+        ...(existingStore?.storefront_config?.homepage || {}),
+        storefrontType: answers.businessModel,
+        serviceArea: cleanText(identity.serviceArea),
+      },
+      publicContact: {
+        ...(existingStore?.storefront_config?.publicContact || {}),
+        email: identity.businessEmail.trim(),
+        phone: identity.businessPhone.trim(),
+        address: identity.businessAddress.trim(),
+        openingHours: identity.businessHours.trim(),
+      },
       businessModel:
         answers.businessModel,
       category:
@@ -3377,6 +3398,10 @@ if (!cleanText(identity.slug)) {
 
   const finishSetup =
   async () => {
+    if (identity.businessEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identity.businessEmail.trim())) {
+      toast.error("Please enter a valid public business email address.");
+      return;
+    }
     if (!user?.id) {
       toast.error(
         "Please sign in again.",
@@ -4152,7 +4177,7 @@ setExistingStore(
 
       <div className="lg:col-span-2">
         <label className="text-sm font-bold text-foreground">
-          Location or service area
+          Service area (optional)
         </label>
 
         <input
@@ -4168,9 +4193,14 @@ setExistingStore(
         />
 
         <p className="mt-2 text-xs leading-5 text-muted-foreground">
-          Optional. Add where your business operates or the areas you serve.
+          Geographical areas you serve, not your street address.
         </p>
       </div>
+      <div className="lg:col-span-2"><p className="text-sm font-semibold text-foreground">Public contact information (optional)</p><p className="mt-1 text-xs text-muted-foreground">These details will be visible on your public website. Only provide details you want customers to see.</p></div>
+      <div><label htmlFor="setupBusinessEmail" className="text-sm font-bold">Business email</label><input id="setupBusinessEmail" type="email" value={identity.businessEmail} onChange={event => updateIdentity("businessEmail", event.target.value)} placeholder="hello@yourbusiness.com" className="mt-2 h-12 w-full rounded-xl border border-border bg-background px-4 text-sm" /></div>
+      <div><label htmlFor="setupBusinessPhone" className="text-sm font-bold">Business telephone</label><input id="setupBusinessPhone" type="tel" value={identity.businessPhone} onChange={event => updateIdentity("businessPhone", event.target.value)} placeholder="+234..." className="mt-2 h-12 w-full rounded-xl border border-border bg-background px-4 text-sm" /></div>
+      <div className="lg:col-span-2"><label htmlFor="setupBusinessAddress" className="text-sm font-bold">Physical business address</label><input id="setupBusinessAddress" value={identity.businessAddress} onChange={event => updateIdentity("businessAddress", event.target.value)} placeholder="Street address, city, country" className="mt-2 h-12 w-full rounded-xl border border-border bg-background px-4 text-sm" /></div>
+      <div className="lg:col-span-2"><label htmlFor="setupBusinessHours" className="text-sm font-bold">Opening hours</label><input id="setupBusinessHours" value={identity.businessHours} onChange={event => updateIdentity("businessHours", event.target.value)} placeholder="Mon–Fri, 9am–5pm" className="mt-2 h-12 w-full rounded-xl border border-border bg-background px-4 text-sm" /></div>
     </div>
 
     <div className="mt-10 border-t border-border pt-8">
