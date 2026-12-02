@@ -2,7 +2,6 @@ import {
   useMemo,
   useState,
 } from "react";
-
 import {
   ArrowRight,
   Baby,
@@ -35,17 +34,13 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
-
 import StoreContactFooter from "@/components/storefront/StoreContactFooter";
 import ServiceEnquiryModal from "@/components/storefront/ServiceEnquiryModal";
-
 type ServiceItem = {
   title: string;
   description: string;
 };
-
 type GalleryItem = {
   title: string;
   description: string;
@@ -53,26 +48,22 @@ type GalleryItem = {
   date?: string;
   location?: string;
 };
-
 type UpcomingEvent = {
   title: string;
   description: string;
   date: string;
   location?: string;
 };
-
 type ProcessStep = {
   title: string;
   description: string;
 };
-
 type ServiceWebsiteProps = {
   phone?: string | null;
   whatsapp?: string | null;
   email?: string | null;
   address?: string | null;
   openingHours?: string | null;
-
   instagram?: string | null;
   facebook?: string | null;
   tiktok?: string | null;
@@ -80,7 +71,6 @@ type ServiceWebsiteProps = {
   x?: string | null;
   youtube?: string | null;
   snapchat?: string | null;
-
   founderEnabled?: boolean;
   founderSectionTitle?: string;
   founderName?: string;
@@ -90,57 +80,43 @@ type ServiceWebsiteProps = {
   founderQuote?: string;
   founderProfileUrl?: string;
   founderButtonText?: string;
-
   isPro: boolean;
-
   showDeliveryPolicy?: boolean;
   showReturnsPolicy?: boolean;
-
   storeName: string;
+  storeSlug?: string;
+  heroImageUrl?: string | null;
   logoUrl?: string | null;
-
   headline: string;
   introduction: string;
-
   aboutTitle: string;
   aboutText: string;
-
   serviceArea?: string;
-
   primaryCta: string;
   secondaryCta: string;
   enquiryButtonText: string;
-
   services: ServiceItem[];
   trustPoints: string[];
   processSteps: ProcessStep[];
   reasons: string[];
-
   whyChooseHeading: string;
   heroEyebrow: string;
   aboutHighlightHeading: string;
   servicesIntroduction: string;
-
   galleryItems: GalleryItem[];
   upcomingEvents: UpcomingEvent[];
-
   brandColor: string;
   accentColor: string;
-
   isOwner: boolean;
-
   onPrimaryAction: () => void;
   onSecondaryAction: () => void;
-
   onServiceEnquiry: (
     serviceTitle: string,
   ) => void;
-
   onGalleryImageClick: (
     item: GalleryItem,
   ) => void;
 };
-
 const cleanText = (
   value: string,
 ) =>
@@ -155,10 +131,9 @@ const cleanText = (
     .replace(/â€”|Â—/g, "-")
     .replace(/â‚¦|Â₦/g, "₦")
     .replace(/Ourâ\S*/gi, "")
-    .replace(/\*/g, " ")
+    .replace(/\*+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
-
 const limitWords = (
   value: string,
   maximumWords: number,
@@ -167,14 +142,12 @@ const limitWords = (
     cleanText(value)
       .split(" ")
       .filter(Boolean);
-
   if (
     words.length <=
     maximumWords
   ) {
     return words.join(" ");
   }
-
   return `${words
     .slice(
       0,
@@ -182,13 +155,11 @@ const limitWords = (
     )
     .join(" ")}…`;
 };
-
 const getServiceIcon = (
   serviceTitle: string,
 ): LucideIcon => {
   const title =
     serviceTitle.toLowerCase();
-
   if (
     title.includes("wedding") ||
     title.includes(
@@ -197,7 +168,6 @@ const getServiceIcon = (
   ) {
     return PartyPopper;
   }
-
   if (
     title.includes(
       "event styling",
@@ -207,7 +177,6 @@ const getServiceIcon = (
   ) {
     return Palette;
   }
-
   if (
     title.includes(
       "corporate",
@@ -218,14 +187,12 @@ const getServiceIcon = (
   ) {
     return Building2;
   }
-
   if (
     title.includes("vendor") ||
     title.includes("supplier")
   ) {
     return Users;
   }
-
   if (
     title.includes(
       "coordination",
@@ -234,7 +201,6 @@ const getServiceIcon = (
   ) {
     return ClipboardCheck;
   }
-
   if (
     title.includes(
       "photography",
@@ -244,7 +210,6 @@ const getServiceIcon = (
   ) {
     return Camera;
   }
-
   if (
     title.includes("catering") ||
     title.includes("food") ||
@@ -252,14 +217,12 @@ const getServiceIcon = (
   ) {
     return UtensilsCrossed;
   }
-
   if (
     title.includes("cook") ||
     title.includes("chef")
   ) {
     return CookingPot;
   }
-
   if (
     title.includes("car") ||
     title.includes("driver") ||
@@ -269,7 +232,6 @@ const getServiceIcon = (
   ) {
     return Car;
   }
-
   if (
     title.includes("clean") ||
     title.includes(
@@ -278,7 +240,6 @@ const getServiceIcon = (
   ) {
     return SprayCan;
   }
-
   if (
     title.includes("care") ||
     title.includes("elderly") ||
@@ -286,21 +247,18 @@ const getServiceIcon = (
   ) {
     return HeartHandshake;
   }
-
   if (
     title.includes("nanny") ||
     title.includes("child")
   ) {
     return Baby;
   }
-
   if (
     title.includes("property") ||
     title.includes("home")
   ) {
     return Home;
   }
-
   if (
     title.includes("creative") ||
     title.includes("design") ||
@@ -308,17 +266,14 @@ const getServiceIcon = (
   ) {
     return WandSparkles;
   }
-
   return Sparkles;
 };
-
 const ServiceWebsite = ({
   phone,
   whatsapp,
   email,
   address,
   openingHours,
-
   instagram,
   facebook,
   tiktok,
@@ -326,7 +281,6 @@ const ServiceWebsite = ({
   x,
   youtube,
   snapchat,
-
   founderEnabled = false,
   founderSectionTitle =
     "Meet the founder",
@@ -338,44 +292,34 @@ const ServiceWebsite = ({
   founderProfileUrl = "",
   founderButtonText =
     "Learn more",
-
   isPro,
-
   showDeliveryPolicy = false,
   showReturnsPolicy = false,
-
   storeName,
+  storeSlug: suppliedStoreSlug,
+  heroImageUrl,
   logoUrl,
-
   headline,
   introduction,
-
   aboutTitle,
   aboutText,
-
   serviceArea,
-
   primaryCta,
-  secondaryCta,
-
-  services,
+secondaryCta,
+enquiryButtonText,
+services,
   trustPoints,
   processSteps,
   reasons,
-
   whyChooseHeading,
   heroEyebrow,
   aboutHighlightHeading,
   servicesIntroduction,
-
   galleryItems,
   upcomingEvents,
-
   brandColor,
   accentColor,
-
   isOwner,
-
   onPrimaryAction,
   onSecondaryAction,
   onServiceEnquiry,
@@ -385,22 +329,18 @@ const ServiceWebsite = ({
     mobileMenuOpen,
     setMobileMenuOpen,
   ] = useState(false);
-
   const [
     aboutExpanded,
     setAboutExpanded,
   ] = useState(false);
-
   const [
     founderExpanded,
     setFounderExpanded,
   ] = useState(false);
-
   const [
     showAllServices,
     setShowAllServices,
   ] = useState(false);
-
   const [
     selectedEnquiryService,
     setSelectedEnquiryService,
@@ -408,13 +348,10 @@ const ServiceWebsite = ({
     useState<string | null>(
       null,
     );
-
   const safeIntroduction =
     cleanText(introduction);
-
   const safeAbout =
     cleanText(aboutText);
-
   const aboutPreview =
     useMemo(
       () =>
@@ -424,25 +361,19 @@ const ServiceWebsite = ({
         ),
       [safeAbout],
     );
-
   const hasLongAbout =
     safeAbout
       .split(" ")
       .filter(Boolean)
       .length > 58;
-
   const safeFounderName =
     cleanText(founderName);
-
   const safeFounderRole =
     cleanText(founderRole);
-
   const safeFounderBio =
     cleanText(founderBio);
-
   const safeFounderQuote =
     cleanText(founderQuote);
-
   const founderBioPreview =
     useMemo(
       () =>
@@ -452,13 +383,11 @@ const ServiceWebsite = ({
         ),
       [safeFounderBio],
     );
-
   const hasLongFounderBio =
     safeFounderBio
       .split(" ")
       .filter(Boolean)
       .length > 72;
-
   const showFounderSection =
     founderEnabled &&
     Boolean(
@@ -466,35 +395,33 @@ const ServiceWebsite = ({
         safeFounderBio ||
         founderPhotoUrl,
     );
-
   const founderLink =
     founderProfileUrl.trim();
-
-  const heroVisual =
+  const [failedHeroUrls, setFailedHeroUrls] = useState<string[]>([]);
+  const galleryHero =
     galleryItems.find(
       (item) =>
         Boolean(
-          item.imageUrl,
+          item.imageUrl && !failedHeroUrls.includes(item.imageUrl),
         ),
     );
-
+  const heroVisual = heroImageUrl && !failedHeroUrls.includes(heroImageUrl)
+    ? { imageUrl: heroImageUrl, title: storeName, description: "", location: "" }
+    : galleryHero;
   const visibleServices =
     showAllServices
       ? services.slice(0, 8)
       : services.slice(0, 3);
-
   const heroTrust =
     trustPoints
       .map(cleanText)
       .filter(Boolean)
       .slice(0, 3);
-
   const compactReasons =
     reasons
       .map(cleanText)
       .filter(Boolean)
       .slice(0, 5);
-
   const navigationItems = [
     {
       label: "Home",
@@ -543,14 +470,12 @@ const ServiceWebsite = ({
     (item) =>
       item.visible,
   );
-
   const scrollToSection = (
     id: string,
   ) => {
     setMobileMenuOpen(
       false,
     );
-
     document
       .getElementById(id)
       ?.scrollIntoView({
@@ -558,12 +483,10 @@ const ServiceWebsite = ({
         block: "start",
       });
   };
-
   const storeSlug =
-    window.location.pathname
+    suppliedStoreSlug || window.location.pathname
       .split("/store/")[1]
       ?.split("/")[0] || "";
-
   return (
     <>
       <div className="space-y-5 pb-24 lg:space-y-7 lg:pb-0">
@@ -589,7 +512,7 @@ const ServiceWebsite = ({
                   <img
                     src={logoUrl}
                     alt={`${storeName} logo`}
-                    className="h-11 w-11 shrink-0 rounded-xl object-contain"
+                    className="h-12 w-12 shrink-0 rounded-xl object-contain sm:h-14 sm:w-14"
                   />
                 ) : (
                   <span
@@ -604,12 +527,10 @@ const ServiceWebsite = ({
                       .toUpperCase()}
                   </span>
                 )}
-
-               <span className="truncate font-display text-base font-bold text-foreground sm:text-lg">
-  {storeName}
-</span>
+                <span className="truncate text-left font-display text-base font-bold text-foreground sm:text-lg">
+                  {storeName}
+                </span>
               </button>
-
               <nav className="hidden items-center gap-1 lg:flex">
                 {navigationItems.map(
                   (item) => (
@@ -630,13 +551,12 @@ const ServiceWebsite = ({
                   ),
                 )}
               </nav>
-
               <div className="flex items-center gap-2">
                 <Button
                   type="button"
                   size="sm"
                   onClick={
-                    onSecondaryAction
+                    () => scrollToSection("store-contact")
                   }
                   className="hidden font-bold text-white sm:inline-flex"
                   style={{
@@ -647,7 +567,6 @@ const ServiceWebsite = ({
                   <MessageCircle className="mr-2 h-4 w-4" />
                   Contact
                 </Button>
-
                 <button
                   type="button"
                   onClick={() =>
@@ -667,7 +586,6 @@ const ServiceWebsite = ({
                 </button>
               </div>
             </div>
-
             {mobileMenuOpen && (
               <div className="mt-4 grid gap-1 border-t border-border/60 pt-4 lg:hidden">
                 {navigationItems.map(
@@ -693,9 +611,8 @@ const ServiceWebsite = ({
               </div>
             )}
           </div>
-
-          <div className="grid lg:grid-cols-[1.02fr_0.98fr]">
-            <div className="flex flex-col justify-center px-6 py-9 sm:px-9 sm:py-12 lg:px-12 lg:py-16">
+          <div className="grid items-stretch lg:grid-cols-[1.08fr_0.92fr]">
+            <div className="flex flex-col justify-center px-6 py-8 sm:px-9 sm:py-10 lg:px-10 lg:py-12">
               {heroEyebrow && (
                 <div
                   className="inline-flex w-fit rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-[0.2em]"
@@ -708,13 +625,11 @@ const ServiceWebsite = ({
                   {heroEyebrow}
                 </div>
               )}
-
-              <h1 className= "mt-6 max-w-[15ch] font-display text-[2.65rem] font-bold leading-[0.98] tracking-[-0.045em] text-foreground sm:text-5xl lg:text-[4.25rem]">
+              <h1 className="mt-5 max-w-[19ch] font-display text-[2.2rem] font-bold !leading-[1.16] tracking-[-0.025em] text-foreground sm:text-4xl lg:text-[3.25rem]">
                 {cleanText(
                   headline,
                 )}
               </h1>
-
               <div
                 className="mt-7 h-1.5 w-24 rounded-full"
                 style={{
@@ -722,7 +637,6 @@ const ServiceWebsite = ({
                     accentColor,
                 }}
               />
-
               {safeIntroduction && (
                 <p className="mt-7 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
                   {limitWords(
@@ -731,7 +645,6 @@ const ServiceWebsite = ({
                   )}
                 </p>
               )}
-
               <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
                 <Button
                   type="button"
@@ -739,7 +652,7 @@ const ServiceWebsite = ({
                   onClick={
                     onPrimaryAction
                   }
-                  className="h-13 rounded-2xl px-6 font-bold text-white shadow-sm"
+                  className="min-h-12 rounded-2xl px-6 py-3 font-bold text-white shadow-sm"
                   style={{
                     backgroundColor:
                       brandColor,
@@ -748,21 +661,19 @@ const ServiceWebsite = ({
                   {primaryCta}
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
-
                 <Button
                   type="button"
                   size="lg"
                   variant="outline"
                   onClick={
-                    onSecondaryAction
+                    () => setSelectedEnquiryService("")
                   }
-                  className="h-13 rounded-2xl px-6 font-bold"
+                  className="min-h-12 rounded-2xl px-6 py-3 font-bold"
                 >
                   <MessageCircle className="mr-2 h-5 w-5" />
-                  {secondaryCta}
+                  {enquiryButtonText || secondaryCta || "Make an enquiry"}
                 </Button>
               </div>
-
               {(serviceArea ||
                 heroTrust.length >
                   0) && (
@@ -777,18 +688,15 @@ const ServiceWebsite = ({
                               brandColor,
                           }}
                         />
-
                         <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
                           Service area
                         </p>
                       </div>
-
                       <p className="mt-2 text-sm font-bold leading-6 text-foreground">
                         {serviceArea}
                       </p>
                     </div>
                   )}
-
                   {heroTrust[0] && (
                     <div className="rounded-2xl border border-border/60 bg-muted/30 p-4">
                       <div className="flex items-center gap-2">
@@ -799,12 +707,10 @@ const ServiceWebsite = ({
                               brandColor,
                           }}
                         />
-
                         <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
                           Why clients choose us
                         </p>
                       </div>
-
                       <p className="mt-2 text-sm font-bold leading-6 text-foreground">
                         {limitWords(
                           heroTrust[0],
@@ -816,7 +722,6 @@ const ServiceWebsite = ({
                 </div>
               )}
             </div>
-
             {heroVisual ? (
               <button
                 type="button"
@@ -825,7 +730,7 @@ const ServiceWebsite = ({
                     heroVisual,
                   )
                 }
-                className="group relative min-h-[390px] overflow-hidden text-left sm:min-h-[520px] lg:min-h-[650px]"
+                className="group relative min-h-[250px] overflow-hidden text-left sm:min-h-[320px] lg:min-h-[420px]"
               >
                 <img
                   src={
@@ -835,22 +740,19 @@ const ServiceWebsite = ({
                     heroVisual.title ||
                     storeName
                   }
+                  onError={() => setFailedHeroUrls(previous => [...previous, heroVisual.imageUrl])}
                   className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.025]"
                 />
-
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-transparent" />
-
                 <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8">
                   <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/70">
-                    Featured work
+                    {heroImageUrl === heroVisual.imageUrl ? "Explore our business" : "Featured work"}
                   </p>
-
                   <h2 className="mt-2 font-display text-2xl font-bold sm:text-3xl">
                     {
                       heroVisual.title
                     }
                   </h2>
-
                   {heroVisual.location && (
                     <p className="mt-2 text-sm text-white/80">
                       {
@@ -862,23 +764,19 @@ const ServiceWebsite = ({
               </button>
             ) : (
               <div
-                className="relative flex min-h-[390px] items-end overflow-hidden p-7 text-white sm:min-h-[520px] sm:p-10 lg:min-h-[650px]"
+                className="relative flex items-center justify-center overflow-hidden p-7 text-white sm:p-10 lg:p-12"
                 style={{
                   background: `linear-gradient(145deg, ${brandColor} 0%, ${accentColor} 100%)`,
                 }}
               >
                 <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/10" />
-
                 <div className="absolute -bottom-28 -left-24 h-80 w-80 rounded-full bg-white/5" />
-
-                <div className="relative max-w-lg">
+                <div className="relative w-full max-w-lg">
                   <ShieldCheck className="h-11 w-11" />
-
                   <p className="mt-8 text-xs font-bold uppercase tracking-[0.2em] text-white/70">
                     {aboutHighlightHeading ||
                       "Professional service"}
                   </p>
-
                   <h2 className="mt-4 font-display text-3xl font-bold leading-[1.06] sm:text-4xl">
                     {heroTrust[0]
                       ? limitWords(
@@ -887,7 +785,6 @@ const ServiceWebsite = ({
                         )
                       : "Professional support, thoughtfully delivered."}
                   </h2>
-
                   {heroTrust.length >
                     1 && (
                     <div className="mt-8 grid gap-3">
@@ -904,7 +801,6 @@ const ServiceWebsite = ({
                               className="flex items-start gap-3 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm"
                             >
                               <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
-
                               <p className="text-sm font-semibold leading-6">
                                 {limitWords(
                                   item,
@@ -921,7 +817,6 @@ const ServiceWebsite = ({
             )}
           </div>
         </section>
-
         {/* =====================================================
             QUICK TRUST STRIP
         ====================================================== */}
@@ -947,7 +842,6 @@ const ServiceWebsite = ({
                             brandColor,
                         }}
                       />
-
                       <p className="text-sm font-bold leading-6 text-foreground">
                         {limitWords(
                           item,
@@ -960,7 +854,6 @@ const ServiceWebsite = ({
             </div>
           </section>
         )}
-
         {/* =====================================================
             ABOUT
         ====================================================== */}
@@ -979,31 +872,26 @@ const ServiceWebsite = ({
                 <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/70">
                   About the business
                 </p>
-
                 <h2 className="mt-4 max-w-md font-display text-3xl font-bold leading-[1.05] sm:text-4xl">
                   {aboutTitle}
                 </h2>
-
                 {serviceArea && (
                   <div className="mt-9 rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-sm">
                     <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/70">
                       Serving
                     </p>
-
                     <p className="mt-2 text-base font-bold">
                       {serviceArea}
                     </p>
                   </div>
                 )}
               </div>
-
               <div className="p-7 sm:p-10 lg:p-12">
                 <p className="text-base leading-8 text-muted-foreground sm:text-lg sm:leading-9">
                   {aboutExpanded
                     ? safeAbout
                     : aboutPreview}
                 </p>
-
                 {hasLongAbout && (
                   <button
                     type="button"
@@ -1022,7 +910,6 @@ const ServiceWebsite = ({
                     {aboutExpanded
                       ? "Show less"
                       : "Read more"}
-
                     {aboutExpanded ? (
                       <ChevronUp className="h-4 w-4" />
                     ) : (
@@ -1034,7 +921,6 @@ const ServiceWebsite = ({
             </div>
           </section>
         )}
-
         {/* =====================================================
             FOUNDER
         ====================================================== */}
@@ -1069,7 +955,6 @@ const ServiceWebsite = ({
                   </div>
                 )}
               </div>
-
               <div className="p-7 sm:p-10 lg:p-12">
                 <p
                   className="text-[11px] font-bold uppercase tracking-[0.2em]"
@@ -1080,13 +965,11 @@ const ServiceWebsite = ({
                 >
                   {founderSectionTitle}
                 </p>
-
                 {safeFounderName && (
                   <h2 className="mt-4 font-display text-3xl font-bold leading-tight text-foreground sm:text-4xl">
                     {safeFounderName}
                   </h2>
                 )}
-
                 {safeFounderRole && (
                   <p
                     className="mt-2 text-sm font-bold uppercase tracking-[0.12em]"
@@ -1098,7 +981,6 @@ const ServiceWebsite = ({
                     {safeFounderRole}
                   </p>
                 )}
-
                 {safeFounderQuote && (
                   <div className="mt-7 rounded-3xl border border-border/60 bg-muted/25 p-6">
                     <Quote
@@ -1108,7 +990,6 @@ const ServiceWebsite = ({
                           brandColor,
                       }}
                     />
-
                     <p className="mt-5 text-lg font-bold leading-8 text-foreground">
                       “
                       {
@@ -1118,7 +999,6 @@ const ServiceWebsite = ({
                     </p>
                   </div>
                 )}
-
                 {safeFounderBio && (
                   <div className="mt-7">
                     <p className="text-base leading-8 text-muted-foreground">
@@ -1126,7 +1006,6 @@ const ServiceWebsite = ({
                         ? safeFounderBio
                         : founderBioPreview}
                     </p>
-
                     {hasLongFounderBio && (
                       <button
                         type="button"
@@ -1147,7 +1026,6 @@ const ServiceWebsite = ({
                         {founderExpanded
                           ? "Show less"
                           : "Read more"}
-
                         {founderExpanded ? (
                           <ChevronUp className="h-4 w-4" />
                         ) : (
@@ -1157,7 +1035,6 @@ const ServiceWebsite = ({
                     )}
                   </div>
                 )}
-
                 {founderLink && (
                   <a
                     href={
@@ -1172,7 +1049,6 @@ const ServiceWebsite = ({
                     }}
                   >
                     {founderButtonText}
-
                     <ExternalLink className="h-4 w-4" />
                   </a>
                 )}
@@ -1180,7 +1056,6 @@ const ServiceWebsite = ({
             </div>
           </section>
         )}
-
         {/* =====================================================
             SERVICES
         ====================================================== */}
@@ -1200,11 +1075,9 @@ const ServiceWebsite = ({
                 >
                   What we do
                 </p>
-
                 <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-foreground sm:text-4xl">
                   Featured services
                 </h2>
-
                 {servicesIntroduction && (
                   <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
                     {limitWords(
@@ -1214,7 +1087,6 @@ const ServiceWebsite = ({
                   </p>
                 )}
               </div>
-
               {services.length >
                 3 && (
                 <button
@@ -1236,7 +1108,6 @@ const ServiceWebsite = ({
                   {showAllServices
                     ? "Show featured"
                     : "View all services"}
-
                   {showAllServices ? (
                     <ChevronUp className="h-4 w-4" />
                   ) : (
@@ -1245,8 +1116,7 @@ const ServiceWebsite = ({
                 </button>
               )}
             </div>
-
-            <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className={`mt-8 grid gap-4 ${visibleServices.length === 1 ? "grid-cols-1" : visibleServices.length === 2 ? "md:grid-cols-2" : "md:grid-cols-2 lg:grid-cols-3"}`}>
               {visibleServices.map(
                 (
                   service,
@@ -1256,7 +1126,6 @@ const ServiceWebsite = ({
                     getServiceIcon(
                       service.title,
                     );
-
                   return (
                     <article
                       key={`${service.title}-${index}`}
@@ -1268,7 +1137,6 @@ const ServiceWebsite = ({
                           background: `linear-gradient(90deg, ${brandColor}, ${accentColor})`,
                         }}
                       />
-
                       <div className="flex flex-1 flex-col p-6">
                         <div className="flex items-start justify-between gap-4">
                           <span
@@ -1281,20 +1149,17 @@ const ServiceWebsite = ({
                           >
                             <Icon className="h-6 w-6" />
                           </span>
-
                           <span className="text-xs font-bold tracking-[0.16em] text-muted-foreground/40">
                             0
                             {index +
                               1}
                           </span>
                         </div>
-
                         <h3 className="mt-6 text-xl font-bold leading-tight text-foreground">
                           {
                             service.title
                           }
                         </h3>
-
                         {service.description && (
                           <p className="mt-3 flex-1 text-sm leading-7 text-muted-foreground">
                             {limitWords(
@@ -1303,7 +1168,6 @@ const ServiceWebsite = ({
                             )}
                           </p>
                         )}
-
                         <button
                           type="button"
                           onClick={() =>
@@ -1318,7 +1182,6 @@ const ServiceWebsite = ({
                           }}
                         >
                           Enquire about this service
-
                           <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
                         </button>
                       </div>
@@ -1329,7 +1192,6 @@ const ServiceWebsite = ({
             </div>
           </section>
         )}
-
         {/* =====================================================
             WHY CHOOSE US
         ====================================================== */}
@@ -1344,18 +1206,14 @@ const ServiceWebsite = ({
                 }}
               >
                 <div className="absolute -right-20 -top-20 h-52 w-52 rounded-full bg-white/10" />
-
                 <ShieldCheck className="relative h-10 w-10" />
-
                 <p className="relative mt-8 text-[11px] font-bold uppercase tracking-[0.2em] text-white/70">
                   Why choose us
                 </p>
-
                 <h2 className="relative mt-4 max-w-md font-display text-3xl font-bold leading-[1.08] sm:text-4xl">
                   {whyChooseHeading}
                 </h2>
               </div>
-
               <div className="grid gap-3 p-6 sm:p-9 lg:p-10">
                 {compactReasons.map(
                   (
@@ -1373,7 +1231,6 @@ const ServiceWebsite = ({
                             brandColor,
                         }}
                       />
-
                       <p className="text-sm font-bold leading-7 text-foreground sm:text-base">
                         {limitWords(
                           reason,
@@ -1387,7 +1244,6 @@ const ServiceWebsite = ({
             </div>
           </section>
         )}
-
         {/* =====================================================
             PROCESS
         ====================================================== */}
@@ -1403,12 +1259,10 @@ const ServiceWebsite = ({
             >
               How it works
             </p>
-
             <h2 className="mt-3 font-display text-3xl font-bold text-foreground sm:text-4xl">
               A clear path from enquiry to delivery.
             </h2>
-
-            <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className={`mt-8 grid gap-4 ${processSteps.length === 1 ? "grid-cols-1" : processSteps.length === 2 ? "sm:grid-cols-2" : processSteps.length === 3 ? "md:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-4"}`}>
               {processSteps
                 .slice(0, 4)
                 .map(
@@ -1432,13 +1286,11 @@ const ServiceWebsite = ({
                         {index +
                           1}
                       </span>
-
                       <h3 className="mt-5 text-base font-bold leading-6 text-foreground">
                         {
                           step.title
                         }
                       </h3>
-
                       {step.description && (
                         <p className="mt-3 text-sm leading-6 text-muted-foreground">
                           {limitWords(
@@ -1453,7 +1305,6 @@ const ServiceWebsite = ({
             </div>
           </section>
         )}
-
         {/* =====================================================
             GALLERY
         ====================================================== */}
@@ -1473,11 +1324,9 @@ const ServiceWebsite = ({
             >
               Our work
             </p>
-
             <h2 className="mt-3 font-display text-3xl font-bold text-foreground sm:text-4xl">
               Work, moments and highlights.
             </h2>
-
             {galleryItems.length >
             0 ? (
               <div className="mt-8 grid auto-rows-[210px] gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -1512,16 +1361,13 @@ const ServiceWebsite = ({
                           }
                           className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                         />
-
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/5 to-transparent" />
-
                         <div className="absolute inset-x-0 bottom-0 p-5 text-white">
                           <h3 className="font-display text-xl font-bold">
                             {
                               item.title
                             }
                           </h3>
-
                           {(item.date ||
                             item.location) && (
                             <p className="mt-2 text-xs text-white/75">
@@ -1545,11 +1391,9 @@ const ServiceWebsite = ({
             ) : (
               <div className="mt-8 flex min-h-[260px] flex-col items-center justify-center rounded-3xl border-2 border-dashed border-border bg-muted/20 px-6 text-center">
                 <Images className="h-10 w-10 text-muted-foreground" />
-
                 <h3 className="mt-4 text-lg font-bold text-foreground">
                   Build your visual portfolio
                 </h3>
-
                 <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
                   Add real work, project or service images in Store Settings. They will automatically strengthen this page.
                 </p>
@@ -1557,7 +1401,6 @@ const ServiceWebsite = ({
             )}
           </section>
         )}
-
         {/* =====================================================
             EVENTS
         ====================================================== */}
@@ -1576,11 +1419,9 @@ const ServiceWebsite = ({
             >
               Upcoming
             </p>
-
             <h2 className="mt-3 font-display text-3xl font-bold text-foreground sm:text-4xl">
               Upcoming events
             </h2>
-
             <div className="mt-8 grid gap-4 md:grid-cols-2">
               {upcomingEvents.map(
                 (
@@ -1601,14 +1442,12 @@ const ServiceWebsite = ({
                     >
                       <CalendarDays className="h-6 w-6" />
                     </span>
-
                     <div>
                       <h3 className="font-bold text-foreground">
                         {
                           event.title
                         }
                       </h3>
-
                       <p
                         className="mt-1 text-sm font-bold"
                         style={{
@@ -1620,7 +1459,6 @@ const ServiceWebsite = ({
                           event.date
                         }
                       </p>
-
                       {event.description && (
                         <p className="mt-2 text-sm leading-6 text-muted-foreground">
                           {limitWords(
@@ -1629,7 +1467,6 @@ const ServiceWebsite = ({
                           )}
                         </p>
                       )}
-
                       {event.location && (
                         <p className="mt-3 text-xs font-semibold text-muted-foreground">
                           {
@@ -1644,63 +1481,55 @@ const ServiceWebsite = ({
             </div>
           </section>
         )}
-
         {/* =====================================================
             FINAL CONVERSION PANEL
         ====================================================== */}
         <section
-          className="relative overflow-hidden rounded-[2rem] p-7 text-white shadow-sm sm:p-10 lg:p-12"
+          className="relative overflow-hidden rounded-[2rem] p-6 text-white shadow-sm sm:p-8 lg:p-9"
           style={{
             background: `linear-gradient(135deg, ${brandColor} 0%, ${accentColor} 100%)`,
           }}
         >
           <div className="absolute -right-20 -top-20 h-60 w-60 rounded-full bg-white/10" />
-
-          <div className="relative max-w-2xl">
-            <MessageCircle className="h-10 w-10" />
-
-            <p className="mt-7 text-[11px] font-bold uppercase tracking-[0.2em] text-white/70">
+          <div className="relative grid items-center gap-6 lg:grid-cols-[1fr_auto]">
+            <div className="max-w-2xl">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/80">
               Start a conversation
             </p>
-
-            <h2 className="mt-4 font-display text-3xl font-bold leading-[1.08] sm:text-4xl lg:text-[2.75rem]">
+            <h2 className="mt-3 font-display text-2xl font-bold leading-[1.15] sm:text-3xl">
               Ready to discuss what you need?
             </h2>
-
-            <p className="mt-5 max-w-xl text-sm leading-7 text-white/80 sm:text-base">
-              Tell {storeName} what you are looking for and take the next step without unnecessary back-and-forth.
+            <p className="mt-3 max-w-xl text-sm leading-6 text-white/90 sm:text-base">
+              Tell {storeName} about your requirements, or ask us about our services and availability.
             </p>
-
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
               <Button
                 type="button"
                 size="lg"
                 onClick={
                   onPrimaryAction
                 }
-                className="rounded-2xl bg-white font-bold text-slate-950 hover:bg-white/90"
+                className="min-h-12 rounded-2xl bg-white font-bold text-slate-950 hover:bg-white/90"
               >
                 {primaryCta}
-
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
-
               <Button
                 type="button"
                 size="lg"
                 variant="outline"
                 onClick={
-                  onSecondaryAction
+                  () => setSelectedEnquiryService("")
                 }
-                className="rounded-2xl border-white/30 bg-white/10 font-bold text-white hover:bg-white/20 hover:text-white"
+                className="min-h-12 rounded-2xl border-white/30 bg-white/10 font-bold text-white hover:bg-white/20 hover:text-white"
               >
                 <MessageCircle className="mr-2 h-5 w-5" />
-                {secondaryCta}
+                {enquiryButtonText || secondaryCta || "Make an enquiry"}
               </Button>
             </div>
           </div>
         </section>
-
         {/* =====================================================
             EXISTING CONTACT / LEGAL / SOCIAL FOOTER
         ====================================================== */}
@@ -1771,11 +1600,9 @@ const ServiceWebsite = ({
             onSecondaryAction
           }
         />
-
         <ServiceEnquiryModal
-          open={Boolean(
-            selectedEnquiryService,
-          )}
+          open={selectedEnquiryService !== null}
+          storeSlug={storeSlug}
           serviceTitle={
             selectedEnquiryService ||
             ""
@@ -1791,18 +1618,19 @@ const ServiceWebsite = ({
               null,
             )
           }
-          onWhatsApp={() => {
+          onWhatsApp={whatsapp ? () => {
             if (
               selectedEnquiryService
             ) {
               onServiceEnquiry(
                 selectedEnquiryService,
               );
+            } else {
+              onSecondaryAction();
             }
-          }}
+          } : undefined}
         />
       </div>
-
       {/* =====================================================
           MOBILE CONVERSION BAR
       ====================================================== */}
@@ -1812,14 +1640,13 @@ const ServiceWebsite = ({
             type="button"
             variant="outline"
             onClick={
-              onSecondaryAction
+              () => scrollToSection("store-contact")
             }
             className="h-12 rounded-xl font-bold"
           >
             <MessageCircle className="mr-2 h-4 w-4" />
             Contact
           </Button>
-
           <Button
             type="button"
             onClick={
@@ -1832,7 +1659,6 @@ const ServiceWebsite = ({
             }}
           >
             {primaryCta}
-
             <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         </div>
@@ -1840,5 +1666,4 @@ const ServiceWebsite = ({
     </>
   );
 };
-
 export default ServiceWebsite;

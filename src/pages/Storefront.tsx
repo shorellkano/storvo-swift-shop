@@ -180,13 +180,15 @@ const resolveBusinessModel = (store: any): "product" | "service" | "digital" => 
   const homepage = asObject(config.homepage);
   const storefront = asObject(config.storefront);
 
-  const configured = firstString(
+  const configured = [
     config.businessModel,
+    config.business_model,
     config.storefrontType,
     homepage.storefrontType,
     storefront.type,
     storefront.mode,
-  ).toLowerCase();
+    config.fulfilmentType,
+  ].find(value => ["service", "product", "digital"].includes(value));
 
   if (configured === "service") return "service";
   if (configured === "digital") return "digital";
@@ -241,7 +243,7 @@ const resolveServiceContent = (store: any) => {
       generated.aboutText,
       store?.description,
     ),
-    serviceArea: firstString(homepage.serviceArea, config.serviceArea),
+    serviceArea: typeof homepage.serviceArea === "string" ? homepage.serviceArea.trim() : firstString(config.serviceArea),
     primaryCta: firstString(
       homepage.primaryCta,
       config.primaryAction,
@@ -648,6 +650,11 @@ if (!user || user.id !== storeData.user_id) {
   const isServiceStore = businessModel === "service";
   const isDigitalStore = businessModel === "digital";
   const serviceContent = resolveServiceContent(store);
+  const publicContact = asObject(store.storefront_config?.publicContact);
+  const publicPhone = typeof publicContact.phone === "string" ? publicContact.phone.trim() : firstString(store.business_phone, store.phone_number);
+  const publicEmail = typeof publicContact.email === "string" ? publicContact.email.trim() : firstString(store.business_email);
+  const publicAddress = typeof publicContact.address === "string" ? publicContact.address.trim() : firstString(store.business_address);
+  const publicHours = typeof publicContact.openingHours === "string" ? publicContact.openingHours.trim() : firstString(store.opening_hours, store.storefront_config?.homepage?.openingHours);
   const brandColor = store.brand_color || serviceContent.brandColor || "#6366F1";
   const accentColor = serviceContent.accentColor || brandColor;
 
@@ -699,6 +706,8 @@ if (!user || user.id !== storeData.user_id) {
         <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
           <ServiceWebsite
             storeName={store.name}
+            storeSlug={store.slug}
+            heroImageUrl={typeof store.storefront_config?.homepage?.heroImageUrl === "string" ? store.storefront_config.homepage.heroImageUrl : null}
             logoUrl={store.logo_url}
             headline={serviceContent.headline}
             introduction={serviceContent.introduction}
@@ -725,15 +734,11 @@ if (!user || user.id !== storeData.user_id) {
             brandColor={brandColor}
             accentColor={accentColor}
             isOwner={isOwner}
-            phone={store.phone_number || store.phone || null}
+            phone={publicPhone || null}
             whatsapp={store.whatsapp_number || null}
-            email={store.email || store.business_email || null}
-            address={store.address || store.business_address || null}
-            openingHours={
-              store.opening_hours ||
-              store.storefront_config?.homepage?.openingHours ||
-              null
-            }
+            email={publicEmail || null}
+            address={publicAddress || null}
+            openingHours={publicHours || null}
             instagram={store.instagram_handle || null}
             facebook={store.facebook_handle || store.storefront_config?.homepage?.facebook || null}
             tiktok={store.tiktok_handle || store.storefront_config?.homepage?.tiktok || null}
@@ -2101,32 +2106,15 @@ placeholder={
     logoUrl={store.logo_url}
     brandColor={brandColor}
     accentColor={accentColor}
-    phone={
-      store.phone_number ||
-      store.phone ||
-      null
-    }
+    phone={publicPhone || null}
     whatsapp={
       store.whatsapp_number ||
       null
     }
-    email={
-      store.email ||
-      store.business_email ||
-      null
-    }
-    address={
-      store.address ||
-      store.business_address ||
-      null
-    }
-    openingHours={
-      store.opening_hours ||
-      store.storefront_config
-        ?.homepage
-        ?.openingHours ||
-      null
-    }
+    email={publicEmail || null}
+    address={publicAddress || null}
+    serviceArea={serviceContent.serviceArea || null}
+    openingHours={publicHours || null}
     instagram={
       store.instagram_handle ||
       null

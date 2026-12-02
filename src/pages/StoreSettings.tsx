@@ -17,7 +17,6 @@ import {
   Palette,
   Plus,
   Save,
-  ShoppingBag,
   Store,
   Trash2,
   Truck,
@@ -73,7 +72,7 @@ const getFounderDraftKey = (storeId: string) =>
   `storvo-founder-draft-${storeId}`;
 const FOUNDER_IMAGE_URL_TTL = 60 * 60 * 24 * 365 * 10;
 
-type StorefrontType = "product" | "service";
+type StorefrontType = "product" | "digital" | "service";
 type PaymentMode =
   | "manual"
   | "paystack"
@@ -118,6 +117,7 @@ type HomepageEditorState = {
   storefrontType: StorefrontType;
   heroHeadline: string;
   heroDescription: string;
+  heroImageUrl: string;
   primaryCta: string;
   secondaryCta: string;
   aboutTitle: string;
@@ -149,6 +149,7 @@ const DEFAULT_HOMEPAGE: HomepageEditorState = {
   storefrontType: "product",
   heroHeadline: "",
   heroDescription: "",
+  heroImageUrl: "",
   primaryCta: "Shop now",
   secondaryCta: "Browse products",
   aboutTitle: "About us",
@@ -265,6 +266,7 @@ const StoreSettings = () => {
 
   const [uploadingLogo, setUploadingLogo] =
     useState(false);
+  const [uploadingHero, setUploadingHero] = useState(false);
 
   const [
     uploadingFounderImage,
@@ -298,6 +300,10 @@ const StoreSettings = () => {
 
   const [facebook, setFacebook] =
     useState("");
+  const [businessEmail, setBusinessEmail] = useState("");
+  const [businessPhone, setBusinessPhone] = useState("");
+  const [businessAddress, setBusinessAddress] = useState("");
+  const [businessHours, setBusinessHours] = useState("");
 
   const [tiktok, setTiktok] =
     useState("");
@@ -338,17 +344,12 @@ const [logoUrl, setLogoUrl] =
         ? store.storefront_config
         : {};
 
-    const fulfilmentType =
-      config.fulfilmentType ||
-      config.storefrontType ||
-      config.storefront?.type;
-
-    const inferredType: StorefrontType =
-      fulfilmentType === "service" ||
-      config.industryKey === "services" ||
-      config.storefront?.mode === "service"
-        ? "service"
-        : "product";
+    const configuredType = [config.businessModel, config.business_model, config.storefrontType, config.homepage?.storefrontType, config.storefront?.type, config.storefront?.mode, config.fulfilmentType].find((value) => value === "product" || value === "digital" || value === "service");
+    const inferredType: StorefrontType = configuredType || (config.industryKey === "services" ? "service" : "product");
+    setBusinessEmail(config.publicContact?.email ?? store.business_email ?? "");
+    setBusinessPhone(config.publicContact?.phone ?? store.business_phone ?? store.phone_number ?? "");
+    setBusinessAddress(config.publicContact?.address ?? store.business_address ?? "");
+    setBusinessHours(config.publicContact?.openingHours ?? store.opening_hours ?? config.homepage?.openingHours ?? "");
 
     setName(store.name || "");
 
@@ -406,10 +407,7 @@ setPaymentMode(
     setLogoUrl(store.logo_url || null);
 
     setHomepage({
-      storefrontType:
-        config.storefrontType ||
-        config.storefront?.type ||
-        inferredType,
+      storefrontType: inferredType,
 
       heroHeadline: cleanText(
         getNestedValue(config, [
@@ -418,6 +416,9 @@ setPaymentMode(
           ["heroTitle"],
         ]),
       ),
+
+      heroImageUrl: typeof config.homepage?.heroImageUrl === "string"
+        ? config.homepage.heroImageUrl : "",
 
       heroDescription: cleanText(
         getNestedValue(
@@ -491,9 +492,7 @@ setPaymentMode(
       ),
 
       serviceArea: cleanText(
-        getNestedValue(config, [
-          ["homepage", "serviceArea"],
-        ]),
+        config.homepage?.serviceArea ?? config.serviceArea ?? "",
       ),
 
       enquiryButtonText: getNestedValue(
@@ -928,6 +927,33 @@ setPaymentMode(
     galleryInputRef.current?.click();
   };
 
+  const handleHeroUpload = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || !store || saving || uploadingHero) return;
+    const extension = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" } as Record<string, string>)[file.type];
+    if (!extension || file.size > MAX_GALLERY_FILE_SIZE) {
+      toast({ title: "Invalid hero image", description: "Choose a JPG, PNG or WebP image up to 8 MB.", variant: "destructive" });
+      return;
+    }
+    setUploadingHero(true);
+    try {
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError || !user) throw new Error("Please sign in again.");
+      const storagePath = `${user.id}/${store.id}/hero-${crypto.randomUUID()}.${extension}`;
+      const bucket = supabase.storage.from("store-gallery");
+      const { error } = await bucket.upload(storagePath, file, { upsert: false, contentType: file.type, cacheControl: "3600" });
+      if (error) throw error;
+      const { data: { publicUrl } } = bucket.getPublicUrl(storagePath);
+      updateHomepage("heroImageUrl", publicUrl);
+      toast({ title: "Hero image uploaded", description: "Save your settings to publish the new image." });
+    } catch (error: any) {
+      toast({ title: "Upload failed", description: error?.message || "Please try again.", variant: "destructive" });
+    } finally {
+      setUploadingHero(false);
+    }
+  };
+
   const handleGalleryUpload = async (
     event: ChangeEvent<HTMLInputElement>,
   ) => {
@@ -1115,57 +1141,6 @@ setPaymentMode(
           (_, itemIndex) =>
             itemIndex !== index,
         ),
-    }));
-  };
-
-  const changeStorefrontType = (
-    value: StorefrontType,
-  ) => {
-    setHomepage((previous) => ({
-      ...previous,
-      storefrontType: value,
-
-      primaryCta:
-        value === "service" &&
-        [
-          "Shop now",
-          "Shop products",
-          "Shop the collection",
-        ].includes(previous.primaryCta)
-          ? "View services"
-          : previous.primaryCta,
-
-      secondaryCta:
-        value === "service" &&
-        [
-          "Browse products",
-          "Explore products",
-        ].includes(
-          previous.secondaryCta,
-        )
-          ? "Make an enquiry"
-          : previous.secondaryCta,
-
-      sectionTitle:
-        value === "service" &&
-        previous.sectionTitle ===
-          "Shop the collection"
-          ? "Our services"
-          : value === "product" &&
-              previous.sectionTitle ===
-                "Our services"
-            ? "Shop the collection"
-            : previous.sectionTitle,
-
-      showSearch:
-        value === "service"
-          ? false
-          : previous.showSearch,
-
-      showCategories:
-        value === "service"
-          ? false
-          : previous.showCategories,
     }));
   };
 
@@ -1458,7 +1433,12 @@ setPaymentMode(
   };
 
   const handleSave = async () => {
-    if (!store) {
+    if (!store || uploadingHero) {
+      return;
+    }
+
+    if (businessEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(businessEmail.trim())) {
+      toast({ title: "Invalid business email", description: "Please enter a valid public business email address.", variant: "destructive" });
       return;
     }
 
@@ -1646,6 +1626,15 @@ setPaymentMode(
 
       const nextStorefrontConfig = {
         ...previousConfig,
+        publicContact: {
+          ...(previousConfig.publicContact || {}),
+          email: businessEmail.trim(),
+          phone: businessPhone.trim(),
+          address: businessAddress.trim(),
+          openingHours: businessHours.trim(),
+        },
+        businessModel: homepage.storefrontType,
+        serviceArea: cleanHomepage.serviceArea,
 payment: {
   ...(previousConfig.payment || {}),
   mode: paymentMode,
@@ -2073,71 +2062,18 @@ payment: {
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-lg">
                       <LayoutTemplate className="h-5 w-5 text-primary" />
-                      Storefront Type
+                      Business type
                     </CardTitle>
 
                     <CardDescription>
-                      Choose the experience
-                      that matches what your
-                      business sells.
+                      Automatically configured from your onboarding answers.
                     </CardDescription>
                   </CardHeader>
 
                   <CardContent>
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          changeStorefrontType(
-                            "product",
-                          )
-                        }
-                        className={`rounded-xl border p-4 text-left ${
-                          homepage.storefrontType ===
-                          "product"
-                            ? "border-primary bg-primary/5 ring-2 ring-primary/15"
-                            : "border-border hover:border-primary/40"
-                        }`}
-                      >
-                        <ShoppingBag className="h-5 w-5 text-primary" />
-
-                        <p className="mt-3 font-semibold">
-                          Product storefront
-                        </p>
-
-                        <p className="mt-1 text-sm text-muted-foreground">
-                          Products, search,
-                          categories, cart and
-                          checkout.
-                        </p>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          changeStorefrontType(
-                            "service",
-                          )
-                                                  }
-                        className={`rounded-xl border p-4 text-left ${
-                          homepage.storefrontType ===
-                          "service"
-                            ? "border-primary bg-primary/5 ring-2 ring-primary/15"
-                            : "border-border hover:border-primary/40"
-                        }`}
-                      >
-                        <BriefcaseBusiness className="h-5 w-5 text-primary" />
-
-                        <p className="mt-3 font-semibold">
-                          Service storefront
-                        </p>
-
-                        <p className="mt-1 text-sm text-muted-foreground">
-                          Services, galleries,
-                          events, enquiries and
-                          business information.
-                        </p>
-                      </button>
+                    <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/30 p-4">
+                      <BriefcaseBusiness className="h-5 w-5 shrink-0 text-primary" />
+                      <div><p className="font-semibold">{homepage.storefrontType === "service" ? "Service business" : homepage.storefrontType === "digital" ? "Digital products" : "Physical products"}</p><p className="text-sm text-muted-foreground">Your dashboard and website are configured for this business model.</p></div>
                     </div>
                   </CardContent>
                 </Card>
@@ -2156,6 +2092,21 @@ payment: {
                   </CardHeader>
 
                   <CardContent className="space-y-5">
+                    {homepage.storefrontType === "service" && (
+                      <div className="space-y-3 rounded-xl border border-border p-4">
+                        <Label htmlFor="websiteHeroImage">Website hero image</Label>
+                        <p className="text-sm text-muted-foreground">Choose a photo that represents your business. Recommended 1600 × 1200 pixels, JPG, PNG or WebP, up to 8 MB.</p>
+                        {homepage.heroImageUrl && (
+                          <img src={homepage.heroImageUrl} alt="Website hero preview" className="aspect-[4/3] w-full max-w-lg rounded-xl border object-cover" />
+                        )}
+                        <Input id="websiteHeroImage" type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingHero || saving} onChange={handleHeroUpload} />
+                        {uploadingHero && <p className="text-sm text-muted-foreground">Uploading image…</p>}
+                        {homepage.heroImageUrl && (
+                          <Button type="button" variant="outline" disabled={uploadingHero || saving} onClick={() => updateHomepage("heroImageUrl", "")}>Remove hero image</Button>
+                        )}
+                        <p className="text-xs text-muted-foreground">Save settings to publish. Without a hero photo, your website uses an available gallery image or a compact business highlights panel.</p>
+                      </div>
+                    )}
                     <div className="space-y-2">
                       <Label htmlFor="heroHeadline">
                         Main headline
@@ -3059,15 +3010,21 @@ payment: {
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-lg">
                       <MessageCircle className="h-5 w-5 text-primary" />
-                      Contact
+                      Public contact details
                     </CardTitle>
 
                     <CardDescription>
-                      Let customers reach you.
+                      Optional details displayed on your website. Do not enter private account or home information unless you intend to publish it.
                     </CardDescription>
                   </CardHeader>
 
                   <CardContent className="space-y-4">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="space-y-2"><Label htmlFor="businessEmail">Business email (optional)</Label><Input id="businessEmail" type="email" value={businessEmail} onChange={(event) => setBusinessEmail(event.target.value)} placeholder="hello@yourbusiness.com" /></div>
+                      <div className="space-y-2"><Label htmlFor="businessPhone">Public telephone (optional)</Label><Input id="businessPhone" type="tel" value={businessPhone} onChange={(event) => setBusinessPhone(event.target.value)} placeholder="+234..." /></div>
+                      <div className="space-y-2 sm:col-span-2"><Label htmlFor="businessAddress">Physical business address (optional)</Label><Textarea id="businessAddress" value={businessAddress} onChange={(event) => setBusinessAddress(event.target.value)} placeholder="Street address, city, country" rows={2} /></div>
+                      <div className="space-y-2 sm:col-span-2"><Label htmlFor="businessHours">Opening hours (optional)</Label><Input id="businessHours" value={businessHours} onChange={(event) => setBusinessHours(event.target.value)} placeholder="Mon–Fri, 9am–5pm" /></div>
+                    </div>
                     <div className="space-y-2">
                       <Label htmlFor="whatsapp">
                         WhatsApp number
@@ -3075,6 +3032,7 @@ payment: {
 
                       <Input
                         id="whatsapp"
+                        placeholder="International format, e.g. +234..."
                         value={whatsappNumber}
                         onChange={(event) =>
                           setWhatsappNumber(
@@ -3391,7 +3349,7 @@ payment: {
                     variant="hero"
                     size="lg"
                     onClick={handleSave}
-                    disabled={saving}
+                    disabled={saving || uploadingHero}
                   >
                     {saving ? (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
