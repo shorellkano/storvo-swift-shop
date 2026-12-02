@@ -305,9 +305,9 @@ const ServiceWebsite = ({
   aboutText,
   serviceArea,
   primaryCta,
-secondaryCta,
-enquiryButtonText,
-services,
+  secondaryCta,
+  enquiryButtonText,
+  services,
   trustPoints,
   processSteps,
   reasons,
@@ -373,7 +373,7 @@ services,
   const safeFounderBio =
     cleanText(founderBio);
   const safeFounderQuote =
-    cleanText(founderQuote);
+    cleanText(founderQuote).replace(/^[“”"']+|[“”"']+$/g, "").trim();
   const founderBioPreview =
     useMemo(
       () =>
@@ -489,7 +489,7 @@ services,
       ?.split("/")[0] || "";
   return (
     <>
-      <div className="space-y-5 pb-24 lg:space-y-7 lg:pb-0">
+      <div className="space-y-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:space-y-7 lg:pb-0">
         {/* =====================================================
             HERO / NAVIGATION
         ====================================================== */}
@@ -612,7 +612,7 @@ services,
             )}
           </div>
           <div className="grid items-stretch lg:grid-cols-[1.08fr_0.92fr]">
-            <div className="flex flex-col justify-center px-6 py-8 sm:px-9 sm:py-10 lg:px-10 lg:py-12">
+            <div className="order-2 flex flex-col justify-center px-5 py-5 sm:px-9 sm:py-10 lg:order-1 lg:px-10 lg:py-12">
               {heroEyebrow && (
                 <div
                   className="inline-flex w-fit rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-[0.2em]"
@@ -625,41 +625,41 @@ services,
                   {heroEyebrow}
                 </div>
               )}
-              <h1 className="mt-5 max-w-[19ch] font-display text-[2.2rem] font-bold !leading-[1.16] tracking-[-0.025em] text-foreground sm:text-4xl lg:text-[3.25rem]">
+              <h1 className="mt-3 max-w-[21ch] font-display text-[1.95rem] font-bold !leading-[1.16] tracking-[-0.025em] text-foreground sm:mt-5 sm:text-4xl lg:max-w-[19ch] lg:text-[3.25rem]">
                 {cleanText(
                   headline,
                 )}
               </h1>
               <div
-                className="mt-7 h-1.5 w-24 rounded-full"
+                className="mt-4 h-1 w-14 rounded-full sm:mt-7 sm:h-1.5 sm:w-24"
                 style={{
                   backgroundColor:
                     accentColor,
                 }}
               />
               {safeIntroduction && (
-                <p className="mt-7 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+                <p className="mt-4 max-w-xl text-sm leading-6 text-muted-foreground sm:mt-7 sm:text-lg sm:leading-8">
                   {limitWords(
                     safeIntroduction,
                     38,
                   )}
                 </p>
               )}
-              <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
+              <div className="mt-5 grid grid-cols-2 gap-2 sm:mt-8 sm:flex sm:flex-wrap sm:gap-3">
                 <Button
                   type="button"
                   size="lg"
                   onClick={
                     onPrimaryAction
                   }
-                  className="min-h-12 rounded-2xl px-6 py-3 font-bold text-white shadow-sm"
+                  className="min-h-11 min-w-0 whitespace-normal rounded-xl px-2 py-2 text-xs font-bold text-white shadow-sm sm:min-h-12 sm:rounded-2xl sm:px-6 sm:py-3 sm:text-sm"
                   style={{
                     backgroundColor:
                       brandColor,
                   }}
                 >
                   {primaryCta}
-                  <ArrowRight className="ml-2 h-5 w-5" />
+                  <ArrowRight className="ml-1 h-4 w-4 shrink-0 sm:ml-2 sm:h-5 sm:w-5" />
                 </Button>
                 <Button
                   type="button"
@@ -668,18 +668,18 @@ services,
                   onClick={
                     () => setSelectedEnquiryService("")
                   }
-                  className="min-h-12 rounded-2xl px-6 py-3 font-bold"
+                  className="min-h-11 min-w-0 whitespace-normal rounded-xl px-2 py-2 text-xs font-bold sm:min-h-12 sm:rounded-2xl sm:px-6 sm:py-3 sm:text-sm"
                 >
-                  <MessageCircle className="mr-2 h-5 w-5" />
+                  <MessageCircle className="mr-1 h-4 w-4 shrink-0 sm:mr-2 sm:h-5 sm:w-5" />
                   {enquiryButtonText || secondaryCta || "Make an enquiry"}
                 </Button>
               </div>
               {(serviceArea ||
                 heroTrust.length >
                   0) && (
-                <div className="mt-9 grid gap-3 sm:grid-cols-2">
+                <div className="mt-4 grid gap-2 sm:mt-9 sm:grid-cols-2 sm:gap-3">
                   {serviceArea && (
-                    <div className="rounded-2xl border border-border/60 bg-muted/30 p-4">
+                    <div className="rounded-2xl border border-border/60 bg-muted/30 p-3 sm:p-4">
                       <div className="flex items-center gap-2">
                         <MapPin
                           className="h-4 w-4"
@@ -698,7 +698,7 @@ services,
                     </div>
                   )}
                   {heroTrust[0] && (
-                    <div className="rounded-2xl border border-border/60 bg-muted/30 p-4">
+                    <div className="hidden rounded-2xl border border-border/60 bg-muted/30 p-4 lg:block">
                       <div className="flex items-center gap-2">
                         <ShieldCheck
                           className="h-4 w-4"
@@ -730,7 +730,7 @@ services,
                     heroVisual,
                   )
                 }
-                className="group relative min-h-[250px] overflow-hidden text-left sm:min-h-[320px] lg:min-h-[420px]"
+                className="group relative order-1 aspect-[16/10] min-h-0 overflow-hidden text-left sm:min-h-[320px] lg:order-2 lg:aspect-auto lg:min-h-[420px]"
               >
                 <img
                   src={
@@ -743,8 +743,8 @@ services,
                   onError={() => setFailedHeroUrls(previous => [...previous, heroVisual.imageUrl])}
                   className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.025]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8">
+                <div className="absolute inset-0 hidden bg-gradient-to-t from-black/70 via-black/5 to-transparent lg:block" />
+                <div className="absolute inset-x-0 bottom-0 hidden p-6 text-white sm:p-8 lg:block">
                   <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/70">
                     {heroImageUrl === heroVisual.imageUrl ? "Explore our business" : "Featured work"}
                   </p>
@@ -764,7 +764,7 @@ services,
               </button>
             ) : (
               <div
-                className="relative flex items-center justify-center overflow-hidden p-7 text-white sm:p-10 lg:p-12"
+                className="relative order-1 hidden items-center justify-center overflow-hidden p-7 text-white sm:p-10 lg:order-2 lg:flex lg:p-12"
                 style={{
                   background: `linear-gradient(145deg, ${brandColor} 0%, ${accentColor} 100%)`,
                 }}
@@ -823,7 +823,7 @@ services,
         {trustPoints.length >
           0 && (
           <section className="overflow-hidden rounded-[2rem] border border-border/60 bg-card shadow-sm">
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4">
+            <div className={`grid ${trustPoints.length === 1 ? "grid-cols-1" : "grid-cols-2"} ${trustPoints.length === 3 ? "lg:grid-cols-3" : trustPoints.length >= 4 ? "lg:grid-cols-4" : ""}`}>
               {trustPoints
                 .slice(0, 4)
                 .map(
@@ -833,7 +833,7 @@ services,
                   ) => (
                     <div
                       key={`${item}-${index}`}
-                      className="flex items-start gap-3 border-b border-border/60 p-5 last:border-b-0 sm:border-r sm:[&:nth-child(2n)]:border-r-0 lg:border-b-0 lg:[&:nth-child(2n)]:border-r lg:last:border-r-0"
+                      className="flex min-w-0 items-start gap-2 border-b border-border/60 p-3 sm:gap-3 sm:p-5 lg:border-b-0 lg:border-r lg:last:border-r-0"
                     >
                       <CheckCircle2
                         className="mt-0.5 h-5 w-5 shrink-0"
@@ -842,7 +842,7 @@ services,
                             brandColor,
                         }}
                       />
-                      <p className="text-sm font-bold leading-6 text-foreground">
+                      <p className="text-xs font-bold leading-5 text-foreground sm:text-sm sm:leading-6">
                         {limitWords(
                           item,
                           11,
@@ -864,7 +864,7 @@ services,
           >
             <div className="grid lg:grid-cols-[0.42fr_0.58fr]">
               <div
-                className="p-7 text-white sm:p-10"
+                className="p-5 text-white sm:p-10"
                 style={{
                   background: `linear-gradient(145deg, ${brandColor}, ${accentColor})`,
                 }}
@@ -872,7 +872,7 @@ services,
                 <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/70">
                   About the business
                 </p>
-                <h2 className="mt-4 max-w-md font-display text-3xl font-bold leading-[1.05] sm:text-4xl">
+                <h2 className="mt-2 max-w-md font-display text-2xl font-bold leading-tight sm:mt-4 sm:text-4xl">
                   {aboutTitle}
                 </h2>
                 {serviceArea && (
@@ -886,8 +886,8 @@ services,
                   </div>
                 )}
               </div>
-              <div className="p-7 sm:p-10 lg:p-12">
-                <p className="text-base leading-8 text-muted-foreground sm:text-lg sm:leading-9">
+              <div className="p-5 sm:p-10 lg:p-12">
+                <p className="text-sm leading-6 text-muted-foreground sm:text-lg sm:leading-9">
                   {aboutExpanded
                     ? safeAbout
                     : aboutPreview}
@@ -930,7 +930,7 @@ services,
             className="scroll-mt-24 overflow-hidden rounded-[2rem] border border-border/60 bg-card shadow-sm"
           >
             <div className="grid lg:grid-cols-[0.47fr_0.53fr]">
-              <div className="relative min-h-[420px] bg-muted sm:min-h-[560px]">
+              <div className="relative aspect-[4/3] bg-muted sm:min-h-[420px] lg:aspect-auto lg:min-h-[560px]">
                 {founderPhotoUrl ? (
                   <img
                     src={
@@ -955,7 +955,7 @@ services,
                   </div>
                 )}
               </div>
-              <div className="p-7 sm:p-10 lg:p-12">
+              <div className="p-5 sm:p-10 lg:p-12">
                 <p
                   className="text-[11px] font-bold uppercase tracking-[0.2em]"
                   style={{
@@ -982,7 +982,7 @@ services,
                   </p>
                 )}
                 {safeFounderQuote && (
-                  <div className="mt-7 rounded-3xl border border-border/60 bg-muted/25 p-6">
+                  <div className="mt-5 rounded-2xl border border-border/60 bg-muted/25 p-4 sm:mt-7 sm:rounded-3xl sm:p-6">
                     <Quote
                       className="h-7 w-7"
                       style={{
@@ -990,7 +990,7 @@ services,
                           brandColor,
                       }}
                     />
-                    <p className="mt-5 text-lg font-bold leading-8 text-foreground">
+                    <p className="mt-3 text-sm font-bold leading-6 text-foreground sm:mt-5 sm:text-lg sm:leading-8">
                       “
                       {
                         safeFounderQuote
@@ -1062,7 +1062,7 @@ services,
         {services.length > 0 && (
           <section
             id="service-services"
-            className="scroll-mt-24 rounded-[2rem] border border-border/60 bg-card p-6 shadow-sm sm:p-9 lg:p-10"
+            className="scroll-mt-24 rounded-[2rem] border border-border/60 bg-card p-4 shadow-sm sm:p-9 lg:p-10"
           >
             <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
               <div>
@@ -1116,7 +1116,8 @@ services,
                 </button>
               )}
             </div>
-            <div className={`mt-8 grid gap-4 ${visibleServices.length === 1 ? "grid-cols-1" : visibleServices.length === 2 ? "md:grid-cols-2" : "md:grid-cols-2 lg:grid-cols-3"}`}>
+            {visibleServices.length > 1 && <p className="mt-3 text-xs text-muted-foreground md:hidden">Swipe to explore services →</p>}
+            <div className={`mt-4 grid min-w-0 gap-3 sm:mt-8 sm:gap-4 ${visibleServices.length === 1 ? "grid-cols-1" : "grid-flow-col auto-cols-[84%] snap-x snap-mandatory overflow-x-auto pb-2 md:grid-flow-row md:auto-cols-auto md:grid-cols-2 md:overflow-visible"} ${visibleServices.length >= 3 ? "lg:grid-cols-3" : ""}`}>
               {visibleServices.map(
                 (
                   service,
@@ -1129,7 +1130,7 @@ services,
                   return (
                     <article
                       key={`${service.title}-${index}`}
-                      className="group flex min-h-[245px] flex-col overflow-hidden rounded-3xl border border-border/60 bg-background transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+                      className="group flex min-h-[190px] min-w-0 snap-start flex-col overflow-hidden rounded-2xl border border-border/60 bg-background transition duration-300 md:min-h-[245px] md:rounded-3xl md:hover:-translate-y-1 md:hover:shadow-xl"
                     >
                       <div
                         className="h-1.5 w-full"
@@ -1137,7 +1138,7 @@ services,
                           background: `linear-gradient(90deg, ${brandColor}, ${accentColor})`,
                         }}
                       />
-                      <div className="flex flex-1 flex-col p-6">
+                      <div className="flex flex-1 flex-col p-4 sm:p-6">
                         <div className="flex items-start justify-between gap-4">
                           <span
                             className="flex h-12 w-12 items-center justify-center rounded-2xl"
@@ -1155,13 +1156,13 @@ services,
                               1}
                           </span>
                         </div>
-                        <h3 className="mt-6 text-xl font-bold leading-tight text-foreground">
+                        <h3 className="mt-4 text-base font-bold leading-tight text-foreground sm:mt-6 sm:text-xl">
                           {
                             service.title
                           }
                         </h3>
                         {service.description && (
-                          <p className="mt-3 flex-1 text-sm leading-7 text-muted-foreground">
+                          <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground sm:mt-3 sm:leading-7">
                             {limitWords(
                               service.description,
                               22,
@@ -1200,21 +1201,21 @@ services,
           <section className="overflow-hidden rounded-[2rem] border border-border/60 bg-card shadow-sm">
             <div className="grid lg:grid-cols-[0.43fr_0.57fr]">
               <div
-                className="relative overflow-hidden p-7 text-white sm:p-10 lg:p-12"
+                className="relative overflow-hidden p-5 text-white sm:p-10 lg:p-12"
                 style={{
                   background: `linear-gradient(145deg, ${brandColor}, ${accentColor})`,
                 }}
               >
                 <div className="absolute -right-20 -top-20 h-52 w-52 rounded-full bg-white/10" />
-                <ShieldCheck className="relative h-10 w-10" />
-                <p className="relative mt-8 text-[11px] font-bold uppercase tracking-[0.2em] text-white/70">
+                <ShieldCheck className="relative hidden h-10 w-10 sm:block" />
+                <p className="relative text-[11px] font-bold uppercase tracking-[0.2em] text-white/70 sm:mt-8">
                   Why choose us
                 </p>
-                <h2 className="relative mt-4 max-w-md font-display text-3xl font-bold leading-[1.08] sm:text-4xl">
+                <h2 className="relative mt-2 max-w-md font-display text-2xl font-bold leading-tight sm:mt-4 sm:text-4xl">
                   {whyChooseHeading}
                 </h2>
               </div>
-              <div className="grid gap-3 p-6 sm:p-9 lg:p-10">
+              <div className={`grid gap-2 p-4 sm:gap-3 sm:p-9 lg:grid-cols-1 lg:p-10 ${compactReasons.length === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
                 {compactReasons.map(
                   (
                     reason,
@@ -1222,7 +1223,7 @@ services,
                   ) => (
                     <div
                       key={`${reason}-${index}`}
-                      className="flex items-start gap-4 rounded-2xl border border-border/60 bg-muted/20 p-5"
+                      className="flex min-w-0 items-start gap-2 rounded-xl border border-border/60 bg-muted/20 p-3 sm:gap-4 sm:rounded-2xl sm:p-5"
                     >
                       <CheckCircle2
                         className="mt-0.5 h-5 w-5 shrink-0"
@@ -1231,7 +1232,7 @@ services,
                             brandColor,
                         }}
                       />
-                      <p className="text-sm font-bold leading-7 text-foreground sm:text-base">
+                      <p className="text-xs font-bold leading-5 text-foreground sm:text-base sm:leading-7">
                         {limitWords(
                           reason,
                           18,
@@ -1249,7 +1250,7 @@ services,
         ====================================================== */}
         {processSteps.length >
           0 && (
-          <section className="rounded-[2rem] border border-border/60 bg-card p-6 shadow-sm sm:p-9 lg:p-10">
+          <section className="rounded-[2rem] border border-border/60 bg-card p-4 shadow-sm sm:p-9 lg:p-10">
             <p
               className="text-[11px] font-bold uppercase tracking-[0.2em]"
               style={{
@@ -1262,7 +1263,7 @@ services,
             <h2 className="mt-3 font-display text-3xl font-bold text-foreground sm:text-4xl">
               A clear path from enquiry to delivery.
             </h2>
-            <div className={`mt-8 grid gap-4 ${processSteps.length === 1 ? "grid-cols-1" : processSteps.length === 2 ? "sm:grid-cols-2" : processSteps.length === 3 ? "md:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-4"}`}>
+            <div className={`mt-5 grid gap-2 sm:mt-8 sm:gap-4 ${processSteps.length === 1 ? "grid-cols-1" : processSteps.length === 2 ? "sm:grid-cols-2" : processSteps.length === 3 ? "md:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-4"}`}>
               {processSteps
                 .slice(0, 4)
                 .map(
@@ -1272,10 +1273,10 @@ services,
                   ) => (
                     <article
                       key={`${step.title}-${index}`}
-                      className="rounded-3xl border border-border/60 bg-background p-5"
+                      className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 rounded-xl border border-border/60 bg-background p-3 md:block md:rounded-3xl md:p-5"
                     >
                       <span
-                        className="flex h-10 w-10 items-center justify-center rounded-xl text-sm font-bold"
+                        className="row-span-2 flex h-9 w-9 items-center justify-center rounded-xl text-sm font-bold md:h-10 md:w-10"
                         style={{
                           backgroundColor: `${brandColor}12`,
                           color:
@@ -1286,13 +1287,13 @@ services,
                         {index +
                           1}
                       </span>
-                      <h3 className="mt-5 text-base font-bold leading-6 text-foreground">
+                      <h3 className="text-sm font-bold leading-5 text-foreground md:mt-5 md:text-base md:leading-6">
                         {
                           step.title
                         }
                       </h3>
                       {step.description && (
-                        <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                        <p className="col-start-2 mt-1 text-xs leading-5 text-muted-foreground md:mt-3 md:text-sm md:leading-6">
                           {limitWords(
                             step.description,
                             19,
@@ -1313,7 +1314,7 @@ services,
           isOwner) && (
           <section
             id="service-gallery"
-            className="scroll-mt-24 rounded-[2rem] border border-border/60 bg-card p-6 shadow-sm sm:p-9 lg:p-10"
+            className="scroll-mt-24 rounded-[2rem] border border-border/60 bg-card p-4 shadow-sm sm:p-9 lg:p-10"
           >
             <p
               className="text-[11px] font-bold uppercase tracking-[0.2em]"
@@ -1329,7 +1330,7 @@ services,
             </h2>
             {galleryItems.length >
             0 ? (
-              <div className="mt-8 grid auto-rows-[210px] gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className={`mt-5 grid auto-rows-[145px] gap-2 sm:mt-8 sm:auto-rows-[210px] sm:gap-4 lg:grid-cols-3 ${galleryItems.length === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
                 {galleryItems
                   .slice(0, 6)
                   .map(
@@ -1348,11 +1349,11 @@ services,
                         className={`group relative overflow-hidden rounded-3xl text-left ${
                           index ===
                           0
-                            ? "sm:row-span-2"
+                            ? (galleryItems.length >= 3 ? "col-span-2 sm:col-span-1 sm:row-span-2" : "")
                             : ""
                         }`}
                       >
-                        <img
+                        <img loading="lazy"
                           src={
                             item.imageUrl
                           }
@@ -1362,15 +1363,15 @@ services,
                           className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/5 to-transparent" />
-                        <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-                          <h3 className="font-display text-xl font-bold">
+                        <div className="absolute inset-x-0 bottom-0 p-3 text-white sm:p-5">
+                          <h3 className="font-display text-sm font-bold leading-tight sm:text-xl">
                             {
                               item.title
                             }
                           </h3>
                           {(item.date ||
                             item.location) && (
-                            <p className="mt-2 text-xs text-white/75">
+                            <p className="mt-1 hidden text-xs text-white/75 sm:mt-2 sm:block">
                               {[
                                 item.date,
                                 item.location,
@@ -1408,7 +1409,7 @@ services,
           0 && (
           <section
             id="service-events"
-            className="scroll-mt-24 rounded-[2rem] border border-border/60 bg-card p-6 shadow-sm sm:p-9 lg:p-10"
+            className="scroll-mt-24 rounded-[2rem] border border-border/60 bg-card p-4 shadow-sm sm:p-9 lg:p-10"
           >
             <p
               className="text-[11px] font-bold uppercase tracking-[0.2em]"
@@ -1634,7 +1635,7 @@ services,
       {/* =====================================================
           MOBILE CONVERSION BAR
       ====================================================== */}
-      <div className="fixed inset-x-3 bottom-3 z-40 rounded-2xl border border-border/60 bg-background/95 p-2 shadow-2xl backdrop-blur-xl lg:hidden">
+      <div className="fixed inset-x-3 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-40 rounded-2xl border border-border/60 bg-background/95 p-1.5 shadow-2xl backdrop-blur-xl lg:hidden">
         <div className="grid grid-cols-[0.78fr_1.22fr] gap-2">
           <Button
             type="button"
@@ -1642,7 +1643,7 @@ services,
             onClick={
               () => scrollToSection("store-contact")
             }
-            className="h-12 rounded-xl font-bold"
+            className="h-11 rounded-xl px-2 text-sm font-bold"
           >
             <MessageCircle className="mr-2 h-4 w-4" />
             Contact
@@ -1650,15 +1651,15 @@ services,
           <Button
             type="button"
             onClick={
-              onPrimaryAction
+              () => setSelectedEnquiryService("")
             }
-            className="h-12 rounded-xl font-bold text-white"
+            className="min-h-11 min-w-0 whitespace-normal rounded-xl px-2 text-xs font-bold text-white"
             style={{
               backgroundColor:
                 brandColor,
             }}
           >
-            {primaryCta}
+            {enquiryButtonText || "Make an enquiry"}
             <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         </div>
