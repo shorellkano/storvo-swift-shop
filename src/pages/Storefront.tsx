@@ -430,13 +430,18 @@ if (!user || user.id !== storeData.user_id) {
     }
   }
 }
-      const { data: sub } = await supabase
-        .from("subscriptions")
-        .select("plan, is_active")
-        .eq("store_id", storeData.id)
-        .maybeSingle();
-      if (sub?.plan === "pro" && sub?.is_active) setIsPro(true);
+     const { data: proStatus, error: proStatusError } = await db.rpc(
+  "storefront_is_pro",
+  {
+    p_store_slug: storeData.slug,
+  }
+);
 
+if (proStatusError) {
+  console.error("Could not verify storefront plan:", proStatusError);
+}
+
+setIsPro(proStatus === true);
       if (serviceStore) {
   const {
     data: serviceRows,
