@@ -408,9 +408,9 @@ const StoreContactFooter = ({
               </Button>
             )}
           </div>
-          <div className={isService ? "p-6 sm:p-8" : "p-6 sm:p-9"}>
+          <div className={isService ? "p-4 sm:p-8" : "p-6 sm:p-9"}>
             {hasContactDetails ? (
-              <div className={isService ? "flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:[&>*]:min-w-0 sm:[&>*]:flex-1 sm:[&>*]:basis-[230px]" : "grid gap-4 sm:grid-cols-2"}>
+              <div className={isService ? "flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:[&>*]:min-w-0 sm:[&>*]:flex-1 sm:[&>*]:basis-[230px] max-sm:[&>*]:grid max-sm:[&>*]:grid-cols-[auto_minmax(0,1fr)] max-sm:[&>*]:items-center max-sm:[&>*]:gap-x-3 max-sm:[&>*]:rounded-xl max-sm:[&>*]:!p-3 max-sm:[&>*>span]:row-span-2 max-sm:[&>*>span]:h-9 max-sm:[&>*>span]:w-9 max-sm:[&>*>p]:!mt-0 max-sm:[&>*>p]:col-start-2 max-sm:[&>*>p]:text-xs" : "grid gap-4 sm:grid-cols-2"}>
                 {safePhone && (
                   <a
                     href={`tel:${normalisePhoneLink(
@@ -623,7 +623,7 @@ const StoreContactFooter = ({
                   </p>
                 </div>
               </div>
-              <div className="mt-5 flex items-center gap-2 text-sm text-muted-foreground">
+              {!isService && <div className="mt-5 flex items-center gap-2 text-sm text-muted-foreground">
                 <ShieldCheck
                   className="h-4 w-4"
                   style={{
@@ -631,13 +631,13 @@ const StoreContactFooter = ({
                   }}
                 />
                 Securely hosted on Storvo
-              </div>
+              </div>}
             </div>
             <div>
               <p className="text-xs font-black uppercase tracking-[0.18em] text-muted-foreground">
                 Policies and information
               </p>
-              <nav className="mt-4 grid gap-3 sm:grid-cols-2">
+              <nav className={isService ? "mt-3 grid grid-cols-2 gap-2 sm:gap-3" : "mt-4 grid gap-3 sm:grid-cols-2"}>
                 {legalLinks.map(
                   (item) => (
                     <Link
@@ -692,7 +692,7 @@ const StoreContactFooter = ({
                   alt="Storvo"
                   className="h-5 w-auto"
                 />
-                Create your website with Storvo
+                {isService ? "Powered by Storvo" : "Create your website with Storvo"}
               </a>
             )}
           </div>
