@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { ArrowLeft, Loader2, Crown, X, UploadCloud } from "lucide-react";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import DashboardSidebar from "@/components/dashboard/DashboardSidebar";
-import { useSubscription, FREE_IMAGE_LIMIT, PRO_IMAGE_LIMIT } from "@/hooks/useSubscription";
+import { useSubscription, FREE_IMAGE_LIMIT, PRO_IMAGE_LIMIT, FREE_VIDEO_LIMIT, PRO_VIDEO_LIMIT } from "@/hooks/useSubscription";
 import DraggableImageUpload from "@/components/product/DraggableImageUpload";
 import UpgradeModal from "@/components/dashboard/UpgradeModal";
 import RelatedProductsPicker from "@/components/product/RelatedProductsPicker";
@@ -101,7 +101,7 @@ const EditProduct = () => {
 
   const { isPro } = useSubscription(store?.id || null);
   const maxImages = isPro ? PRO_IMAGE_LIMIT : FREE_IMAGE_LIMIT;
-  const maxVideos = isPro ? 4 : 1;
+  const maxVideos = isPro ? PRO_VIDEO_LIMIT : FREE_VIDEO_LIMIT;
   const totalVideos = existingVideos.length + uploadVideos.length;
 
   const generateSlug = (name: string) =>
@@ -109,7 +109,7 @@ const EditProduct = () => {
 
   const handleVideoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
-    const remaining = maxVideos - totalVideos;
+    const remaining = Math.max(0, maxVideos - totalVideos);
     const toAdd = files.slice(0, remaining);
     const newVideos = toAdd.map((file) => ({
       id: `${Date.now()}_${file.name}`,
@@ -392,6 +392,7 @@ const EditProduct = () => {
                     </>
                   )}
                 </div>
+                <p className="text-xs text-muted-foreground">Upload product demonstrations or lifestyle clips. Customers can play them in the product gallery.</p>
 
                 {/* Negotiation & Download Settings */}
                 <div className="rounded-xl bg-muted/50 p-4 space-y-4">
@@ -445,3 +446,4 @@ const EditProduct = () => {
 };
 
 export default EditProduct;
+

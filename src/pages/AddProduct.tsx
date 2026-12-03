@@ -564,8 +564,8 @@ const AddProduct = () => {
         );
 
       const remaining =
-        maxVideos -
-        uploadVideos.length;
+        Math.max(0, maxVideos -
+        uploadVideos.length);
 
       const toAdd =
         files.slice(
@@ -2335,6 +2335,7 @@ const AddProduct = () => {
                         /{maxVideos}
                       </span>
                     </div>
+                    <p className="mb-3 text-xs text-muted-foreground">Show customers your product in motion. Upload a video alongside your photos.</p>
 
                     {uploadVideos.length >
                       0 && (

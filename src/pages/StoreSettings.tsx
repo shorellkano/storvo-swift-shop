@@ -83,6 +83,7 @@ type GalleryItem = {
   description: string;
   imageUrl: string;
   storagePath?: string;
+  productId?: string;
   date: string;
   location: string;
 };
@@ -250,6 +251,15 @@ const StoreSettings = () => {
     isOwner,
     setStore,
   } = storeContext;
+  const [lookbookProducts, setLookbookProducts] = useState<{id: string; name: string; is_active: boolean}[]>([]);
+  useEffect(() => {
+    let current = true;
+    setLookbookProducts([]);
+    if (store?.id) void supabase.from("products").select("id,name,is_active").eq("store_id", store.id).order("name").then(({data}) => {
+      if (current) setLookbookProducts((data || []).map(p => ({id:p.id,name:p.name,is_active:p.is_active === true})));
+    });
+    return () => { current = false; };
+  }, [store?.id]);
 
   const {
     subscription,
@@ -1485,6 +1495,7 @@ setPaymentMode(
             item.imageUrl.trim(),
           storagePath:
             item.storagePath || "",
+          ...(homepage.storefrontType === "product" ? { productId: item.productId || "" } : {}),
           date: item.date.trim(),
           location: cleanText(
             item.location,
@@ -2682,6 +2693,15 @@ payment: {
                                 placeholder={homepage.storefrontType === "product" ? "Optional photo caption" : "Luxury wedding at Eko Hotel"}
                               />
                             </div>
+                            {homepage.storefrontType === "product" && <div className="space-y-2">
+                              <Label>Link to a product (optional)</Label>
+                              <select className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={item.productId || ""} onChange={event => updateGalleryItem(index, "productId", event.target.value)}>
+                                <option value="">Photo only — no product link</option>
+                                {item.productId && !lookbookProducts.some(p => p.id === item.productId && p.is_active) && <option value={item.productId}>Previously linked product (unavailable)</option>}
+                                {lookbookProducts.filter(p=>p.is_active).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                              </select>
+                              <p className="text-xs text-muted-foreground">Choose a published product to make this photo shoppable. If you have none, add a product first.</p>
+                            </div>}
 
                             {homepage.storefrontType !== "product" && <><div className="space-y-2">
                               <Label>
@@ -3403,3 +3423,4 @@ payment: {
 };
 
 export default StoreSettings;
+
