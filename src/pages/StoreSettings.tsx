@@ -49,6 +49,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import { extractRetailPalette, safeHex } from "@/components/storefront/retailBrand";
 
 const BRAND_COLORS = [
   "#6366F1",
@@ -289,6 +290,9 @@ const StoreSettings = () => {
 
   const [brandColor, setBrandColor] =
     useState("#6366F1");
+  const [retailAccent, setRetailAccent] = useState("#6366F1");
+  const [retailColorMode, setRetailColorMode] = useState<"auto" | "manual">("auto");
+  const [detectingColors, setDetectingColors] = useState(false);
 
   const [
     whatsappNumber,
@@ -362,6 +366,8 @@ const [logoUrl, setLogoUrl] =
     setBrandColor(
       store.brand_color || "#6366F1",
     );
+    setRetailAccent(safeHex(config.branding?.accentColor || config.accentColor, store.brand_color || "#6366F1"));
+    setRetailColorMode(config.branding?.retailColorMode === "manual" ? "manual" : "auto");
 
     setWhatsappNumber(
       store.whatsapp_number || "",
@@ -950,6 +956,7 @@ setPaymentMode(
       if (error) throw error;
       const { data: { publicUrl } } = bucket.getPublicUrl(storagePath);
       updateHomepage(field, publicUrl);
+      if (homepage.storefrontType === "product" && field === "heroImageUrl") updateHomepage("mobileHeroImageUrl", "");
       toast({ title: "Hero image uploaded", description: "Save your settings to publish the new image." });
     } catch (error: any) {
       toast({ title: "Upload failed", description: error?.message || "Please try again.", variant: "destructive" });
@@ -1417,6 +1424,14 @@ setPaymentMode(
         .getPublicUrl(filePath);
 
       setLogoUrl(publicUrl);
+      if (homepage.storefrontType === "product") {
+        const palette = await extractRetailPalette(file);
+        if (palette) {
+          setBrandColor(palette.primaryColor);
+          setRetailAccent(palette.accentColor);
+          setRetailColorMode("auto");
+        }
+      }
 
       toast({
         title: "Logo uploaded",
@@ -1437,7 +1452,7 @@ setPaymentMode(
   };
 
   const handleSave = async () => {
-    if (!store || uploadingHero) {
+    if (!store || uploadingHero || uploadingLogo || detectingColors || uploadingGalleryIndex !== null) {
       return;
     }
 
@@ -1477,7 +1492,7 @@ setPaymentMode(
         }))
         .filter(
           (item) =>
-            item.title &&
+            (homepage.storefrontType === "product" || item.title) &&
             item.imageUrl,
         )
         .slice(0, galleryLimit);
@@ -1737,12 +1752,14 @@ payment: {
           ...(previousConfig.branding ||
             {}),
           primaryColor: brandColor,
+          ...(homepage.storefrontType === "product" ? { accentColor: retailAccent, retailColorMode } : {}),
         },
 
         brand: {
           ...(previousConfig.brand ||
             {}),
           primaryColor: brandColor,
+          ...(homepage.storefrontType === "product" ? { accentColor: retailAccent } : {}),
         },
       };
 
@@ -2098,26 +2115,17 @@ payment: {
                   <CardContent className="space-y-5">
                     {(homepage.storefrontType === "service" || homepage.storefrontType === "product") && (
                       <div className="space-y-3 rounded-xl border border-border p-4">
-                        <Label htmlFor="websiteHeroImage">{homepage.storefrontType === "product" ? "Desktop store banner" : "Website hero image"}</Label>
-                        <p className="text-sm text-muted-foreground">{homepage.storefrontType === "product" ? "Recommended 1500 × 1000 pixels. JPG, PNG or WebP, up to 8 MB." : "Choose a photo that represents your business. Recommended 1600 × 1200 pixels, JPG, PNG or WebP, up to 8 MB."}</p>
-                        {homepage.heroImageUrl && (
-                          <img src={homepage.heroImageUrl} alt="Website hero preview" className="aspect-[4/3] w-full max-w-lg rounded-xl border object-cover" />
+                        <Label htmlFor="websiteHeroImage">{homepage.storefrontType === "product" ? "Store banner (optional)" : "Website hero image"}</Label>
+                        <p className="text-sm text-muted-foreground">{homepage.storefrontType === "product" ? "Upload one image for all devices. JPG, PNG or WebP, up to 8 MB. Keep the subject near the centre." : "Choose a photo that represents your business. Recommended 1600 × 1200 pixels, JPG, PNG or WebP, up to 8 MB."}</p>
+                        {(homepage.heroImageUrl || (homepage.storefrontType === "product" && homepage.mobileHeroImageUrl)) && (
+                          <img src={homepage.heroImageUrl || homepage.mobileHeroImageUrl} alt="Website hero preview" className="aspect-[4/3] w-full max-w-lg rounded-xl border object-cover" />
                         )}
-                        <Input id="websiteHeroImage" type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingHero || saving} onChange={handleHeroUpload} />
+                        <Input id="websiteHeroImage" type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingHero || saving} onChange={(event) => handleHeroUpload(event)} />
                         {uploadingHero && <p className="text-sm text-muted-foreground">Uploading image…</p>}
-                        {homepage.heroImageUrl && (
-                          <Button type="button" variant="outline" disabled={uploadingHero || saving} onClick={() => updateHomepage("heroImageUrl", "")}>Remove hero image</Button>
+                        {(homepage.heroImageUrl || (homepage.storefrontType === "product" && homepage.mobileHeroImageUrl)) && (
+                          <Button type="button" variant="outline" disabled={uploadingHero || saving} onClick={() => { updateHomepage("heroImageUrl", ""); if (homepage.storefrontType === "product") updateHomepage("mobileHeroImageUrl", ""); }}>Remove hero image</Button>
                         )}
-                        <p className="text-xs text-muted-foreground">{homepage.storefrontType === "product" ? "Save settings to publish. Without a custom banner, your store uses a product photo when available." : "Save settings to publish. Without a hero photo, your website uses an available gallery image or a compact business highlights panel."}</p>
-                      </div>
-                    )}
-                    {homepage.storefrontType === "product" && (
-                      <div className="space-y-3 rounded-xl border border-border p-4">
-                        <Label htmlFor="mobileHeroImage">Mobile store banner (optional)</Label>
-                        <p className="text-sm text-muted-foreground">Recommended 1080 × 608 pixels. If omitted, the desktop banner is used on mobile.</p>
-                        {homepage.mobileHeroImageUrl && <img src={homepage.mobileHeroImageUrl} alt="Mobile banner preview" className="aspect-video w-full max-w-sm rounded-xl border object-cover" />}
-                        <Input id="mobileHeroImage" type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingHero || saving} onChange={(event) => handleHeroUpload(event, "mobileHeroImageUrl")} />
-                        {homepage.mobileHeroImageUrl && <Button type="button" variant="outline" disabled={uploadingHero || saving} onClick={() => updateHomepage("mobileHeroImageUrl", "")}>Remove mobile banner</Button>}
+                        <p className="text-xs text-muted-foreground">{homepage.storefrontType === "product" ? "Save settings to publish. If omitted, Storvo uses photos from your lookbook or products automatically." : "Save settings to publish. Without a hero photo, your website uses an available gallery image or a compact business highlights panel."}</p>
                       </div>
                     )}
                     <div className="space-y-2">
@@ -2474,14 +2482,11 @@ payment: {
                       <div>
                         <CardTitle className="flex items-center gap-2 text-lg">
                           <Images className="h-5 w-5 text-primary" />
-                          Gallery
+                          {homepage.storefrontType === "product" ? "Lookbook / brand gallery" : "Gallery"}
                         </CardTitle>
 
                         <CardDescription>
-                          Add past events,
-                          dishes, vehicles,
-                          properties or completed
-                          projects.
+                          {homepage.storefrontType === "product" ? "Add lifestyle and brand photos. They appear on your homepage and can become your automatic banner. Add sellable items separately under Products." : "Add past events, dishes, vehicles, properties or completed projects."}
                         </CardDescription>
                       </div>
 
@@ -2674,11 +2679,11 @@ payment: {
                                       .value,
                                   )
                                 }
-                                placeholder="Luxury wedding at Eko Hotel"
+                                placeholder={homepage.storefrontType === "product" ? "Optional photo caption" : "Luxury wedding at Eko Hotel"}
                               />
                             </div>
 
-                            <div className="space-y-2">
+                            {homepage.storefrontType !== "product" && <><div className="space-y-2">
                               <Label>
                                 Date
                               </Label>
@@ -2699,9 +2704,9 @@ payment: {
                                 }
                                 placeholder="May 2026"
                               />
-                            </div>
+                            </div></>}
 
-                            <div className="space-y-2 sm:col-span-2">
+                            {homepage.storefrontType !== "product" && <div className="space-y-2 sm:col-span-2">
                               <Label>
                                 Location
                               </Label>
@@ -2722,7 +2727,7 @@ payment: {
                                 }
                                 placeholder="Lagos, Nigeria"
                               />
-                            </div>
+                            </div>}
                           </div>
 
                           <div className="mt-4 space-y-2">
@@ -2967,11 +2972,7 @@ payment: {
                           <button
                             key={color}
                             type="button"
-                            onClick={() =>
-                              setBrandColor(
-                                color,
-                              )
-                            }
+                            onClick={() => { setBrandColor(color); setRetailColorMode("manual"); }}
                             className={`h-10 w-10 rounded-xl border-2 transition ${
                               brandColor ===
                               color
@@ -2996,26 +2997,37 @@ payment: {
                       <input
                         type="color"
                         value={brandColor}
-                        onChange={(event) =>
-                          setBrandColor(
-                            event.target.value,
-                          )
-                        }
+                        onChange={(event) => { setBrandColor(event.target.value); setRetailColorMode("manual"); }}
                         className="h-9 w-9"
                       />
 
                       <Input
                         id="customColor"
                         value={brandColor}
-                        onChange={(event) =>
-                          setBrandColor(
-                            event.target.value,
-                          )
-                        }
+                        onChange={(event) => { setBrandColor(event.target.value); setRetailColorMode("manual"); }}
                         className="w-32 font-mono text-sm"
                         maxLength={7}
                       />
                     </div>
+                    {homepage.storefrontType === "product" && (
+                      <div className="mt-4 space-y-3">
+                        <div className="flex items-center gap-3">
+                          <Label htmlFor="retailAccent">Accent colour</Label>
+                          <input id="retailAccent" type="color" value={retailAccent} onChange={(event) => { setRetailAccent(event.target.value); setRetailColorMode("manual"); }} />
+                        </div>
+                        <Button type="button" variant="outline" disabled={!logoUrl || detectingColors || saving || uploadingLogo} onClick={async () => {
+                          if (!logoUrl) return;
+                          setDetectingColors(true);
+                          try {
+                            const palette = await extractRetailPalette(logoUrl);
+                            if (!palette) { toast({ title: "Could not detect logo colours", description: "Choose your brand colours manually or upload your logo again." }); return; }
+                            setBrandColor(palette.primaryColor); setRetailAccent(palette.accentColor); setRetailColorMode("auto");
+                            toast({ title: "Brand colours detected", description: "Save settings to publish." });
+                          } finally { setDetectingColors(false); }
+                        }}>{detectingColors ? "Detecting colours…" : "Use colours from my logo"}</Button>
+                        <p className="text-xs text-muted-foreground">{retailColorMode === "auto" ? "Automatic logo palette" : "Custom palette"} · Your changes publish when you save.</p>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
 
@@ -3362,7 +3374,7 @@ payment: {
                     variant="hero"
                     size="lg"
                     onClick={handleSave}
-                    disabled={saving || uploadingHero}
+                    disabled={saving || uploadingHero || uploadingLogo || detectingColors || uploadingGalleryIndex !== null}
                   >
                     {saving ? (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />

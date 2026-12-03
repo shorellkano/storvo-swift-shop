@@ -30,6 +30,7 @@ import CartDrawer from "@/components/storefront/CartDrawer";
 import ServiceWebsite from "@/components/storefront/ServiceWebsite";
 import StoreHero from "@/components/storefront/StoreHero";
 import PhysicalStoreHero from "@/components/storefront/PhysicalStoreHero";
+import { extractRetailPalette, buttonColor, safeHex, retailTheme, type RetailPalette } from "@/components/storefront/retailBrand";
 import { useCart } from "@/hooks/useCart";
 import storvoLogo from "@/assets/storvo-logo.png";
 
@@ -337,6 +338,15 @@ const Storefront = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [store, setStore] = useState<any>(null);
+  const [logoPalette, setLogoPalette] = useState<{ url: string; palette: RetailPalette } | null>(null);
+  useEffect(() => {
+    let active = true;
+    const url = store?.logo_url;
+    if (url && resolveBusinessModel(store) === "product" && store?.storefront_config?.branding?.retailColorMode !== "manual") {
+      void extractRetailPalette(url).then(palette => { if (active && palette) setLogoPalette({ url, palette }); });
+    }
+    return () => { active = false; };
+  }, [store?.logo_url, store?.storefront_config?.branding?.retailColorMode, store?.id]);
   const [products, setProducts] = useState<any[]>([]);
   const [serviceRecords, setServiceRecords] = useState<ServiceItem[]>([]);
   const [showCart, setShowCart] = useState(false);
@@ -661,8 +671,10 @@ setIsPro(proStatus === true);
   const publicEmail = typeof publicContact.email === "string" ? publicContact.email.trim() : firstString(store.business_email);
   const publicAddress = typeof publicContact.address === "string" ? publicContact.address.trim() : firstString(store.business_address);
   const publicHours = typeof publicContact.openingHours === "string" ? publicContact.openingHours.trim() : firstString(store.opening_hours, store.storefront_config?.homepage?.openingHours);
-  const brandColor = store.brand_color || serviceContent.brandColor || "#6366F1";
-  const accentColor = serviceContent.accentColor || brandColor;
+  const physical = businessModel === "product";
+  const autoPalette = physical && store.storefront_config?.branding?.retailColorMode !== "manual" && logoPalette?.url === store.logo_url ? logoPalette?.palette : undefined;
+  const brandColor = physical ? buttonColor(autoPalette?.primaryColor || safeHex(store.brand_color, serviceContent.brandColor)) : store.brand_color || serviceContent.brandColor || "#6366F1";
+  const accentColor = physical ? safeHex(autoPalette?.accentColor || store.storefront_config?.branding?.accentColor, brandColor) : serviceContent.accentColor || brandColor;
 
   const openBusinessWhatsApp = (message?: string) => {
     const phone = String(store.whatsapp_number || "").replace(/\D/g, "");
@@ -940,6 +952,13 @@ const showProductCategories =
 const showProductTrust =
   productHomepage.showTrustStrip !== false;
 const retail = !isDigitalStore && !isSocialMode;
+const theme = retailTheme([store.category, productConfig.industryKey, store.name, store.description].filter(Boolean).join(" "));
+const retailGallery = retail && productHomepage.showGallery !== false && Array.isArray(productHomepage.galleryItems)
+  ? productHomepage.galleryItems.map((item: any) => ({ title: firstString(item?.title), imageUrl: firstString(item?.imageUrl, item?.image_url) })).filter((item: any) => item.imageUrl).slice(0, 30)
+  : [];
+const hasGallery = retailGallery.length > 0;
+const shopTarget = products.length ? "store-products" : hasGallery ? "store-lookbook" : "store-contact";
+const hasRetailContact = Boolean(publicPhone || publicEmail || publicAddress || publicHours || store.whatsapp_number || store.instagram_handle || serviceContent.serviceArea || store.twitter_handle || ["facebook","tiktok","linkedin","x","youtube","snapchat"].some(key => store[key + "_handle"] || productHomepage[key]));
 const scrollToRetail = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 const retailCategory = (product: any) => {
   const value = typeof product.category === "string" ? product.category.trim() : "";
@@ -997,8 +1016,8 @@ const filteredProducts = products.filter(
   },
 );
   return (
-  <div className="min-h-screen bg-background">
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-card/90 backdrop-blur-xl">
+  <div className="min-h-screen bg-background" style={retail ? { background: `linear-gradient(180deg, ${brandColor}0D, ${accentColor}08 65%, #ffffff)` } : undefined}>
+    <header className="sticky top-0 z-40 border-b border-border/60 bg-card/90 backdrop-blur-xl" style={retail ? {borderTop: `3px solid ${accentColor}`, color: brandColor} : undefined}>
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-3">
           {isOwner && (
@@ -1048,9 +1067,10 @@ const filteredProducts = products.filter(
 
         {retail && <nav aria-label="Shop navigation" className="hidden items-center gap-6 md:flex">
           <button type="button" className="text-sm font-semibold" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>Home</button>
-          <button type="button" className="text-sm font-semibold" onClick={() => scrollToRetail("store-products")}>Shop</button>
-          <button type="button" className="text-sm font-semibold" onClick={() => scrollToRetail("store-contact")}>Contact</button>
-          {showProductSearch && <button type="button" aria-label="Search products" onClick={() => { scrollToRetail("store-products"); document.getElementById("retail-search")?.focus({ preventScroll: true }); }}><Search className="h-5 w-5" /></button>}
+          {!!products.length && <button type="button" className="text-sm font-semibold" onClick={() => scrollToRetail("store-products")}>Shop</button>}
+          {hasGallery && <button type="button" className="text-sm font-semibold" onClick={() => scrollToRetail("store-lookbook")}>Lookbook</button>}
+          {hasRetailContact && <button type="button" className="text-sm font-semibold" onClick={() => scrollToRetail("store-contact")}>Contact</button>}
+          {showProductSearch && products.length > 0 && <button type="button" aria-label="Search products" onClick={() => { scrollToRetail("store-products"); document.getElementById("retail-search")?.focus({ preventScroll: true }); }}><Search className="h-5 w-5" /></button>}
         </nav>}
         <button
           type="button"
@@ -1059,6 +1079,7 @@ const filteredProducts = products.filter(
             setShowCart(true);
           }}
           className="relative rounded-xl bg-accent p-2.5 transition-colors hover:bg-accent/80"
+          style={retail ? {backgroundColor: brandColor + "15", color: brandColor} : undefined}
           aria-label="Open shopping cart"
         >
           <ShoppingCart className="h-5 w-5 text-foreground" />
@@ -1078,9 +1099,10 @@ const filteredProducts = products.filter(
       </div>
       {retail && <nav aria-label="Mobile shop navigation" className="flex items-center justify-around border-t border-border/50 px-4 py-2 md:hidden">
         <button type="button" className="px-3 py-1 text-xs font-semibold" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>Home</button>
-        <button type="button" className="px-3 py-1 text-xs font-semibold" onClick={() => scrollToRetail("store-products")}>Shop</button>
-        {showProductSearch && <button type="button" className="flex items-center gap-1 px-3 py-1 text-xs font-semibold" onClick={() => { scrollToRetail("store-products"); document.getElementById("retail-search")?.focus({ preventScroll: true }); }}><Search className="h-4 w-4" /> Search</button>}
-        <button type="button" className="px-3 py-1 text-xs font-semibold" onClick={() => scrollToRetail("store-contact")}>Contact</button>
+        {!!products.length && <button type="button" className="px-3 py-1 text-xs font-semibold" onClick={() => scrollToRetail("store-products")}>Shop</button>}
+        {hasGallery && <button type="button" className="px-3 py-1 text-xs font-semibold" onClick={() => scrollToRetail("store-lookbook")}>Lookbook</button>}
+        {showProductSearch && products.length > 0 && <button type="button" className="flex items-center gap-1 px-3 py-1 text-xs font-semibold" onClick={() => { scrollToRetail("store-products"); document.getElementById("retail-search")?.focus({ preventScroll: true }); }}><Search className="h-4 w-4" /> Search</button>}
+        {hasRetailContact && <button type="button" className="px-3 py-1 text-xs font-semibold" onClick={() => scrollToRetail("store-contact")}>Contact</button>}
       </nav>}
     </header>
 
@@ -1319,13 +1341,15 @@ const filteredProducts = products.filter(
             storeName={store.name}
             headline={productHeadline}
             description={productDescription}
-            banner={firstString(productHomepage.heroImageUrl)}
-            mobileBanner={firstString(productHomepage.mobileHeroImageUrl)}
+            banner={firstString(productHomepage.heroImageUrl, productHomepage.mobileHeroImageUrl)}
+            galleryImage={retailGallery[0]?.imageUrl}
             productImage={firstProductImage}
             brandColor={brandColor}
+            accentColor={accentColor}
+            theme={theme}
             productCount={products.length}
-            ctaLabel={productPrimaryCta}
-            onShop={() => scrollToRetail("store-products")}
+            ctaLabel={products.length ? productPrimaryCta : hasGallery ? "Explore the lookbook" : hasRetailContact ? "Get in touch" : ""}
+            onShop={() => scrollToRetail(shopTarget)}
           /> : <StoreHero
             storeName={store.name}
             description={
@@ -1383,7 +1407,7 @@ featuredLabel={
             }
           />}
 
-          {showProductTrust && (
+          {showProductTrust && (!retail || products.length > 0) && (
             <section className={retail ? "grid grid-cols-2 gap-2 rounded-xl border border-border/60 bg-card p-2 lg:grid-cols-4" : "grid gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4"}>
               {[
                 {
@@ -1457,11 +1481,11 @@ featuredLabel={
             </section>
           )}
 
-          <section
+          {(!retail || products.length > 0) && <section
             id="store-products"
             className={retail ? "scroll-mt-32" : "scroll-mt-24"}
           >
-            <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-sm">
+            <div className={retail ? "border-b pb-4" : "rounded-2xl border border-border/60 bg-card p-5 shadow-sm"}>
               <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
                 <div>
                   <p
@@ -1755,7 +1779,21 @@ placeholder={
                 )}
               </div>
             )}
-          </section>
+          </section>}
+          {hasGallery && <section id="store-lookbook" className="scroll-mt-32 py-5 sm:py-8">
+            <div className="mb-5 flex items-end justify-between gap-3">
+              <div><p className="text-xs font-semibold uppercase tracking-[.2em]" style={{color: brandColor}}>Discover the brand</p>
+                <h2 className="mt-2 text-3xl font-semibold" style={{ color: brandColor, fontFamily: theme === "luxe" ? "Georgia, serif" : undefined }}>The lookbook</h2></div>
+              <span className="text-xs text-muted-foreground md:hidden">Swipe to explore</span>
+            </div>
+            <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 md:grid md:grid-cols-3 lg:grid-cols-4">
+              {retailGallery.map((item: {title: string; imageUrl: string}, index: number) => <figure key={index} className="w-[72%] shrink-0 snap-start overflow-hidden md:w-auto">
+                <img src={item.imageUrl} alt={item.title || `${store.name} lookbook photo ${index+1}`} loading="lazy" className="aspect-[4/5] w-full rounded-xl object-cover object-top" />
+                {item.title && <figcaption className="mt-2 text-sm font-medium" style={{color: brandColor}}>{item.title}</figcaption>}
+              </figure>)}
+            </div>
+            {!products.length && <p className="mt-3 text-sm text-muted-foreground">Our shoppable collection is coming soon.</p>}
+          </section>}
         </div>
       )}
     </main>
