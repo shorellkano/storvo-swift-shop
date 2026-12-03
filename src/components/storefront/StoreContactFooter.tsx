@@ -226,6 +226,8 @@ const StoreContactFooter = ({
   const safeOpeningHours =
     cleanValue(openingHours);
   const isService = businessModel === "service";
+  const isRetail = businessModel === "product";
+  const compactContact = isService || isRetail;
   const socialItems = (
     [
       {
@@ -362,33 +364,33 @@ const StoreContactFooter = ({
     <>
       <section
         id="store-contact"
-        className="scroll-mt-24 overflow-hidden rounded-3xl border border-border/60 bg-card shadow-sm"
+        className={isRetail ? "scroll-mt-32 overflow-hidden rounded-2xl border border-border/60 bg-card" : "scroll-mt-24 overflow-hidden rounded-3xl border border-border/60 bg-card shadow-sm"}
       >
-        <div className={isService ? "flex flex-col" : "grid lg:grid-cols-[0.78fr_1.22fr]"}>
+        <div className={compactContact ? "flex flex-col" : "grid lg:grid-cols-[0.78fr_1.22fr]"}>
           <div
-            className={isService ? "flex flex-col gap-5 border-b border-border/60 p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between" : "flex flex-col justify-between p-7 text-white sm:p-10"}
-            style={isService ? undefined : {
+            className={isRetail ? "flex flex-col gap-3 border-b border-border/60 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6" : isService ? "flex flex-col gap-5 border-b border-border/60 p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between" : "flex flex-col justify-between p-7 text-white sm:p-10"}
+            style={compactContact ? undefined : {
               background: `linear-gradient(145deg, ${brandColor}, ${accentColor})`,
             }}
           >
             <div>
-              {!isService && <MessageCircle className="h-10 w-10" />}
-              <p className={isService ? "text-xs font-bold uppercase tracking-[0.18em]" : "mt-8 text-xs font-bold uppercase tracking-[0.2em] text-white/70"} style={isService ? { color: brandColor } : undefined}>
+              {!compactContact && <MessageCircle className="h-10 w-10" />}
+              <p className={compactContact ? "text-xs font-bold uppercase tracking-[0.18em]" : "mt-8 text-xs font-bold uppercase tracking-[0.2em] text-white/70"} style={compactContact ? { color: brandColor } : undefined}>
                 Contact
               </p>
-              <h2 className={isService ? "mt-2 font-display text-2xl font-bold leading-tight text-foreground sm:text-3xl" : "mt-3 font-display text-3xl font-bold leading-tight sm:text-4xl"}>
-                {isService ? `Get in touch with ${storeName}` : "Let's start a conversation."}
+              <h2 className={isRetail ? "mt-1 text-xl font-bold text-foreground" : isService ? "mt-2 font-display text-2xl font-bold leading-tight text-foreground sm:text-3xl" : "mt-3 font-display text-3xl font-bold leading-tight sm:text-4xl"}>
+                {isRetail ? "Need help with your order?" : isService ? `Get in touch with ${storeName}` : "Let's start a conversation."}
               </h2>
-              <p className={isService ? "mt-2 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base" : "mt-4 max-w-md leading-7 text-white/80"}>
-                {isService ? "Find contact details, service locations and social channels below." : `Contact ${storeName} directly for enquiries, availability and service information.`}
+              <p className={compactContact ? "mt-2 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base" : "mt-4 max-w-md leading-7 text-white/80"}>
+                {isRetail ? `Contact ${storeName} for product, delivery or order enquiries.` : isService ? "Find contact details, service locations and social channels below." : `Contact ${storeName} directly for enquiries, availability and service information.`}
               </p>
             </div>
             {safeWhatsApp && (
               <Button
                 type="button"
                 size="lg"
-                className={isService ? "min-h-12 w-full shrink-0 rounded-xl font-bold text-white sm:w-fit" : "mt-10 w-full bg-white text-foreground hover:bg-white/90 sm:w-fit"}
-                style={isService ? { backgroundColor: brandColor } : undefined}
+                className={compactContact ? "min-h-12 w-full shrink-0 rounded-xl font-bold text-white sm:w-fit" : "mt-10 w-full bg-white text-foreground hover:bg-white/90 sm:w-fit"}
+                style={compactContact ? { backgroundColor: brandColor } : undefined}
                 onClick={() => {
                   if (onWhatsApp) {
                     onWhatsApp();
@@ -408,9 +410,9 @@ const StoreContactFooter = ({
               </Button>
             )}
           </div>
-          <div className={isService ? "p-4 sm:p-8" : "p-6 sm:p-9"}>
+          <div className={isRetail ? "p-3 sm:p-5" : isService ? "p-4 sm:p-8" : "p-6 sm:p-9"}>
             {hasContactDetails ? (
-              <div className={isService ? "flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:[&>*]:min-w-0 sm:[&>*]:flex-1 sm:[&>*]:basis-[230px] max-sm:[&>*]:grid max-sm:[&>*]:grid-cols-[auto_minmax(0,1fr)] max-sm:[&>*]:items-center max-sm:[&>*]:gap-x-3 max-sm:[&>*]:rounded-xl max-sm:[&>*]:!p-3 max-sm:[&>*>span]:row-span-2 max-sm:[&>*>span]:h-9 max-sm:[&>*>span]:w-9 max-sm:[&>*>p]:!mt-0 max-sm:[&>*>p]:col-start-2 max-sm:[&>*>p]:text-xs" : "grid gap-4 sm:grid-cols-2"}>
+              <div className={isRetail ? "grid gap-2 sm:grid-cols-2 lg:grid-cols-3 [&>*]:!p-3 [&>*]:min-w-0 [&>*]:!rounded-xl [&>*>p]:!mt-1 [&>*>p]:break-words [&>*>span]:!h-8 [&>*>span]:!w-8" : isService ? "flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:[&>*]:min-w-0 sm:[&>*]:flex-1 sm:[&>*]:basis-[230px] max-sm:[&>*]:grid max-sm:[&>*]:grid-cols-[auto_minmax(0,1fr)] max-sm:[&>*]:items-center max-sm:[&>*]:gap-x-3 max-sm:[&>*]:rounded-xl max-sm:[&>*]:!p-3 max-sm:[&>*>span]:row-span-2 max-sm:[&>*>span]:h-9 max-sm:[&>*>span]:w-9 max-sm:[&>*>p]:!mt-0 max-sm:[&>*>p]:col-start-2 max-sm:[&>*>p]:text-xs" : "grid gap-4 sm:grid-cols-2"}>
                 {safePhone && (
                   <a
                     href={`tel:${normalisePhoneLink(
@@ -591,7 +593,7 @@ const StoreContactFooter = ({
         </div>
       </section>
             <footer className="overflow-hidden rounded-t-3xl border border-border/60 bg-card">
-        <div className="mx-auto max-w-7xl px-6 py-10 sm:px-8">
+        <div className={isRetail ? "mx-auto max-w-7xl px-4 py-6 sm:px-8" : "mx-auto max-w-7xl px-6 py-10 sm:px-8"}>
           <div className="grid gap-8 md:grid-cols-[1fr_1.4fr]">
             <div>
               <div className="flex items-center gap-3">
@@ -619,11 +621,11 @@ const StoreContactFooter = ({
                     {storeName}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    Powered commerce and business website
+                    {isRetail ? "Online store" : "Powered commerce and business website"}
                   </p>
                 </div>
               </div>
-              {!isService && <div className="mt-5 flex items-center gap-2 text-sm text-muted-foreground">
+              {!isService && !isRetail && <div className="mt-5 flex items-center gap-2 text-sm text-muted-foreground">
                 <ShieldCheck
                   className="h-4 w-4"
                   style={{
@@ -637,7 +639,7 @@ const StoreContactFooter = ({
               <p className="text-xs font-black uppercase tracking-[0.18em] text-muted-foreground">
                 Policies and information
               </p>
-              <nav className={isService ? "mt-3 grid grid-cols-2 gap-2 sm:gap-3" : "mt-4 grid gap-3 sm:grid-cols-2"}>
+              <nav className={compactContact ? "mt-3 grid grid-cols-2 gap-2 sm:gap-3" : "mt-4 grid gap-3 sm:grid-cols-2"}>
                 {legalLinks.map(
                   (item) => (
                     <Link
@@ -692,7 +694,7 @@ const StoreContactFooter = ({
                   alt="Storvo"
                   className="h-5 w-auto"
                 />
-                {isService ? "Powered by Storvo" : "Create your website with Storvo"}
+                {compactContact ? "Powered by Storvo" : "Create your website with Storvo"}
               </a>
             )}
           </div>

@@ -118,6 +118,7 @@ type HomepageEditorState = {
   heroHeadline: string;
   heroDescription: string;
   heroImageUrl: string;
+  mobileHeroImageUrl: string;
   primaryCta: string;
   secondaryCta: string;
   aboutTitle: string;
@@ -150,6 +151,7 @@ const DEFAULT_HOMEPAGE: HomepageEditorState = {
   heroHeadline: "",
   heroDescription: "",
   heroImageUrl: "",
+  mobileHeroImageUrl: "",
   primaryCta: "Shop now",
   secondaryCta: "Browse products",
   aboutTitle: "About us",
@@ -419,6 +421,8 @@ setPaymentMode(
 
       heroImageUrl: typeof config.homepage?.heroImageUrl === "string"
         ? config.homepage.heroImageUrl : "",
+      mobileHeroImageUrl: typeof config.homepage?.mobileHeroImageUrl === "string"
+        ? config.homepage.mobileHeroImageUrl : "",
 
       heroDescription: cleanText(
         getNestedValue(
@@ -927,7 +931,7 @@ setPaymentMode(
     galleryInputRef.current?.click();
   };
 
-  const handleHeroUpload = async (event: ChangeEvent<HTMLInputElement>) => {
+  const handleHeroUpload = async (event: ChangeEvent<HTMLInputElement>, field: "heroImageUrl" | "mobileHeroImageUrl" = "heroImageUrl") => {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file || !store || saving || uploadingHero) return;
@@ -945,7 +949,7 @@ setPaymentMode(
       const { error } = await bucket.upload(storagePath, file, { upsert: false, contentType: file.type, cacheControl: "3600" });
       if (error) throw error;
       const { data: { publicUrl } } = bucket.getPublicUrl(storagePath);
-      updateHomepage("heroImageUrl", publicUrl);
+      updateHomepage(field, publicUrl);
       toast({ title: "Hero image uploaded", description: "Save your settings to publish the new image." });
     } catch (error: any) {
       toast({ title: "Upload failed", description: error?.message || "Please try again.", variant: "destructive" });
@@ -2092,10 +2096,10 @@ payment: {
                   </CardHeader>
 
                   <CardContent className="space-y-5">
-                    {homepage.storefrontType === "service" && (
+                    {(homepage.storefrontType === "service" || homepage.storefrontType === "product") && (
                       <div className="space-y-3 rounded-xl border border-border p-4">
-                        <Label htmlFor="websiteHeroImage">Website hero image</Label>
-                        <p className="text-sm text-muted-foreground">Choose a photo that represents your business. Recommended 1600 × 1200 pixels, JPG, PNG or WebP, up to 8 MB.</p>
+                        <Label htmlFor="websiteHeroImage">{homepage.storefrontType === "product" ? "Desktop store banner" : "Website hero image"}</Label>
+                        <p className="text-sm text-muted-foreground">{homepage.storefrontType === "product" ? "Recommended 1500 × 1000 pixels. JPG, PNG or WebP, up to 8 MB." : "Choose a photo that represents your business. Recommended 1600 × 1200 pixels, JPG, PNG or WebP, up to 8 MB."}</p>
                         {homepage.heroImageUrl && (
                           <img src={homepage.heroImageUrl} alt="Website hero preview" className="aspect-[4/3] w-full max-w-lg rounded-xl border object-cover" />
                         )}
@@ -2104,7 +2108,16 @@ payment: {
                         {homepage.heroImageUrl && (
                           <Button type="button" variant="outline" disabled={uploadingHero || saving} onClick={() => updateHomepage("heroImageUrl", "")}>Remove hero image</Button>
                         )}
-                        <p className="text-xs text-muted-foreground">Save settings to publish. Without a hero photo, your website uses an available gallery image or a compact business highlights panel.</p>
+                        <p className="text-xs text-muted-foreground">{homepage.storefrontType === "product" ? "Save settings to publish. Without a custom banner, your store uses a product photo when available." : "Save settings to publish. Without a hero photo, your website uses an available gallery image or a compact business highlights panel."}</p>
+                      </div>
+                    )}
+                    {homepage.storefrontType === "product" && (
+                      <div className="space-y-3 rounded-xl border border-border p-4">
+                        <Label htmlFor="mobileHeroImage">Mobile store banner (optional)</Label>
+                        <p className="text-sm text-muted-foreground">Recommended 1080 × 608 pixels. If omitted, the desktop banner is used on mobile.</p>
+                        {homepage.mobileHeroImageUrl && <img src={homepage.mobileHeroImageUrl} alt="Mobile banner preview" className="aspect-video w-full max-w-sm rounded-xl border object-cover" />}
+                        <Input id="mobileHeroImage" type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingHero || saving} onChange={(event) => handleHeroUpload(event, "mobileHeroImageUrl")} />
+                        {homepage.mobileHeroImageUrl && <Button type="button" variant="outline" disabled={uploadingHero || saving} onClick={() => updateHomepage("mobileHeroImageUrl", "")}>Remove mobile banner</Button>}
                       </div>
                     )}
                     <div className="space-y-2">
