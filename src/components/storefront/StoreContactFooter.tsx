@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   Store,
   Youtube,
+  ChevronDown,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -362,7 +363,28 @@ const StoreContactFooter = ({
 ].filter((item) => item.visible);
     return (
     <>
-      <section
+      {isRetail ? (hasContactDetails && <section id="store-contact" className="scroll-mt-32 rounded-2xl px-5 py-6 sm:px-8" style={{backgroundColor: brandColor + "0D", border: `1px solid ${brandColor}25`}}>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div><h2 className="text-xl font-semibold" style={{color: brandColor}}>Here to help</h2><p className="mt-1 text-sm text-muted-foreground">Get in touch with {storeName}.</p></div>
+          <div className="flex flex-wrap gap-2">
+            {safeWhatsApp && <a href={`https://wa.me/${normaliseWhatsAppLink(safeWhatsApp)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold text-white" style={{backgroundColor:brandColor}}><MessageCircle className="h-4 w-4" /> WhatsApp</a>}
+            {safeEmail && <a href={`mailto:${safeEmail}`} className="inline-flex min-h-10 items-center gap-2 rounded-full border bg-white px-4 text-sm font-semibold" style={{color: brandColor}}><Mail className="h-4 w-4" /> Email</a>}
+            {safePhone && <a href={`tel:${normalisePhoneLink(safePhone)}`} className="inline-flex min-h-10 items-center gap-2 rounded-full border bg-white px-4 text-sm font-semibold" style={{color:brandColor}}><Phone className="h-4 w-4" /> Call</a>}
+          </div>
+        </div>
+        {socialItems.length > 0 && <div className="mt-4 flex flex-wrap items-center gap-2">
+          <span className="mr-1 text-xs font-semibold uppercase tracking-wider" style={{color:brandColor}}>Follow us</span>
+          {socialItems.map(({platform, label, url, Icon}) => <a key={platform} href={url} target="_blank" rel="noopener noreferrer" title={label} aria-label={`Follow ${storeName} on ${label}`} className="flex h-10 w-10 items-center justify-center rounded-full bg-white transition hover:opacity-75" style={{color:brandColor}}><Icon className="h-5 w-5" /></a>)}
+        </div>}
+        {(safeAddress || safeOpeningHours || safeServiceArea) && <details className="mt-4 border-t pt-3">
+          <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold" style={{color:brandColor}}>Store information <ChevronDown className="h-4 w-4" /></summary>
+          <div className="mt-3 space-y-2 text-sm text-muted-foreground">
+            {safeAddress && <p className="flex gap-2"><MapPin className="h-4 w-4 shrink-0" />{safeAddress}</p>}
+            {safeOpeningHours && <p className="flex gap-2"><Clock3 className="h-4 w-4 shrink-0" />{safeOpeningHours}</p>}
+            {safeServiceArea && <p>{safeServiceArea}</p>}
+          </div>
+        </details>}
+      </section>) : <section
         id="store-contact"
         className={isRetail ? "scroll-mt-32 overflow-hidden rounded-2xl border border-border/60 bg-card" : "scroll-mt-24 overflow-hidden rounded-3xl border border-border/60 bg-card shadow-sm"}
       >
@@ -591,7 +613,7 @@ const StoreContactFooter = ({
             )}
           </div>
         </div>
-      </section>
+      </section>}
             <footer className="overflow-hidden rounded-t-3xl border border-border/60 bg-card">
         <div className={isRetail ? "mx-auto max-w-7xl px-4 py-6 sm:px-8" : "mx-auto max-w-7xl px-6 py-10 sm:px-8"}>
           <div className="grid gap-8 md:grid-cols-[1fr_1.4fr]">
@@ -636,7 +658,12 @@ const StoreContactFooter = ({
               </div>}
             </div>
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.18em] text-muted-foreground">
+              {isRetail ? <details className="group">
+                <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-semibold uppercase tracking-wider" style={{color:brandColor}}>Policies & information <ChevronDown className="h-4 w-4" /></summary>
+                <nav className="mt-4 grid grid-cols-2 gap-3">
+                  {legalLinks.map(item => <Link key={item.path} to={item.path} className="text-sm text-muted-foreground hover:text-foreground">{item.label}</Link>)}
+                </nav>
+              </details> : <><p className="text-xs font-black uppercase tracking-[0.18em] text-muted-foreground">
                 Policies and information
               </p>
               <nav className={compactContact ? "mt-3 grid grid-cols-2 gap-2 sm:gap-3" : "mt-4 grid gap-3 sm:grid-cols-2"}>
@@ -673,7 +700,7 @@ const StoreContactFooter = ({
                 >
                   Contact
                 </button>
-              </nav>
+              </nav></>}
             </div>
           </div>
           <div className="mt-9 flex flex-col gap-4 border-t border-border/60 pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
