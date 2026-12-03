@@ -29,6 +29,7 @@ import ShareSheet from "@/components/dashboard/ShareSheet";
 import CartDrawer from "@/components/storefront/CartDrawer";
 import ServiceWebsite from "@/components/storefront/ServiceWebsite";
 import StoreHero from "@/components/storefront/StoreHero";
+import PhysicalStoreHero from "@/components/storefront/PhysicalStoreHero";
 import { useCart } from "@/hooks/useCart";
 import storvoLogo from "@/assets/storvo-logo.png";
 
@@ -938,6 +939,12 @@ const showProductCategories =
 
 const showProductTrust =
   productHomepage.showTrustStrip !== false;
+const retail = !isDigitalStore && !isSocialMode;
+const scrollToRetail = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+const retailCategory = (product: any) => {
+  const value = typeof product.category === "string" ? product.category.trim() : "";
+  return /^(physical|digital|product|service|all)$/i.test(value) ? "" : value;
+};
 
 const firstProductImage = isDigitalStore
   ? digitalFirstImage
@@ -959,7 +966,7 @@ const categories = [
       products
         .map(
           (product: any) =>
-            product.category ||
+            retail ? retailCategory(product) : product.category ||
             product.product_type ||
             "",
         )
@@ -982,8 +989,9 @@ const filteredProducts = products.filter(
 
     const matchesCategory =
       activeCategory === "All" ||
+      (retail ? retailCategory(product) === activeCategory :
       product.category === activeCategory ||
-      product.product_type === activeCategory;
+      product.product_type === activeCategory);
 
     return matchesSearch && matchesCategory;
   },
@@ -1038,6 +1046,12 @@ const filteredProducts = products.filter(
           )}
         </div>
 
+        {retail && <nav aria-label="Shop navigation" className="hidden items-center gap-6 md:flex">
+          <button type="button" className="text-sm font-semibold" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>Home</button>
+          <button type="button" className="text-sm font-semibold" onClick={() => scrollToRetail("store-products")}>Shop</button>
+          <button type="button" className="text-sm font-semibold" onClick={() => scrollToRetail("store-contact")}>Contact</button>
+          {showProductSearch && <button type="button" aria-label="Search products" onClick={() => { scrollToRetail("store-products"); document.getElementById("retail-search")?.focus({ preventScroll: true }); }}><Search className="h-5 w-5" /></button>}
+        </nav>}
         <button
           type="button"
           onClick={() => {
@@ -1062,6 +1076,12 @@ const filteredProducts = products.filter(
           )}
         </button>
       </div>
+      {retail && <nav aria-label="Mobile shop navigation" className="flex items-center justify-around border-t border-border/50 px-4 py-2 md:hidden">
+        <button type="button" className="px-3 py-1 text-xs font-semibold" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>Home</button>
+        <button type="button" className="px-3 py-1 text-xs font-semibold" onClick={() => scrollToRetail("store-products")}>Shop</button>
+        {showProductSearch && <button type="button" className="flex items-center gap-1 px-3 py-1 text-xs font-semibold" onClick={() => { scrollToRetail("store-products"); document.getElementById("retail-search")?.focus({ preventScroll: true }); }}><Search className="h-4 w-4" /> Search</button>}
+        <button type="button" className="px-3 py-1 text-xs font-semibold" onClick={() => scrollToRetail("store-contact")}>Contact</button>
+      </nav>}
     </header>
 
     <main
@@ -1295,7 +1315,18 @@ const filteredProducts = products.filter(
         </>
       ) : (
         <div className="space-y-6">
-          <StoreHero
+          {retail ? <PhysicalStoreHero
+            storeName={store.name}
+            headline={productHeadline}
+            description={productDescription}
+            banner={firstString(productHomepage.heroImageUrl)}
+            mobileBanner={firstString(productHomepage.mobileHeroImageUrl)}
+            productImage={firstProductImage}
+            brandColor={brandColor}
+            productCount={products.length}
+            ctaLabel={productPrimaryCta}
+            onShop={() => scrollToRetail("store-products")}
+          /> : <StoreHero
             storeName={store.name}
             description={
               productDescription
@@ -1350,10 +1381,10 @@ featuredLabel={
                   block: "start",
                 })
             }
-          />
+          />}
 
           {showProductTrust && (
-            <section className="grid gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+            <section className={retail ? "grid grid-cols-2 gap-2 rounded-xl border border-border/60 bg-card p-2 lg:grid-cols-4" : "grid gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4"}>
               {[
                 {
                   icon: BadgeCheck,
@@ -1363,8 +1394,8 @@ featuredLabel={
                       : "Trusted storefront",
                   description:
                     store.is_verified
-                      ? "Verified by Storvo"
-                      : "Built securely on Storvo",
+                      ? (retail ? "Verified business" : "Verified by Storvo")
+                      : (retail ? "Shop with confidence" : "Built securely on Storvo"),
                 },
                 {
                   icon:
@@ -1388,7 +1419,7 @@ featuredLabel={
     : "Delivery options",
   description: isDigitalStore
     ? "Access details after purchase"
-    : "Confirmed during checkout",
+    : retail ? "Ask the seller for details" : "Confirmed during checkout",
 },
               ].map((item) => {
                 const Icon =
@@ -1397,9 +1428,9 @@ featuredLabel={
                 return (
                   <div
                     key={item.title}
-                    className="flex items-center gap-3 rounded-xl p-2"
+                    className={retail ? "flex min-w-0 items-center gap-2 rounded-lg p-2" : "flex items-center gap-3 rounded-xl p-2"}
                   >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent">
+                    <div className={retail ? "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent" : "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent"}>
                       <Icon
                         className="h-5 w-5"
                         style={{
@@ -1409,12 +1440,12 @@ featuredLabel={
                       />
                     </div>
 
-                    <div>
+                    <div className={retail ? "min-w-0" : undefined}>
                       <p className="text-sm font-semibold text-foreground">
                         {item.title}
                       </p>
 
-                      <p className="text-xs text-muted-foreground">
+                      <p className={retail ? "hidden text-xs text-muted-foreground sm:block" : "text-xs text-muted-foreground"}>
                         {
                           item.description
                         }
@@ -1428,7 +1459,7 @@ featuredLabel={
 
           <section
             id="store-products"
-            className="scroll-mt-24"
+            className={retail ? "scroll-mt-32" : "scroll-mt-24"}
           >
             <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-sm">
               <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
@@ -1462,6 +1493,8 @@ featuredLabel={
                     <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
                     <input
+                      id={retail ? "retail-search" : undefined}
+                      aria-label="Search products"
                       value={
                         searchQuery
                       }
@@ -1527,20 +1560,19 @@ placeholder={
 
             {filteredProducts.length ===
             0 ? (
-              <div className="flex min-h-[320px] flex-col items-center justify-center px-4 text-center">
+              <div className={retail ? "flex min-h-[200px] flex-col items-center justify-center px-4 text-center" : "flex min-h-[320px] flex-col items-center justify-center px-4 text-center"}>
                 <Store className="h-12 w-12 text-muted-foreground" />
 
                 <h3 className="mt-4 text-xl font-bold text-foreground">
-                  No matching products
+                  {retail && products.length === 0 ? "No products yet" : "No matching products"}
                 </h3>
 
                 <p className="mt-2 text-muted-foreground">
-                  Try another search or
-                  category.
+                  {retail && products.length === 0 ? "Our collection is coming soon. Check back for updates." : "Try another search or category."}
                 </p>
               </div>
             ) : (
-              <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <div className={retail ? "mt-4 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4" : "mt-6 grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"}>
                 {filteredProducts.map(
                   (product: any) => {
                     const mainImage =
@@ -1579,7 +1611,7 @@ placeholder={
                     return (
                       <article
                         key={product.id}
-                        className="group overflow-hidden rounded-2xl border border-border/60 bg-card shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg"
+                        className={retail ? "group flex min-w-0 flex-col overflow-hidden rounded-xl border border-border/60 bg-card transition hover:shadow-md" : "group overflow-hidden rounded-2xl border border-border/60 bg-card shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg"}
                       >
                         <button
                           type="button"
@@ -1623,7 +1655,7 @@ placeholder={
                           )}
                         </button>
 
-                        <div className="p-4">
+                        <div className={retail ? "flex flex-1 flex-col p-3 sm:p-4" : "p-4"}>
                           <button
                             type="button"
                             className="block w-full text-left"
@@ -1634,7 +1666,7 @@ placeholder={
                               )
                             }
                           >
-                            <h3 className="line-clamp-2 font-display text-base font-bold text-foreground">
+                            <h3 className={retail ? "line-clamp-2 min-h-[2.5rem] font-display text-sm font-semibold leading-5 text-foreground sm:text-base" : "line-clamp-2 font-display text-base font-bold text-foreground"}>
                               {
                                 product.name
                               }
@@ -1663,7 +1695,7 @@ placeholder={
                             )}
                           </div>
 
-                          {product.description && (
+                          {!retail && product.description && (
                             <p className="mt-2 line-clamp-2 text-xs leading-5 text-muted-foreground">
                               {
                                 product.description
@@ -1671,7 +1703,7 @@ placeholder={
                             </p>
                           )}
 
-                          <div className="mt-4 grid grid-cols-[1fr_auto] gap-2">
+                          <div className={retail ? "mt-auto grid grid-cols-[minmax(0,1fr)_auto] gap-1.5 pt-3" : "mt-4 grid grid-cols-[1fr_auto] gap-2"}>
                             <button
                               type="button"
                               onClick={() =>
@@ -1682,7 +1714,7 @@ placeholder={
                               disabled={
                                 outOfStock
                               }
-                              className="inline-flex h-10 items-center justify-center rounded-xl px-3 text-sm font-bold text-white transition active:scale-[0.98] disabled:opacity-50"
+                              className={retail ? "inline-flex h-10 min-w-0 items-center justify-center rounded-lg px-1.5 text-xs font-semibold text-white transition active:scale-[0.98] disabled:opacity-50 sm:px-3 sm:text-sm" : "inline-flex h-10 items-center justify-center rounded-xl px-3 text-sm font-bold text-white transition active:scale-[0.98] disabled:opacity-50"}
                               style={{
                                 backgroundColor:
                                   isAdded
@@ -1710,7 +1742,7 @@ placeholder={
                                   product,
                                 )
                               }
-                              className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-background transition hover:bg-accent"
+                              className={retail ? "flex h-10 w-8 items-center justify-center rounded-lg border border-border bg-background transition hover:bg-accent sm:w-10" : "flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-background transition hover:bg-accent"}
                               aria-label={`Share ${product.name}`}
                             >
                               <Share2 className="h-4 w-4 text-foreground" />
@@ -2150,7 +2182,7 @@ placeholder={
   />
 </div>
       {/* Footer */}
-      {!isPro ? (
+      {!isPro && isDigitalStore ? (
         <footer className="border-t border-border/60 py-8 text-center bg-card/50">
           <div className="flex flex-col items-center gap-3">
             <img src={storvoLogo} alt="Storvo" className="h-8 w-auto rounded-md" />
