@@ -8,6 +8,7 @@ import SharePanel from "@/components/product/SharePanel";
 import CartDrawer from "@/components/storefront/CartDrawer";
 import ProductImageCarousel from "@/components/product/ProductImageCarousel";
 import { useCart } from "@/hooks/useCart";
+import { extractRetailPalette, buttonColor, safeHex, type RetailPalette } from "@/components/storefront/retailBrand";
 
 const formatCurrency = (n: number) =>
   new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" }).format(n);
@@ -31,6 +32,15 @@ const ProductPage = () => {
   const [addedToCart, setAddedToCart] = useState(false);
   const [showShare, setShowShare] = useState(false);
   const [showCart, setShowCart] = useState(false);
+  const [logoPalette, setLogoPalette] = useState<{url:string; palette:RetailPalette} | null>(null);
+  useEffect(() => {
+    let active = true;
+    const url = store?.logo_url;
+    if (url && product?.product_type !== "digital" && store?.storefront_config?.branding?.retailColorMode !== "manual") {
+      void extractRetailPalette(url).then(palette => {if(active && palette) setLogoPalette({url,palette});});
+    }
+    return () => {active=false;};
+  }, [store?.logo_url, store?.storefront_config?.branding?.retailColorMode, product?.product_type]);
 
   const { cart, addToCart, updateQuantity, removeFromCart, cartCount, cartTotal } = useCart(storeSlug);
 
@@ -41,6 +51,7 @@ const ProductPage = () => {
         .from("stores")
         .select("*")
         .eq("slug", storeSlug)
+        .eq("is_active", true)
         .single();
       if (!storeData) { navigate(`/store/${storeSlug}`); return; }
       setStore(storeData);
@@ -119,12 +130,13 @@ await (supabase as any)
   const images = (product.product_images || []).sort((a: any, b: any) => a.display_order - b.display_order);
   const videos = (product.product_videos || []).sort((a: any, b: any) => a.display_order - b.display_order);
   const outOfStock = product.track_inventory && product.stock_quantity <= 0;
-  const brandColor = store.brand_color || "#6366F1";
+  const retail = product.product_type !== "digital";
+  const brandColor = retail ? buttonColor(store.storefront_config?.branding?.retailColorMode !== "manual" && logoPalette && logoPalette.url === store.logo_url ? logoPalette.palette.primaryColor : safeHex(store.brand_color, "#6366F1")) : store.brand_color || "#6366F1";
   const deliveryFee = store.delivery_fee ? Number(store.delivery_fee) : 0;
   const productUrl = `${window.location.origin}/store/${storeSlug}/p/${productSlug}`;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background" style={retail ? {background: `linear-gradient(180deg, ${brandColor}0a, #fff)`} : undefined}>
       {/* Header */}
       <div className="sticky top-0 z-30 border-b border-border/60 bg-background/95 backdrop-blur-sm px-4 py-3 flex items-center gap-3">
         <button
@@ -134,6 +146,7 @@ await (supabase as any)
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
+        {retail && store.logo_url && <img src={store.logo_url} alt="" className="h-9 w-9 rounded-md object-contain" />}
         <span className="font-display font-semibold text-foreground truncate flex-1">{store.name}</span>
         <button
           onClick={() => setShowShare(!showShare)}
@@ -159,16 +172,20 @@ await (supabase as any)
         </button>
       </div>
 
-      <div className="mx-auto max-w-lg px-4 pb-28 pt-4 space-y-5">
+      <div className={retail ? "mx-auto grid max-w-6xl gap-6 px-4 pb-44 pt-5 md:grid-cols-2 md:items-start md:gap-10 md:pb-12 md:pt-10" : "mx-auto max-w-lg px-4 pb-28 pt-4 space-y-5"}>
         {/* Image carousel */}
+        <div className={retail ? "min-w-0" : undefined}>
         <ProductImageCarousel
           images={images}
           videos={videos}
           productName={product.name}
           allowDownload={product.allow_media_download}
         />
+        {retail && videos.length > 0 && <p className="mt-3 text-sm text-muted-foreground">Swipe the gallery or select a video thumbnail to see the product in motion.</p>}
+        </div>
 
         {/* Product Info */}
+        <div className={retail ? "min-w-0 space-y-5 md:pt-4" : "space-y-5"}>
         <div className="space-y-2">
           <h1 className="font-display text-2xl font-bold text-foreground" data-testid="text-product-name">
             {product.name}
@@ -182,9 +199,9 @@ await (supabase as any)
             </p>
           )}
           {product.is_negotiable && (
-            <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-800 dark:bg-amber-900/30 dark:text-amber-400">
-              Price negotiable
-            </span>
+            <button type="button" onClick={() => navigate(`/store/${storeSlug}?product=${encodeURIComponent(productSlug || "")}`)} className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-800 dark:bg-amber-900/30 dark:text-amber-400">
+              Price negotiable · Make an offer
+            </button>
           )}
         </div>
 
@@ -225,12 +242,9 @@ await (supabase as any)
           </button>
         )}
 
-        <div className="h-4" />
-      </div>
-
       {/* Sticky action bar */}
       <div
-        className="fixed bottom-0 left-0 right-0 z-40 border-t border-border/60 bg-background/95 backdrop-blur-sm px-4 pt-3 pb-4 space-y-2.5"
+        className={retail ? "fixed bottom-0 left-0 right-0 z-40 border-t border-border/60 bg-background/95 backdrop-blur-sm px-4 pt-3 pb-4 space-y-2.5 md:static md:border-0 md:bg-transparent md:px-0 md:pt-3 md:backdrop-blur-none" : "fixed bottom-0 left-0 right-0 z-40 border-t border-border/60 bg-background/95 backdrop-blur-sm px-4 pt-3 pb-4 space-y-2.5"}
         style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
       >
         {/* PRIMARY: Buy Now */}
@@ -295,6 +309,8 @@ await (supabase as any)
           )}
         </div>
       </div>
+      </div>
+      </div>
 
       {/* Cart Drawer */}
       <CartDrawer
@@ -315,3 +331,4 @@ await (supabase as any)
 };
 
 export default ProductPage;
+

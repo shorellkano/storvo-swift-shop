@@ -6,7 +6,7 @@ export const PRO_PRODUCT_LIMIT = 500;
 export const FREE_IMAGE_LIMIT = 3;
 export const PRO_IMAGE_LIMIT = 10;
 
-export const FREE_VIDEO_LIMIT = 0;
+export const FREE_VIDEO_LIMIT = 1;
 export const PRO_VIDEO_LIMIT = 4;
 
 export const FREE_GALLERY_LIMIT = 6;

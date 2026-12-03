@@ -53,7 +53,11 @@ const ProductImageCarousel = ({
 
   const onSelect = useCallback(() => {
     if (!emblaApi) return;
-    setActiveIndex(emblaApi.selectedScrollSnap());
+    const index = emblaApi.selectedScrollSnap();
+    setActiveIndex(index);
+    emblaApi.slideNodes().forEach((slide, i) => {
+      if(i !== index) slide.querySelectorAll("video").forEach(video=>video.pause());
+    });
   }, [emblaApi]);
 
   useEffect(() => {
@@ -209,7 +213,7 @@ const ProductImageCarousel = ({
                     <>
                       <video
                         src={item.url}
-                        className="h-full w-full object-cover"
+                        className="h-full w-full bg-black object-contain"
                         controls
                         playsInline
                         preload="metadata"
@@ -385,3 +389,4 @@ const ProductImageCarousel = ({
 };
 
 export default ProductImageCarousel;
+

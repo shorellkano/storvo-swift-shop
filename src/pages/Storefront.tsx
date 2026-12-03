@@ -21,6 +21,7 @@ import {
   BadgeCheck,
   LockKeyhole,
   Truck,
+  Play,
 } from "lucide-react";import ProductImageCarousel from "@/components/product/ProductImageCarousel";
 import VerifiedBadge from "@/components/VerifiedBadge";
 import { toast } from "sonner";
@@ -361,6 +362,12 @@ const Storefront = () => {
   const [socialSource, setSocialSource] = useState<string | null>(null);
   const [relatedProducts, setRelatedProducts] = useState<any[]>([]);
   const [selectedGalleryItem, setSelectedGalleryItem] = useState<GalleryItem | null>(null);
+  useEffect(() => {
+    if (!selectedGalleryItem) return;
+    const close = (event: KeyboardEvent) => {if(event.key==="Escape") setSelectedGalleryItem(null);};
+    window.addEventListener("keydown",close);
+    return ()=>window.removeEventListener("keydown",close);
+  }, [selectedGalleryItem]);
 const [searchQuery, setSearchQuery] = useState("");
 const [activeCategory, setActiveCategory] = useState("All");
   // Make Offer state
@@ -954,12 +961,16 @@ const showProductTrust =
 const retail = !isDigitalStore && !isSocialMode;
 const theme = retailTheme([store.category, productConfig.industryKey, store.name, store.description].filter(Boolean).join(" "));
 const retailGallery = retail && productHomepage.showGallery !== false && Array.isArray(productHomepage.galleryItems)
-  ? productHomepage.galleryItems.map((item: any) => ({ title: firstString(item?.title), imageUrl: firstString(item?.imageUrl, item?.image_url) })).filter((item: any) => item.imageUrl).slice(0, 30)
+  ? productHomepage.galleryItems.map((item: any) => ({ title: firstString(item?.title), imageUrl: firstString(item?.imageUrl, item?.image_url), productId: firstString(item?.productId) })).filter((item: any) => item.imageUrl).slice(0, 30)
   : [];
 const hasGallery = retailGallery.length > 0;
 const shopTarget = products.length ? "store-products" : hasGallery ? "store-lookbook" : "store-contact";
 const hasRetailContact = Boolean(publicPhone || publicEmail || publicAddress || publicHours || store.whatsapp_number || store.instagram_handle || serviceContent.serviceArea || store.twitter_handle || ["facebook","tiktok","linkedin","x","youtube","snapchat"].some(key => store[key + "_handle"] || productHomepage[key]));
 const scrollToRetail = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+const viewRetailProduct = (product: any) => {
+  if (retail && product.slug) navigate(`/store/${slug}/p/${product.slug}`);
+  else openProduct(product, store.id);
+};
 const retailCategory = (product: any) => {
   const value = typeof product.category === "string" ? product.category.trim() : "";
   return /^(physical|digital|product|service|all)$/i.test(value) ? "" : value;
@@ -1640,10 +1651,7 @@ placeholder={
                         <button
                           type="button"
                           onClick={() =>
-                            openProduct(
-                              product,
-                              store.id,
-                            )
+                            viewRetailProduct(product)
                           }
                           className="relative block aspect-square w-full overflow-hidden bg-muted text-left"
                         >
@@ -1674,7 +1682,7 @@ placeholder={
 
                           {hasVideo && (
                             <div className="absolute right-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white">
-                              Video
+                              <span className="inline-flex items-center gap-1"><Play className="h-3 w-3" /> Video</span>
                             </div>
                           )}
                         </button>
@@ -1684,10 +1692,7 @@ placeholder={
                             type="button"
                             className="block w-full text-left"
                             onClick={() =>
-                              openProduct(
-                                product,
-                                store.id,
-                              )
+                              viewRetailProduct(product)
                             }
                           >
                             <h3 className={retail ? "line-clamp-2 min-h-[2.5rem] font-display text-sm font-semibold leading-5 text-foreground sm:text-base" : "line-clamp-2 font-display text-base font-bold text-foreground"}>
@@ -1726,6 +1731,7 @@ placeholder={
                               }
                             </p>
                           )}
+                          {retail && <button type="button" onClick={() => openProduct(product, store.id)} className="mt-2 w-fit text-xs font-medium underline underline-offset-4" style={{color:brandColor}}>Quick view</button>}
 
                           <div className={retail ? "mt-auto grid grid-cols-[minmax(0,1fr)_auto] gap-1.5 pt-3" : "mt-4 grid grid-cols-[1fr_auto] gap-2"}>
                             <button
@@ -1786,17 +1792,33 @@ placeholder={
                 <h2 className="mt-2 text-3xl font-semibold" style={{ color: brandColor, fontFamily: theme === "luxe" ? "Georgia, serif" : undefined }}>The lookbook</h2></div>
               <span className="text-xs text-muted-foreground md:hidden">Swipe to explore</span>
             </div>
-            <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 md:grid md:grid-cols-3 lg:grid-cols-4">
-              {retailGallery.map((item: {title: string; imageUrl: string}, index: number) => <figure key={index} className="w-[72%] shrink-0 snap-start overflow-hidden md:w-auto">
-                <img src={item.imageUrl} alt={item.title || `${store.name} lookbook photo ${index+1}`} loading="lazy" className="aspect-[4/5] w-full rounded-xl object-cover object-top" />
-                {item.title && <figcaption className="mt-2 text-sm font-medium" style={{color: brandColor}}>{item.title}</figcaption>}
-              </figure>)}
+            <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 md:grid md:grid-cols-3 lg:grid-cols-5">
+              {retailGallery.map((item: {title: string; imageUrl: string; productId: string}, index: number) => {
+                const linked = products.find(p => p.id === item.productId);
+                const title = item.title || linked?.name || `${store.name} lookbook photo ${index+1}`;
+                return <figure key={index} className="w-[72%] shrink-0 snap-start overflow-hidden md:w-auto">
+                  <button type="button" className="relative w-full overflow-hidden rounded-xl" aria-label={linked ? `Shop ${linked.name}` : `Enlarge ${title}`} onClick={() => linked ? viewRetailProduct(linked) : setSelectedGalleryItem({title, imageUrl:item.imageUrl, description:""})}>
+                    <img src={item.imageUrl} alt={title} loading="lazy" className="aspect-[4/5] w-full object-cover object-top" />
+                    {linked && <span className="absolute bottom-3 left-3 rounded-full bg-white px-3 py-1.5 text-xs font-semibold" style={{color:brandColor}}>Shop this look</span>}
+                  </button>
+                  {(item.title || linked) && <figcaption className="mt-2 text-sm font-medium" style={{color:brandColor}}>{item.title || linked.name}</figcaption>}
+                  {linked && <div className="mt-2 flex flex-wrap items-center gap-2"><span className="text-sm font-semibold" style={{color:brandColor}}>{formatCurrency(Number(linked.price))}</span><button type="button" className="rounded-lg px-3 py-2 text-xs font-semibold text-white disabled:opacity-50" style={{backgroundColor:brandColor}} disabled={linked.track_inventory && linked.stock_quantity <= 0} onClick={()=>addToCart(linked)}>{linked.track_inventory && linked.stock_quantity <= 0 ? "Sold out" : "Add to cart"}</button></div>}
+                </figure>;
+              })}
             </div>
             {!products.length && <p className="mt-3 text-sm text-muted-foreground">Our shoppable collection is coming soon.</p>}
           </section>}
         </div>
       )}
     </main>
+
+    {retail && selectedGalleryItem && <div role="dialog" aria-modal="true" aria-label={selectedGalleryItem.title} className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4" onClick={() => setSelectedGalleryItem(null)}>
+      <div className="relative max-w-2xl overflow-hidden rounded-xl bg-card" onClick={e=>e.stopPropagation()}>
+        <button autoFocus type="button" aria-label="Close image" className="absolute right-3 top-3 rounded-full bg-white p-2 text-black" onClick={()=>setSelectedGalleryItem(null)}><X className="h-5 w-5" /></button>
+        <img src={selectedGalleryItem.imageUrl} alt={selectedGalleryItem.title} className="max-h-[80vh] w-full object-contain" />
+        <p className="p-3 text-sm font-medium">{selectedGalleryItem.title}</p>
+      </div>
+    </div>}
 
       {/* Product Detail Modal */}
       {selectedProduct && (() => {
@@ -2237,3 +2259,4 @@ placeholder={
 };
 
 export default Storefront;
+
