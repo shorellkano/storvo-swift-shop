@@ -114,6 +114,11 @@ const OrderStatus = () => {
 
     const fetchOrder =
       async () => {
+        if (/^ORD-[0-9A-F]{32}$/.test(orderNumber)) {
+          const {data:privateOrder,error:privateError}=await (supabase as any).rpc("storvo_variant_order_status",{p_order_number:orderNumber});
+          if(!privateError && privateOrder){setOrder(privateOrder);setLoading(false);return;}
+          setNotFound(true);setLoading(false);return;
+        }
         const {
           data,
           error,
@@ -597,20 +602,22 @@ const OrderStatus = () => {
               {items.map(
                 (
                   item: any,
+                  index: number,
                 ) => (
                   <div
                     key={
-                      item.id
+                      item.id || index
                     }
                     className="grid grid-cols-[1fr_auto] gap-3 px-4 py-3 text-sm"
                     data-testid={`order-item-${item.id}`}
                   >
                     <div>
                       <p className="font-medium text-foreground">
-                        {item.products
+                        {item.variant_snapshot?.product_name || item.products
                           ?.name ||
                           "Item"}
                       </p>
+                      {item.variant_snapshot?.options && <p className="text-xs text-muted-foreground">{Object.entries(item.variant_snapshot.options).map(([k,v])=>`${k}: ${v}`).join(" · ")}</p>}
 
                       <p className="mt-1 text-xs text-muted-foreground">
                         Qty:{" "}

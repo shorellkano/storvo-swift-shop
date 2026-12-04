@@ -1,4 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { cartItemKey, cartUnitPrice, cartVariantLabel } from "@/hooks/useCart";
+import { useVariantCheckoutReady } from "@/hooks/useVariantCheckoutReady";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowLeft, CheckCircle, Download, ExternalLink, Lock, MessageCircle, ReceiptText, ShoppingBag } from "lucide-react";
@@ -31,6 +33,9 @@ const Checkout = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { cart, store } = (location.state as any) || {};
+  const variantCart = Array.isArray(cart) && cart.some((item:any)=>item.variant || item.product?.has_variants);
+  const variantReady=useVariantCheckoutReady(variantCart ? store?.id : undefined);
+  const requestRef=useRef<string|null>(null);
 
   const [form, setForm] = useState({
     name: "",
@@ -70,7 +75,7 @@ const allowPaystack =
 
 const [selectedPaymentMethod, setSelectedPaymentMethod] =
   useState<"manual" | "paystack">(
-    paymentMode === "paystack"
+    !variantCart && paymentMode === "paystack"
       ? "paystack"
       : "manual",
   );
@@ -83,13 +88,17 @@ const [selectedPaymentMethod, setSelectedPaymentMethod] =
     );
   }
 
+  if (variantCart && (!allowManual || cart.some((item:any)=>item.product?.product_type!=="physical" || (item.product?.has_variants && !item.variant)))) {
+    return <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center"><p>Variant orders currently require manual payment, physical products and a complete selection for each item.</p><Button variant="outline" onClick={()=>navigate(`/store/${slug}`)}>Return to store</Button></div>;
+  }
+
  const hasPhysicalItems = cart.some(
   (i: any) => i.product.product_type !== "digital",
 );
 
 const cartTotal = cart.reduce(
   (sum: number, item: any) =>
-    sum + Number(item.product.price) * item.quantity,
+    sum + cartUnitPrice(item) * item.quantity,
   0,
 );
 
@@ -249,7 +258,7 @@ const orderTotal = cartTotal + deliveryFee;
       product_id: item.product.id,
       quantity: item.quantity,
       unit_price: Number(item.product.price),
-      total: Number(item.product.price) * item.quantity,
+      total: cartUnitPrice(item) * item.quantity,
     }));
     await supabase.from("order_items").insert(items);
 
@@ -289,6 +298,15 @@ const orderTotal = cartTotal + deliveryFee;
   setLoading(true);
 
   try {
+    if (variantCart) {
+      if (!variantReady || !allowManual) throw new Error("Variant checkout is not available yet.");
+      if (!requestRef.current) requestRef.current=crypto.randomUUID();
+      const {data,error}=await (supabase as any).rpc("storvo_create_variant_manual_order",{p_store_id:store.id,p_request_id:requestRef.current,p_customer:form,p_items:cart.map((item:any)=>({product_id:item.product.id,variant_id:item.variant?.id??null,quantity:item.quantity})),p_expected_total:Math.round(orderTotal*100)/100});
+      if(error || !data?.order_number)throw new Error("Unable to place order. Check stock and prices, then try again.");
+      setOrderNumber(data.order_number);setPaymentSucceeded(false);setOrderComplete(true);setDigitalItems([]);setEmailConfirmationSent(false);
+      try{sessionStorage.removeItem(`storvo_cart_${slug}`);}catch{}
+      toast.success("Order placed. The seller will confirm payment.");setLoading(false);return;
+    }
     const { order, orderNum } =
       await createOrderRecord();
 
@@ -412,14 +430,14 @@ const orderTotal = cartTotal + deliveryFee;
             <h2 className="mb-3 font-semibold text-foreground">Items Purchased</h2>
             <div className="space-y-2">
               {cart.map((item: any) => (
-                <div key={item.product.id} className="flex justify-between text-sm">
+                <div key={cartItemKey(item)} className="flex justify-between text-sm">
                   <span className="text-foreground font-medium">
-                    {item.product.name} × {item.quantity}
+                    {item.product.name} × {item.quantity}{item.variant && <span className="block text-xs text-muted-foreground">{cartVariantLabel(item)}</span>}
                     {item.product.product_type === "digital" && (
                       <span className="ml-1.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">Digital</span>
                     )}
                   </span>
-                  <span className="text-muted-foreground">{formatCurrency(Number(item.product.price) * item.quantity)}</span>
+                  <span className="text-muted-foreground">{formatCurrency(cartUnitPrice(item) * item.quantity)}</span>
                 </div>
               ))}
             </div>
@@ -637,14 +655,14 @@ placeholder={
               <h2 className="mb-4 font-display font-semibold text-foreground">Order Summary</h2>
               <div className="space-y-3">
                 {cart.map((item: any) => (
-                  <div key={item.product.id} className="flex justify-between text-sm">
+                  <div key={cartItemKey(item)} className="flex justify-between text-sm">
                     <span className="text-foreground">
-                      {item.product.name} × {item.quantity}
+                      {item.product.name} × {item.quantity}{item.variant && <span className="block text-xs text-muted-foreground">{cartVariantLabel(item)}</span>}
                       {item.product.product_type === "digital" && (
                         <span className="ml-1.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">Digital</span>
                       )}
                     </span>
-                    <span className="text-muted-foreground">{formatCurrency(Number(item.product.price) * item.quantity)}</span>
+                    <span className="text-muted-foreground">{formatCurrency(cartUnitPrice(item) * item.quantity)}</span>
                   </div>
                 ))}
               </div>
@@ -664,7 +682,7 @@ placeholder={
                   <span style={{ color: brandColor }}>{formatCurrency(orderTotal)}</span>
                 </div>
               </div>
-{paymentMode === "both" && (
+{paymentMode === "both" && !variantCart && (
   <div className="mt-5 space-y-3">
     <p className="text-sm font-semibold text-foreground">
       How would you like to pay?
@@ -720,7 +738,7 @@ placeholder={
   data-testid="button-place-order"
   className="mt-6 w-full transition-all duration-150 active:scale-95"
   style={{ background: brandColor }}
-  disabled={loading}
+  disabled={loading || (variantCart && !variantReady)}
 >
   {loading ? (
     <>
@@ -734,6 +752,7 @@ placeholder={
   )}
 </Button>
 
+{variantCart && <p className="mt-3 text-center text-xs text-muted-foreground">{variantReady ? "Variant orders use manual payment. Stock is confirmed by the seller before payment is marked paid." : "Checking variant checkout availability…"}</p>}
 {selectedPaymentMethod === "manual" &&
   allowManual && (
     <p className="mt-2 text-center text-xs text-muted-foreground">

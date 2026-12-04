@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { ArrowLeft, Loader2, Crown, X, UploadCloud } from "lucide-react";
@@ -16,11 +15,20 @@ import { useSubscription, FREE_IMAGE_LIMIT, PRO_IMAGE_LIMIT, FREE_VIDEO_LIMIT, P
 import DraggableImageUpload from "@/components/product/DraggableImageUpload";
 import UpgradeModal from "@/components/dashboard/UpgradeModal";
 import RelatedProductsPicker from "@/components/product/RelatedProductsPicker";
+import { useVariantCheckoutReady } from "@/hooks/useVariantCheckoutReady";
+
+type EditableVariant = { id: string; size: string; color_name: string; option_values: Record<string,string> | null; sku: string; price: string; stock: string; is_active: boolean };
+
+function variantLabel(v: EditableVariant) {
+  if (v.option_values && typeof v.option_values === "object" && Object.keys(v.option_values).length) return Object.entries(v.option_values).map(([name,value])=>`${name}: ${value}`).join(" · ");
+  return [v.size, v.color_name].filter(Boolean).join(" · ");
+}
 
 const EditProduct = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { store, role, loading: storeLoading } = useStore();
+  const variantCheckoutReady=useVariantCheckoutReady(store?.id);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showUpgrade, setShowUpgrade] = useState(false);
@@ -29,6 +37,11 @@ const EditProduct = () => {
   const [existingVideos, setExistingVideos] = useState<{ id: string; video_url: string; display_order: number }[]>([]);
   const [uploadVideos, setUploadVideos] = useState<{ id: string; name: string; file: File; preview: string }[]>([]);
   const [relatedProductIds, setRelatedProductIds] = useState<string[]>([]);
+  const [hasVariants, setHasVariants] = useState(false);
+  const [variantDraft, setVariantDraft] = useState(false);
+  const [variants, setVariants] = useState<EditableVariant[]>([]);
+  const [variantsError, setVariantsError] = useState(false);
+  const [savingVariant, setSavingVariant] = useState<string | null>(null);
   const videoInputRef = useRef<HTMLInputElement>(null);
 
   const [form, setForm] = useState({
@@ -56,6 +69,17 @@ const EditProduct = () => {
         .single();
 
       if (!product) { navigate("/dashboard/products"); return; }
+
+      const hasOptions = Boolean((product as any).has_variants);
+      setHasVariants(hasOptions);
+      setVariantDraft(hasOptions && !product.is_active);
+      setVariantsError(false);
+      setVariants([]);
+      if (hasOptions) {
+        const {data: rows, error: variantError} = await (supabase as any).from("product_variants").select("id,size,color_name,option_values,sku,price_override,stock_quantity,is_active").eq("product_id",id).order("created_at");
+        if (variantError) { setVariantsError(true); toast.error("Could not load product variants."); }
+        else setVariants((rows || []).map((row:any)=>({...row, sku:row.sku ?? "", price:row.price_override == null ? "" : String(row.price_override), stock:String(row.stock_quantity ?? 0)})));
+      }
 
       setForm({
         name: product.name,
@@ -133,9 +157,24 @@ const EditProduct = () => {
 
   const removeNewVideo = (id: string) => setUploadVideos((prev) => prev.filter((v) => v.id !== id));
 
+  const changeVariant = (variantId:string, patch:Partial<EditableVariant>) => setVariants(previous=>previous.map(v=>v.id===variantId?{...v,...patch}:v));
+  const saveVariant = async (v:EditableVariant) => {
+    if (!id || savingVariant || variantsError) return;
+    const stock = Number(v.stock), price = v.price.trim() === "" ? null : Number(v.price);
+    if (!v.stock.trim() || !Number.isInteger(stock) || stock < 0 || stock > 2147483647 || (price !== null && (!Number.isFinite(price) || price < 0))) { toast.error("Enter a valid stock quantity and price."); return; }
+    if (v.sku.trim() && variants.some(other=>other.id!==v.id && other.sku.trim().toLowerCase()===v.sku.trim().toLowerCase())) { toast.error("Each variant must have its own SKU."); return; }
+    setSavingVariant(v.id);
+    try {
+      const {error} = await (supabase as any).from("product_variants").update({sku:v.sku.trim() || null,price_override:price,stock_quantity:stock,is_active:v.is_active}).eq("id",v.id).eq("product_id",id).select("id").single();
+      if (error) throw error;
+      toast.success("Variant saved.");
+    } catch (err:any) { toast.error(err.message || "Could not save variant."); }
+    finally { setSavingVariant(null); }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!store || !id) return;
+    if (!store || !id || savingVariant) return;
     setSaving(true);
 
     try {
@@ -146,15 +185,14 @@ const EditProduct = () => {
           slug: generateSlug(form.name),
           price: parseFloat(form.price),
           description: form.description,
-          product_type: form.productType,
-          track_inventory: form.trackInventory,
-          stock_quantity: form.trackInventory ? form.stockQuantity : 0,
+          track_inventory: hasVariants ? false : form.trackInventory,
+          stock_quantity: !hasVariants && form.trackInventory ? form.stockQuantity : 0,
           digital_file_url: form.productType === "digital" ? form.digitalFileUrl : null,
-          is_active: form.isActive,
+          is_active: variantDraft && !variantCheckoutReady ? false : form.isActive,
           is_negotiable: form.isNegotiable,
           allow_media_download: isPro ? form.allowMediaDownload : false,
         } as any)
-        .eq("id", id);
+        .eq("id", id).eq("store_id",store.id);
 
       if (error) throw error;
 
@@ -241,10 +279,11 @@ const EditProduct = () => {
             <div className="mx-auto max-w-2xl rounded-2xl border border-border/60 bg-card p-6 sm:p-8 shadow-card">
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="isActive">Product Active</Label>
+                  <Label htmlFor="isActive">{variantDraft && !variantCheckoutReady ? "Draft — variant checkout pending" : "Product Active"}</Label>
                   <Switch
                     id="isActive"
                     checked={form.isActive}
+                    disabled={variantDraft && (!variantCheckoutReady || variantsError || !variants.some(v=>v.is_active && Number(v.stock)>0))}
                     onCheckedChange={(v) => setForm({ ...form, isActive: v })}
                   />
                 </div>
@@ -284,23 +323,21 @@ const EditProduct = () => {
                   />
                 </div>
 
-                <div>
-                  <Label>Product Type</Label>
-                  <Select
-                    value={form.productType}
-                    onValueChange={(v) => setForm({ ...form, productType: v as "physical" | "digital" })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="physical">Physical Product</SelectItem>
-                      <SelectItem value="digital">Digital Product</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+                {hasVariants && <section className="space-y-3 rounded-xl border p-4">
+                  <Label className="text-base font-semibold">Product variants</Label>
+                  <p className="text-xs text-muted-foreground">Manage existing combinations. Save each variant individually before saving the product details.</p>
+                  {variantsError ? <p className="text-sm text-destructive">Unable to load variants. Reload this page to try again.</p> : !variants.length ? <p className="text-sm text-muted-foreground">No saved combinations found.</p> : variants.map(v=><div key={v.id} className="space-y-2 rounded-lg border p-3">
+                    <p className="font-medium text-sm">{variantLabel(v)}</p>
+                    <div className="grid gap-2 sm:grid-cols-3">
+                      <label className="text-xs">SKU<Input value={v.sku} onChange={e=>changeVariant(v.id,{sku:e.target.value})} placeholder="Optional" /></label>
+                      <label className="text-xs">Price override (₦)<Input type="number" min="0" step="0.01" value={v.price} onChange={e=>changeVariant(v.id,{price:e.target.value})} placeholder="Base price" /></label>
+                      <label className="text-xs">Stock<Input type="number" min="0" step="1" value={v.stock} onChange={e=>changeVariant(v.id,{stock:e.target.value})} /></label>
+                    </div>
+                    <div className="flex items-center justify-between gap-2"><label className="flex items-center gap-2 text-xs"><Switch checked={v.is_active} onCheckedChange={value=>changeVariant(v.id,{is_active:value})}/>Available option</label><Button type="button" size="sm" variant="outline" disabled={!!savingVariant || saving} onClick={()=>saveVariant(v)}>{savingVariant===v.id?"Saving…":"Save variant"}</Button></div>
+                  </div>)}
+                </section>}
 
-                {form.productType === "physical" && (
+                {form.productType === "physical" && !hasVariants && (
                   <div className="space-y-4 rounded-xl bg-muted/50 p-4">
                     <div className="flex items-center justify-between">
                       <Label htmlFor="trackInventory">Track Inventory</Label>
@@ -432,7 +469,7 @@ const EditProduct = () => {
                   onChange={setRelatedProductIds}
                 />
 
-                <Button variant="hero" size="lg" className="w-full" disabled={saving}>
+                <Button variant="hero" size="lg" className="w-full" disabled={saving || !!savingVariant}>
                   {saving ? "Saving..." : "Save Changes"}
                 </Button>
               </form>

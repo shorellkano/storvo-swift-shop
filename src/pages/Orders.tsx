@@ -87,9 +87,13 @@ const Orders = () => {
 
   const handleStatusChange = async (orderId: string, newStatus: string) => {
     setUpdatingId(orderId);
-    const { error } = await supabase.from("orders").update({ status: newStatus }).eq("id", orderId);
+    const target=orders.find(o=>o.id===orderId);
+    if(target?.variant_checkout_request_id && newStatus==="paid" && !window.confirm("Confirm that you have received payment and that the ordered items are available. Stock will be deducted now.")){setUpdatingId(null);return;}
+    const { error } = target?.variant_checkout_request_id
+      ? await (supabase as any).rpc("storvo_transition_variant_manual_order",{p_order_id:orderId,p_status:newStatus})
+      : await supabase.from("orders").update({ status: newStatus }).eq("id", orderId);
     if (error) {
-      toast.error("Failed to update order status");
+      toast.error(target?.variant_checkout_request_id ? "Unable to update variant order. Check stock, payment and order status." : "Failed to update order status");
     } else {
       setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o)));
       const label = ORDER_STATUSES.find((s) => s.value === newStatus)?.label;
@@ -252,7 +256,7 @@ const Orders = () => {
                                 {ORDER_STATUSES.map((s) => (
                                   <DropdownMenuItem
                                     key={s.value}
-                                    disabled={s.value === order.status}
+                                    disabled={s.value === order.status || (!!order.variant_checkout_request_id && !(order.status==="pending" ? ["paid","cancelled"].includes(s.value) : order.status==="paid" ? s.value==="processing" : order.status==="processing" ? s.value==="shipped" : order.status==="shipped" ? s.value==="delivered" : false))}
                                     onClick={() => handleStatusChange(order.id, s.value)}
                                     className="cursor-pointer"
                                   >
@@ -290,7 +294,7 @@ const Orders = () => {
                         <div className="mt-3 border-t border-border pt-3 space-y-1">
                           {order.order_items.map((item: any) => (
                             <div key={item.id} className="flex justify-between text-sm">
-                              <span className="text-foreground">{item.products?.name} × {item.quantity}</span>
+                              <span className="text-foreground">{item.variant_snapshot?.product_name || item.products?.name} × {item.quantity}{item.variant_snapshot?.options && <span className="block text-xs text-muted-foreground">{Object.entries(item.variant_snapshot.options).map(([k,v])=>`${k}: ${v}`).join(" · ")}</span>}</span>
                               <span className="text-muted-foreground">{formatCurrency(Number(item.total))}</span>
                             </div>
                           ))}
