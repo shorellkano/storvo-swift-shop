@@ -1,6 +1,6 @@
 import { X, ShoppingCart, Plus, Minus, Trash2, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { CartItem } from "@/hooks/useCart";
+import { CartItem, cartItemKey, cartUnitPrice, cartVariantLabel } from "@/hooks/useCart";
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -11,6 +11,7 @@ interface CartDrawerProps {
   onCheckout: () => void;
   brandColor: string;
   deliveryFee: number;
+  preview?: boolean;
 }
 
 const formatCurrency = (n: number) =>
@@ -25,11 +26,12 @@ const CartDrawer = ({
   onCheckout,
   brandColor,
   deliveryFee,
+  preview = false,
 }: CartDrawerProps) => {
   if (!isOpen) return null;
 
   const cartTotal = cart.reduce(
-    (s, i) => s + Number(i.product.price) * i.quantity,
+    (s, i) => s + cartUnitPrice(i) * i.quantity,
     0
   );
   const orderTotal = cartTotal + deliveryFee;
@@ -93,11 +95,11 @@ const CartDrawer = ({
           ) : (
             cart.map((item) => {
               const image =
-                item.product.product_images?.[0]?.image_url ||
+                item.variant?.imageUrl || item.product.product_images?.[0]?.image_url ||
                 item.product.media?.[0];
               return (
                 <div
-                  key={item.product.id}
+                  key={cartItemKey(item)}
                   className="flex gap-3 rounded-xl border border-border/60 bg-background p-3"
                   data-testid={`cart-item-${item.product.id}`}
                 >
@@ -121,21 +123,22 @@ const CartDrawer = ({
                         {item.product.name}
                       </p>
                       <button
-                        onClick={() => onRemove(item.product.id)}
+                        onClick={() => onRemove(cartItemKey(item))}
                         className="shrink-0 text-muted-foreground hover:text-destructive transition-colors"
                         data-testid={`button-remove-${item.product.id}`}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
+                    {item.variant && <p className="text-xs text-muted-foreground">{cartVariantLabel(item)}</p>}
                     <div className="flex items-center justify-between mt-1.5">
                       <p className="text-sm font-semibold text-foreground">
-                        {formatCurrency(Number(item.product.price) * item.quantity)}
+                        {formatCurrency(cartUnitPrice(item) * item.quantity)}
                       </p>
                       {/* Quantity controls */}
                       <div className="flex items-center gap-1">
                         <button
-                          onClick={() => onUpdateQuantity(item.product.id, -1)}
+                          onClick={() => onUpdateQuantity(cartItemKey(item), -1)}
                           className="flex h-6 w-6 items-center justify-center rounded-md bg-muted text-foreground hover:bg-accent transition-colors"
                           data-testid={`button-decrease-${item.product.id}`}
                         >
@@ -145,7 +148,8 @@ const CartDrawer = ({
                           {item.quantity}
                         </span>
                         <button
-                          onClick={() => onUpdateQuantity(item.product.id, 1)}
+                          onClick={() => onUpdateQuantity(cartItemKey(item), 1)}
+                          disabled={!!item.variant && item.quantity >= item.variant.stock}
                           className="flex h-6 w-6 items-center justify-center rounded-md text-white transition-opacity hover:opacity-80"
                           style={{ background: brandColor }}
                           data-testid={`button-increase-${item.product.id}`}
@@ -156,7 +160,7 @@ const CartDrawer = ({
                     </div>
                     {item.quantity > 1 && (
                       <p className="text-[11px] text-muted-foreground">
-                        {formatCurrency(Number(item.product.price))} each
+                        {formatCurrency(cartUnitPrice(item))} each
                       </p>
                     )}
                   </div>
@@ -198,9 +202,10 @@ const CartDrawer = ({
               className="w-full gap-2 font-semibold text-white"
               style={{ background: brandColor }}
               onClick={onCheckout}
+              disabled={preview || cart.some(item=>item.product.has_variants && !item.variant)}
               data-testid="button-checkout"
             >
-              Proceed to Checkout <ArrowRight className="h-4 w-4" />
+              {preview ? "Preview only — no order" : "Proceed to Checkout"} <ArrowRight className="h-4 w-4" />
             </Button>
             <button
               onClick={onClose}

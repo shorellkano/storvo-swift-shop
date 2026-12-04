@@ -35,7 +35,6 @@ import {
   UploadCloud,
   Plus,
   Minus,
-  Palette,
   Ruler,
   Package,
   FileDown,
@@ -49,6 +48,7 @@ import DashboardSidebar from "@/components/dashboard/DashboardSidebar";
 import PostUploadSuccess from "@/components/dashboard/PostUploadSuccess";
 import UpgradeModal from "@/components/dashboard/UpgradeModal";
 import RelatedProductsPicker from "@/components/product/RelatedProductsPicker";
+import ProductColourPicker, { type ColourChoice } from "@/components/product/ProductColourPicker";
 
 const AVAILABLE_SIZES = [
   "XXS",
@@ -77,6 +77,8 @@ interface ColorOption {
 }
 
 interface VariantRow {
+  key: string;
+  options: Record<string, string>;
   size: string;
   colorId: string;
   colorName: string;
@@ -234,17 +236,18 @@ const AddProduct = () => {
       ColorOption[]
     >([]);
 
-  const [
-    newColorName,
-    setNewColorName,
-  ] =
-    useState("");
-
-  const [
-    newColorHex,
-    setNewColorHex,
-  ] =
-    useState("#000000");
+  const [extraOptions, setExtraOptions] = useState<{id:string; name:string; values:string}[]>([]);
+  const [showSizes, setShowSizes] = useState(false);
+  const [showColours, setShowColours] = useState(false);
+  const [customSizes, setCustomSizes] = useState("");
+  const splitValues = (value:string) => Array.from(new Map(value.split(/[,\n]/).map(v=>v.trim()).filter(Boolean).map(v=>[v.toLowerCase(),v])).values());
+  const dimensions = [
+    ...(showSizes ? [{name:"Size", values:Array.from(new Set([...selectedSizes,...splitValues(customSizes)]))}] : []),
+    ...(showColours ? [{name:"Colour", values:colors.map(c=>c.name)}] : []),
+    ...extraOptions.map(o=>({name:o.name.trim(),values:splitValues(o.values)})),
+  ];
+  const combinationCount = dimensions.reduce((n,d)=>n*d.values.length, dimensions.length ? 1 : 0);
+  const invalidDimensions = dimensions.some(d=>!d.name || !d.values.length || d.name.length>60 || d.values.some(v=>v.length>60)) || new Set(dimensions.map(d=>d.name.toLowerCase())).size!==dimensions.length || extraOptions.some(o=>["size","colour","color"].includes(o.name.trim().toLowerCase()));
 
   const [
     variantRows,
@@ -327,9 +330,8 @@ const AddProduct = () => {
       storeProductType ===
       "digital"
     ) {
-      setHasVariants(
-        false,
-      );
+      setHasVariants(false);
+      setExtraOptions([]); setShowSizes(false); setShowColours(false); setCustomSizes("");
 
       setSelectedSizes(
         [],
@@ -381,97 +383,28 @@ const AddProduct = () => {
   ]);
 
   useEffect(() => {
-    try {
-      if (
-        !hasVariants ||
-        selectedSizes.length ===
-          0 ||
-        colors.length === 0
-      ) {
-        setVariantRows(
-          [],
-        );
-
-        return;
-      }
-
-      const newRows:
-        VariantRow[] =
-          [];
-
-      for (
-        const size of
-        selectedSizes
-      ) {
-        for (
-          const color of
-          colors
-        ) {
-          if (
-            !size ||
-            !color
-          ) {
-            continue;
-          }
-
-          const existing =
-            variantRows.find(
-              (row) =>
-                row.size ===
-                  size &&
-                row.colorId ===
-                  color.id,
-            );
-
-          newRows.push({
-            size,
-            colorId:
-              color.id,
-            colorName:
-              color.name,
-            colorHex:
-              color.hex,
-
-            sku:
-              existing?.sku ||
-              `${form.name
-                .toUpperCase()
-                .replace(
-                  /[^A-Z0-9]/g,
-                  "-",
-                )}-${size}-${color.name
-                .substring(
-                  0,
-                  3,
-                )
-                .toUpperCase()}`,
-
-            priceOverride:
-              existing?.priceOverride ||
-              "",
-
-            stock:
-              existing?.stock ??
-              0,
-          });
-        }
-      }
-
-      setVariantRows(
-        newRows,
-      );
-    } catch (err) {
-      console.error(
-        "Error generating variants:",
-        err,
-      );
+    if (!hasVariants || invalidDimensions || !combinationCount || combinationCount > 100) {
+      setVariantRows([]);
+      return;
     }
-  }, [
-    hasVariants,
-    selectedSizes,
-    colors,
-    form.name,
-  ]);
+    const combinations = dimensions.reduce<Record<string,string>[]>((rows, dimension) =>
+      rows.flatMap(row=>dimension.values.map(value=>({...row,[dimension.name]:value}))), [{}]);
+    setVariantRows(previous => combinations.map(options => {
+      const key = JSON.stringify(Object.entries(options).sort(([a],[b])=>a.localeCompare(b)));
+      const prior = previous.find(row=>row.key===key);
+      const colour = showColours ? colors.find(c=>c.name===options.Colour) : undefined;
+      return {
+        key, options,
+        size: AVAILABLE_SIZES.includes(options.Size) ? options.Size : "One Size",
+        colorId: colour?.id ?? "",
+        colorName: colour?.name ?? "Not applicable",
+        colorHex: colour?.hex ?? "#808080",
+        sku: prior?.sku ?? "",
+        priceOverride: prior?.priceOverride ?? "",
+        stock: prior?.stock ?? 0,
+      };
+    }));
+  }, [hasVariants, selectedSizes, customSizes, colors, extraOptions, showSizes, showColours]);
 
   const maxImages =
     isPro
@@ -534,9 +467,8 @@ const AddProduct = () => {
         null,
       );
 
-      setHasVariants(
-        false,
-      );
+      setHasVariants(false);
+      setExtraOptions([]); setShowSizes(false); setShowColours(false); setCustomSizes("");
 
       setSelectedSizes(
         [],
@@ -688,60 +620,11 @@ const AddProduct = () => {
             ],
     );
 
-  const addColor =
-    () => {
-      try {
-        if (
-          !newColorName.trim()
-        ) {
-          toast.error(
-            "Please enter a color name",
-          );
-
-          return;
-        }
-
-        const newColor:
-          ColorOption = {
-          id:
-            Date.now().toString(),
-
-          name:
-            newColorName.trim(),
-
-          hex:
-            newColorHex,
-        };
-
-        setColors(
-          (previous) => [
-            ...previous,
-            newColor,
-          ],
-        );
-
-        setNewColorName(
-          "",
-        );
-
-        setNewColorHex(
-          "#000000",
-        );
-
-        toast.success(
-          `Added color: ${newColor.name}`,
-        );
-      } catch (err) {
-        console.error(
-          "Error adding color:",
-          err,
-        );
-
-        toast.error(
-          "Failed to add color",
-        );
-      }
-    };
+  const addColor = (choice: ColourChoice) => {
+    const name = choice.name.trim();
+    if (!name) return;
+    setColors(previous => previous.some(c=>c.name.trim().toLowerCase()===name.toLowerCase()) ? previous : [...previous,{id:crypto.randomUUID(),name,hex:choice.hex}]);
+  };
 
   const removeColor = (
     id: string,
@@ -846,25 +729,13 @@ const AddProduct = () => {
           "physical" &&
         hasVariants
       ) {
-        if (
-          selectedSizes.length ===
-          0
-        ) {
-          toast.error(
-            "Please select at least one size",
-          );
-
+        if (invalidDimensions || !combinationCount || combinationCount > 100 || variantRows.length !== combinationCount) {
+          toast.error("Add complete, uniquely named options with 1–100 combinations.");
           return;
         }
-
-        if (
-          colors.length ===
-          0
-        ) {
-          toast.error(
-            "Please add at least one color",
-          );
-
+        const skus = variantRows.map(v=>v.sku.trim().toLowerCase()).filter(Boolean);
+        if (new Set(skus).size !== skus.length || variantRows.some(v=>!Number.isInteger(v.stock) || v.stock<0 || (v.priceOverride!=="" && (!Number.isFinite(Number(v.priceOverride)) || Number(v.priceOverride)<0)))) {
+          toast.error("Check unique SKUs, stock quantities and prices.");
           return;
         }
       }
@@ -950,16 +821,19 @@ const AddProduct = () => {
                   ? hasVariants
                   : false,
 
+              // Variant checkout is introduced in the next stage. Save as a draft.
+              ...(finalProductType === "physical" && hasVariants ? {is_active:false} : {}),
+
               variant_options:
                 finalProductType ===
                   "physical" &&
                 hasVariants
                   ? JSON.stringify({
-                      sizes:
-                        selectedSizes,
+                      options: dimensions,
+                      sizes: showSizes ? dimensions.find(d=>d.name==='Size')?.values ?? [] : [],
 
                       colors:
-                        colors.map(
+                        (showColours ? colors : []).map(
                           (
                             color,
                           ) => ({
@@ -991,7 +865,7 @@ const AddProduct = () => {
             error:
               variantError,
           } =
-            await supabase
+            await (supabase as any)
               .from(
                 "product_variants",
               )
@@ -1011,8 +885,7 @@ const AddProduct = () => {
                       variant.colorHex,
 
                     sku:
-                      variant.sku ||
-                      null,
+                      variant.sku.trim() || null,
 
                     price_override:
                       variant.priceOverride
@@ -1023,6 +896,7 @@ const AddProduct = () => {
 
                     stock_quantity:
                       variant.stock,
+                    option_values: variant.options,
                   }),
                 ),
               );
@@ -1105,11 +979,8 @@ const AddProduct = () => {
                       index,
 
                     color_name:
-                      finalProductType ===
-                        "physical"
-                        ? image.colorName ||
-                          null
-                        : null,
+                      finalProductType === "physical" && hasVariants && showColours && colors.some(c=>c.name===image.colorName)
+                        ? image.colorName || null : null,
                   });
 
               if (
@@ -1237,6 +1108,11 @@ const AddProduct = () => {
           }
         }
 
+        if (finalProductType === "physical" && hasVariants) {
+          toast.success("Variant product saved as a draft. It can be published when variant checkout is ready.");
+          navigate("/dashboard/products");
+          return;
+        }
         setCreatedProduct({
           id:
             product.id,
@@ -1679,11 +1555,11 @@ const AddProduct = () => {
                           <div>
                             <Label className="text-base font-semibold flex items-center gap-2">
                               <Ruler className="h-4 w-4 text-primary" />
-                              Use Size & Color Variants
+                              Product options & variants
                             </Label>
 
                             <p className="text-xs text-muted-foreground mt-1">
-                              Enable for fashion items such as clothing, shoes or wigs that need sizes and colours.
+                              Choose only the options your product needs. New variant products are saved as drafts until variant checkout is ready.
                             </p>
                           </div>
 
@@ -1700,7 +1576,8 @@ const AddProduct = () => {
 
                       {hasVariants && (
                         <div className="space-y-6 rounded-xl border border-primary/20 bg-primary/5 p-5">
-                          <div>
+                          <div className="flex flex-wrap gap-3"><Button type="button" variant={showSizes?"default":"outline"} onClick={()=>setShowSizes(v=>!v)}>Size</Button><Button type="button" variant={showColours?"default":"outline"} onClick={()=>setShowColours(v=>!v)}>Colour</Button><Button type="button" variant="outline" disabled={extraOptions.length>=4} onClick={()=>setExtraOptions(v=>[...v,{id:crypto.randomUUID(),name:"",values:""}])}>+ Custom option</Button></div>
+                          {showSizes && <div>
                             <Label className="flex items-center gap-2 mb-3">
                               <Ruler className="h-4 w-4" />
                               Available Sizes
@@ -1742,144 +1619,17 @@ const AddProduct = () => {
                                 ),
                               )}
                             </div>
-                          </div>
+                            <Input className="mt-3" value={customSizes} onChange={e=>setCustomSizes(e.target.value)} placeholder="Other sizes, separated by commas" />
+                          </div>}
 
-                          <div>
-                            <Label className="flex items-center gap-2 mb-3">
-                              <Palette className="h-4 w-4" />
-                              Colors
-                            </Label>
-
-                            {colors.length >
-                              0 && (
-                              <div className="flex flex-wrap gap-2 mb-3">
-                                {colors.map(
-                                  (
-                                    color,
-                                  ) => (
-                                    <div
-                                      key={
-                                        color.id
-                                      }
-                                      className="flex items-center gap-2 rounded-full border border-border bg-card pl-1 pr-3 py-1"
-                                    >
-                                      <div
-                                        className="h-6 w-6 rounded-full border border-border/50 shadow-sm"
-                                        style={{
-                                          backgroundColor:
-                                            color.hex,
-                                        }}
-                                        title={`Hex: ${color.hex}`}
-                                      />
-
-                                      <span className="text-sm font-medium text-foreground">
-                                        {
-                                          color.name
-                                        }
-                                      </span>
-
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          removeColor(
-                                            color.id,
-                                          )
-                                        }
-                                        className="ml-1 rounded-full p-0.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-                                      >
-                                        <X className="h-3 w-3" />
-                                      </button>
-                                    </div>
-                                  ),
-                                )}
-                              </div>
-                            )}
-
-                            <div className="flex gap-2 items-end bg-muted/30 p-3 rounded-xl border border-border/50">
-                              <div className="flex-1">
-                                <Label className="text-xs text-muted-foreground mb-1.5 block">
-                                  Color Name
-                                </Label>
-
-                                <Input
-                                  placeholder="e.g. Navy Blue"
-                                  value={
-                                    newColorName
-                                  }
-                                  onChange={(
-                                    event,
-                                  ) =>
-                                    setNewColorName(
-                                      event
-                                        .target
-                                        .value,
-                                    )
-                                  }
-                                  onKeyDown={(
-                                    event,
-                                  ) => {
-                                    if (
-                                      event.key ===
-                                      "Enter"
-                                    ) {
-                                      event.preventDefault();
-
-                                      addColor();
-                                    }
-                                  }}
-                                  className="h-9"
-                                />
-                              </div>
-
-                              <div className="flex flex-col items-center gap-1">
-                                <Label className="text-xs text-muted-foreground">
-                                  Pick
-                                </Label>
-
-                                <div className="relative h-9 w-14 overflow-hidden rounded-lg border border-border bg-white shadow-sm">
-                                  <input
-                                    type="color"
-                                    value={
-                                      newColorHex
-                                    }
-                                    onChange={(
-                                      event,
-                                    ) =>
-                                      setNewColorHex(
-                                        event
-                                          .target
-                                          .value,
-                                      )
-                                    }
-                                    className="absolute -top-2 -left-2 h-16 w-20 cursor-pointer opacity-0"
-                                  />
-
-                                  <div
-                                    className="h-full w-full pointer-events-none"
-                                    style={{
-                                      backgroundColor:
-                                        newColorHex,
-                                    }}
-                                  />
-                                </div>
-                              </div>
-
-                              <Button
-                                type="button"
-                                size="sm"
-                                onClick={
-                                  addColor
-                                }
-                                disabled={
-                                  !newColorName.trim()
-                                }
-                                className="h-9 px-4"
-                              >
-                                <Plus className="h-4 w-4 mr-1" />
-                                Add
-                              </Button>
-                            </div>
-                          </div>
+                          {showColours && <ProductColourPicker
+                            selected={colors}
+                            onAdd={addColor}
+                            onRemove={removeColor}
+                          />}
+                          {extraOptions.map((option,i)=><div key={option.id} className="space-y-2 rounded-lg border p-3 bg-card"><div className="flex gap-2"><Input aria-label="Option name" placeholder="e.g. Length, Texture, Portion" maxLength={60} value={option.name} onChange={e=>setExtraOptions(v=>v.map((o,j)=>j===i?{...o,name:e.target.value}:o))}/><Button type="button" variant="outline" onClick={()=>setExtraOptions(v=>v.filter(o=>o.id!==option.id))}>Remove</Button></div><Textarea aria-label="Option values" placeholder="e.g. 12 inches, 18 inches, 24 inches" value={option.values} onChange={e=>setExtraOptions(v=>v.map((o,j)=>j===i?{...o,values:e.target.value}:o))}/><p className="text-xs text-muted-foreground">Separate values with commas or new lines.</p></div>)}
+                          {invalidDimensions && <p className="text-sm text-muted-foreground">Complete each option with a unique name and values. Use the Size or Colour button for those options.</p>}
+                          {combinationCount>100 && <p className="text-sm text-destructive">Maximum 100 combinations. Reduce option values.</p>}
 
                           {variantRows.length >
                             0 && (
@@ -1893,11 +1643,7 @@ const AddProduct = () => {
                                   <thead className="bg-muted/50">
                                     <tr>
                                       <th className="text-left px-3 py-2 font-medium">
-                                        Size
-                                      </th>
-
-                                      <th className="text-left px-3 py-2 font-medium">
-                                        Color
+                                        Combination
                                       </th>
 
                                       <th className="text-left px-3 py-2 font-medium">
@@ -1921,33 +1667,12 @@ const AddProduct = () => {
                                         index,
                                       ) => (
                                         <tr
-                                          key={`${row.size}-${row.colorId}`}
+                                          key={row.key}
                                           className="border-t border-border/50"
                                         >
                                           <td className="px-3 py-2">
-                                            <Badge variant="secondary">
-                                              {
-                                                row.size
-                                              }
-                                            </Badge>
+                                            <div className="flex flex-wrap gap-1">{Object.entries(row.options).map(([name,value])=><Badge key={name} variant="secondary">{name}: {value}</Badge>)}</div>
                                           </td>
-
-                                          <td className="px-3 py-2">
-                                            <div className="flex items-center gap-2">
-                                              <div
-                                                className="h-4 w-4 rounded-full border border-border/50"
-                                                style={{
-                                                  backgroundColor:
-                                                    row.colorHex,
-                                                }}
-                                              />
-
-                                              {
-                                                row.colorName
-                                              }
-                                            </div>
-                                          </td>
-
                                           <td className="px-3 py-2">
                                             <Input
                                               value={
@@ -1965,7 +1690,7 @@ const AddProduct = () => {
                                                 )
                                               }
                                               className="h-8 text-xs"
-                                              placeholder="Auto"
+                                              placeholder="Optional"
                                             />
                                           </td>
 
@@ -2014,11 +1739,7 @@ const AddProduct = () => {
                                                 <Minus className="h-3 w-3" />
                                               </Button>
 
-                                              <span className="w-8 text-center text-sm">
-                                                {
-                                                  row.stock
-                                                }
-                                              </span>
+                                              <Input type="number" min="0" step="1" aria-label="Stock quantity" className="h-8 w-20 text-center text-xs" value={row.stock} onChange={e=>updateVariantRow(index,"stock",Number(e.target.value))}/>
 
                                               <Button
                                                 type="button"
@@ -2199,7 +1920,7 @@ const AddProduct = () => {
                               <div className="flex-1">
                                 {storeProductType ===
                                   "physical" &&
-                                hasVariants &&
+                                hasVariants && showColours &&
                                 colors.length >
                                   0 ? (
                                   <>
@@ -2512,7 +2233,7 @@ const AddProduct = () => {
                       ? isDigitalStore
                         ? "Adding digital product..."
                         : "Adding product..."
-                      : pageTitle}
+                      : hasVariants && storeProductType === "physical" ? "Save variant draft" : pageTitle}
                   </Button>
                 </form>
               </div>

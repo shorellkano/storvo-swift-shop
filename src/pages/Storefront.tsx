@@ -349,6 +349,7 @@ const Storefront = () => {
     return () => { active = false; };
   }, [store?.logo_url, store?.storefront_config?.branding?.retailColorMode, store?.id]);
   const [products, setProducts] = useState<any[]>([]);
+  const [shopCollections,setShopCollections]=useState<any[]>([]);
   const [serviceRecords, setServiceRecords] = useState<ServiceItem[]>([]);
   const [showCart, setShowCart] = useState(false);
   const { cart, addToCart: hookAddToCart, updateQuantity, removeFromCart, cartCount, cartTotal } = useCart(slug);
@@ -518,6 +519,7 @@ setIsPro(proStatus === true);
   );
 
   setProducts([]);
+  setShopCollections([]);
   setLoading(false);
 
   return;
@@ -532,12 +534,17 @@ setIsPro(proStatus === true);
 
       const productList = prods || [];
       setProducts(productList);
+      if(!digitalStore){
+        const {data:collectionRows,error:collectionError}=await db.from("collections").select("id,name,slug,description,cover_image_url,display_order,collection_products(product_id,display_order)").eq("store_id",storeData.id).eq("is_active",true).order("display_order").order("name");
+        if(!collectionError){const byId=new Map(productList.map((p:any)=>[p.id,p]));setShopCollections((collectionRows||[]).map((c:any)=>{const items=(c.collection_products||[]).slice().sort((a:any,b:any)=>a.display_order-b.display_order).map((r:any)=>byId.get(r.product_id)).filter(Boolean);const first=items[0] as any;return {...c,count:items.length,image:c.cover_image_url||first?.product_images?.slice().sort((a:any,b:any)=>a.display_order-b.display_order)[0]?.image_url};}).filter((c:any)=>c.count>0));}else setShopCollections([]);
+      }else setShopCollections([]);
       setLoading(false);
 
       const productSlug = new URLSearchParams(window.location.search).get("product");
       if (productSlug) {
         const target = productList.find((p: any) => p.slug === productSlug);
         if (target) {
+          if (target.has_variants && target.slug) { navigate(`/store/${slug}/p/${target.slug}`); return; }
           setSelectedProduct(target);
           trackProductView(target.id, storeData.id);
         }
@@ -558,6 +565,7 @@ setIsPro(proStatus === true);
   };
 
   const openProduct = (product: any, storeId: string) => {
+    if (product.has_variants && product.slug) { navigate(`/store/${slug}/p/${product.slug}`); return; }
     setSelectedProduct(product);
     setRelatedProducts([]);
     setOfferSent(false);
@@ -588,6 +596,7 @@ setIsPro(proStatus === true);
   };
 
   const addToCart = (product: any) => {
+    if (product.has_variants) { if(product.slug) navigate(`/store/${slug}/p/${product.slug}`); return; }
     hookAddToCart(product);
     const id = product.id;
     setAddedIds((prev) => ({ ...prev, [id]: true }));
@@ -1079,6 +1088,7 @@ const filteredProducts = products.filter(
         {retail && <nav aria-label="Shop navigation" className="hidden items-center gap-6 md:flex">
           <button type="button" className="text-sm font-semibold" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>Home</button>
           {!!products.length && <button type="button" className="text-sm font-semibold" onClick={() => scrollToRetail("store-products")}>Shop</button>}
+          {shopCollections.length>0 && <button type="button" className="text-sm font-semibold" onClick={()=>scrollToRetail("store-collections")}>Collections</button>}
           {hasGallery && <button type="button" className="text-sm font-semibold" onClick={() => scrollToRetail("store-lookbook")}>Lookbook</button>}
           {hasRetailContact && <button type="button" className="text-sm font-semibold" onClick={() => scrollToRetail("store-contact")}>Contact</button>}
           {showProductSearch && products.length > 0 && <button type="button" aria-label="Search products" onClick={() => { scrollToRetail("store-products"); document.getElementById("retail-search")?.focus({ preventScroll: true }); }}><Search className="h-5 w-5" /></button>}
@@ -1108,9 +1118,10 @@ const filteredProducts = products.filter(
           )}
         </button>
       </div>
-      {retail && <nav aria-label="Mobile shop navigation" className="flex items-center justify-around border-t border-border/50 px-4 py-2 md:hidden">
+      {retail && <nav aria-label="Mobile shop navigation" className="flex items-center justify-around gap-1 overflow-x-auto whitespace-nowrap border-t border-border/50 px-2 py-2 md:hidden">
         <button type="button" className="px-3 py-1 text-xs font-semibold" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>Home</button>
         {!!products.length && <button type="button" className="px-3 py-1 text-xs font-semibold" onClick={() => scrollToRetail("store-products")}>Shop</button>}
+        {shopCollections.length>0 && <button type="button" className="px-3 py-1 text-xs font-semibold" onClick={()=>scrollToRetail("store-collections")}>Collections</button>}
         {hasGallery && <button type="button" className="px-3 py-1 text-xs font-semibold" onClick={() => scrollToRetail("store-lookbook")}>Lookbook</button>}
         {showProductSearch && products.length > 0 && <button type="button" className="flex items-center gap-1 px-3 py-1 text-xs font-semibold" onClick={() => { scrollToRetail("store-products"); document.getElementById("retail-search")?.focus({ preventScroll: true }); }}><Search className="h-4 w-4" /> Search</button>}
         {hasRetailContact && <button type="button" className="px-3 py-1 text-xs font-semibold" onClick={() => scrollToRetail("store-contact")}>Contact</button>}
@@ -1287,7 +1298,7 @@ const filteredProducts = products.filter(
                                   ? undefined
                                   : brandColor,
                             }}
-                            onClick={() =>
+                            onClick={() => product.has_variants && product.slug ? navigate(`/store/${slug}/p/${product.slug}`) : !product.has_variants &&
                               navigate(
                                 `/store/${slug}/checkout`,
                                 {
@@ -1306,7 +1317,7 @@ const filteredProducts = products.filter(
                           >
                             <Zap className="h-4 w-4" />
 
-                            Buy Now -{" "}
+                            {product.has_variants ? "Choose options — " : "Buy Now - "}
                             {formatCurrency(
                               Number(
                                 product.price,
@@ -1492,6 +1503,7 @@ featuredLabel={
             </section>
           )}
 
+          {retail && shopCollections.length>0 && <section id="store-collections" className="scroll-mt-32 space-y-4"><div><p className="text-xs font-bold uppercase tracking-[0.18em]" style={{color:brandColor}}>Explore the store</p><h2 className="mt-1 font-display text-2xl font-bold">Shop by collection</h2></div><div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{shopCollections.map(c=><button type="button" key={c.id} onClick={()=>navigate(`/store/${slug}/c/${encodeURIComponent(c.slug)}`)} className="group overflow-hidden rounded-xl border border-border/60 bg-card text-left"><div className="aspect-[4/3] overflow-hidden bg-muted">{c.image&&<img src={c.image} alt={c.name} loading="lazy" className="h-full w-full object-cover transition-transform group-hover:scale-105"/>}</div><div className="p-3"><h3 className="font-semibold" style={{color:brandColor}}>{c.name}</h3><p className="text-xs text-muted-foreground">{c.count} {c.count===1?"product":"products"}</p></div></button>)}</div></section>}
           {(!retail || products.length > 0) && <section
             id="store-products"
             className={retail ? "scroll-mt-32" : "scroll-mt-24"}
@@ -1760,7 +1772,7 @@ placeholder={
                               ) : (
                                 <>
                                   <ShoppingCart className="mr-1.5 h-4 w-4" />
-                                  {isDigitalStore ? "Get access" : "Add"}
+                                  {product.has_variants ? "Choose options" : isDigitalStore ? "Get access" : "Add"}
                                 </>
                               )}
                             </button>
@@ -1932,6 +1944,7 @@ placeholder={
                           style={{ background: outOfStock ? undefined : brandColor }}
                           disabled={outOfStock}
                           onClick={() => {
+                            if (selectedProduct.has_variants) { if(selectedProduct.slug) navigate(`/store/${slug}/p/${selectedProduct.slug}`); return; }
                             const existing = cart.find(i => i.product.id === selectedProduct.id);
                             const newCart = existing
                               ? cart.map(i => i.product.id === selectedProduct.id ? { ...i, quantity: i.quantity + 1 } : i)
@@ -1950,7 +1963,7 @@ placeholder={
                           className="w-full font-semibold transition-all duration-150 active:scale-95"
                           style={{ borderColor: brandColor, color: brandColor }}
                           disabled={outOfStock}
-                          onClick={() => { hookAddToCart(selectedProduct); setSelectedProduct(null); toast.success(`${selectedProduct.name} added to cart`); }}
+                          onClick={() => { if(selectedProduct.has_variants){if(selectedProduct.slug) navigate(`/store/${slug}/p/${selectedProduct.slug}`);return;} hookAddToCart(selectedProduct); setSelectedProduct(null); toast.success(`${selectedProduct.name} added to cart`); }}
                         >
 <ShoppingCart className="mr-2 h-4 w-4" />
 {isDigitalStore ? "Get access" : "Add to Cart"}                          {cartCount > 0 && (
@@ -2005,6 +2018,7 @@ placeholder={
                     className="w-full h-12 rounded-xl text-base font-bold text-white transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2"
                     style={{ background: outOfStock ? undefined : brandColor }}
                     onClick={() => {
+                      if (selectedProduct.has_variants) { if(selectedProduct.slug) navigate(`/store/${slug}/p/${selectedProduct.slug}`); return; }
                       const existing = cart.find(i => i.product.id === selectedProduct.id);
                       const newCart = existing
                         ? cart.map(i => i.product.id === selectedProduct.id ? { ...i, quantity: i.quantity + 1 } : i)

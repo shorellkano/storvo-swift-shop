@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { Plus, Layers, Pencil, Trash2, X, Check, ExternalLink, GripVertical } from "lucide-react";
+import { Plus, Layers, Pencil, Trash2, X, Check, ExternalLink, ArrowUp, ArrowDown, Copy } from "lucide-react";
 
 const slugify = (text: string) =>
   text.toLowerCase().replace(/[^a-z0-9\s]/g, "").trim().replace(/\s+/g, "-").replace(/-+/g, "-").substring(0, 60);
@@ -41,12 +41,14 @@ const CollectionsPage = () => {
     slug: "",
     description: "",
     is_active: true,
+    cover_image_url: "",
+    display_order: 0,
   });
   const [selectedProductIds, setSelectedProductIds] = useState<string[]>([]);
 
   const fetchData = async () => {
     if (!store) return;
-    const [{ data: cols }, { data: prods }] = await Promise.all([
+    const [{ data: cols, error: colError }, { data: prods, error: prodError }] = await Promise.all([
       supabase
         .from("collections")
         .select("*, collection_products(count)")
@@ -54,11 +56,11 @@ const CollectionsPage = () => {
         .order("display_order"),
       supabase
         .from("products")
-        .select("id, name, price, product_images(image_url, display_order)")
+        .select("id, name, price, is_active, product_images(image_url, display_order)")
         .eq("store_id", store.id)
-        .eq("is_active", true)
         .order("name"),
     ]);
+    if(colError || prodError){toast.error("Could not load collections or products. Please refresh.");setLoading(false);return;}
     const withCounts = (cols || []).map((c: any) => ({
       ...c,
       product_count: c.collection_products?.[0]?.count || 0,
@@ -72,7 +74,7 @@ const CollectionsPage = () => {
 
   const openCreate = () => {
     setEditingId(null);
-    setForm({ name: "", slug: "", description: "", is_active: true });
+    setForm({ name: "", slug: "", description: "", is_active: true, cover_image_url:"", display_order: Math.max(-1,...collections.map(c=>c.display_order))+1 });
     setSelectedProductIds([]);
     setProductSearch("");
     setShowForm(true);
@@ -85,11 +87,14 @@ const CollectionsPage = () => {
       slug: col.slug,
       description: col.description || "",
       is_active: col.is_active,
+      cover_image_url: col.cover_image_url || "",
+      display_order: col.display_order,
     });
-    const { data: cp } = await supabase
+    const { data: cp,error } = await supabase
       .from("collection_products")
       .select("product_id")
-      .eq("collection_id", col.id);
+      .eq("collection_id", col.id).order("display_order");
+    if(error){toast.error("Could not load collection products.");setEditingId(null);return;}
     setSelectedProductIds((cp || []).map((r: any) => r.product_id));
     setProductSearch("");
     setShowForm(true);
@@ -104,6 +109,7 @@ const CollectionsPage = () => {
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
   };
+  const moveProduct = (id:string,delta:number) => setSelectedProductIds(previous=>{const next=[...previous],i=next.indexOf(id),j=i+delta;if(i<0||j<0||j>=next.length)return previous;[next[i],next[j]]=[next[j],next[i]];return next;});
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -111,36 +117,42 @@ const CollectionsPage = () => {
     setSaving(true);
     try {
       const slug = form.slug || slugify(form.name);
+      if(!slug || collections.some(c=>c.slug===slug && c.id!==editingId))throw new Error("Choose a unique collection link.");
+      if(!Number.isInteger(form.display_order)||form.display_order<0)throw new Error("Enter a valid display order.");
       let collectionId = editingId;
 
       if (editingId) {
-        await supabase
+        const {error} = await supabase
           .from("collections")
-          .update({ name: form.name, slug, description: form.description || null, is_active: form.is_active })
-          .eq("id", editingId);
+          .update({ name: form.name.trim(), slug, description: form.description.trim() || null, is_active: form.is_active,cover_image_url:form.cover_image_url||null,display_order:form.display_order })
+          .eq("id", editingId).eq("store_id",store.id).select("id").single();
+        if(error)throw error;
       } else {
         const { data, error } = await supabase
           .from("collections")
-          .insert({ store_id: store.id, name: form.name, slug, description: form.description || null, is_active: form.is_active })
+          .insert({ store_id: store.id, name: form.name.trim(), slug, description: form.description.trim() || null, is_active: form.is_active,cover_image_url:form.cover_image_url||null,display_order:form.display_order })
           .select("id")
           .single();
         if (error) throw error;
         collectionId = data.id;
+        setEditingId(collectionId);
       }
 
-      // Sync products
-      await supabase.from("collection_products").delete().eq("collection_id", collectionId);
-      if (selectedProductIds.length > 0) {
-        await supabase.from("collection_products").insert(
-          selectedProductIds.map((pid, i) => ({ collection_id: collectionId, product_id: pid, display_order: i }))
-        );
-      }
+      // Preserve existing links until new links are saved. Report failures instead of claiming success.
+      const {data:existing,error:readError}=await supabase.from("collection_products").select("id,product_id,display_order").eq("collection_id",collectionId);
+      if(readError)throw readError;
+      const old=existing||[];
+      const added=selectedProductIds.filter(pid=>!old.some(r=>r.product_id===pid));
+      if(added.length){const {error}=await supabase.from("collection_products").insert(added.map(pid=>({collection_id:collectionId,product_id:pid,display_order:selectedProductIds.indexOf(pid)})));if(error)throw error;}
+      for(const row of old){const index=selectedProductIds.indexOf(row.product_id);if(index>=0 && index!==row.display_order){const {error}=await supabase.from("collection_products").update({display_order:index}).eq("id",row.id).eq("collection_id",collectionId).select("id").single();if(error)throw error;}}
+      const removed=old.filter(row=>!selectedProductIds.includes(row.product_id)).map(row=>row.id);
+      if(removed.length){const {data,error}=await supabase.from("collection_products").delete().eq("collection_id",collectionId).in("id",removed).select("id");if(error)throw error;if(data?.length!==removed.length)throw new Error("Some product links could not be removed.");}
 
       toast.success(editingId ? "Collection updated!" : "Collection created!");
       setShowForm(false);
       fetchData();
     } catch (err: any) {
-      toast.error(err.message);
+      toast.error(err.message || "Collection could not be fully saved. Please retry.");fetchData();
     } finally {
       setSaving(false);
     }
@@ -149,14 +161,15 @@ const CollectionsPage = () => {
   const handleDelete = async (id: string) => {
     if (!confirm("Delete this collection? Products won't be deleted.")) return;
     setDeleting(id);
-    await supabase.from("collections").delete().eq("id", id);
-    toast.success("Collection deleted.");
+    const {error}=await supabase.from("collections").delete().eq("id", id).eq("store_id",store.id).select("id").single();
+    if(error)toast.error(error.message);else toast.success("Collection deleted.");
     setDeleting(null);
     fetchData();
   };
 
   const toggleActive = async (col: Collection) => {
-    await supabase.from("collections").update({ is_active: !col.is_active }).eq("id", col.id);
+    const {error}=await supabase.from("collections").update({ is_active: !col.is_active }).eq("id", col.id).eq("store_id",store.id).select("id").single();
+    if(error){toast.error(error.message);return;}
     setCollections((prev) => prev.map((c) => c.id === col.id ? { ...c, is_active: !c.is_active } : c));
   };
 
@@ -202,7 +215,7 @@ const CollectionsPage = () => {
                     className="rounded-2xl border border-border/60 bg-card shadow-card p-4 flex items-center gap-3"
                     data-testid={`collection-card-${col.id}`}
                   >
-                    <GripVertical className="h-5 w-5 text-muted-foreground/40 shrink-0" />
+                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-muted">{col.cover_image_url ? <img src={col.cover_image_url} alt="" className="h-full w-full object-cover"/> : <Layers className="m-4 h-6 w-6 text-muted-foreground"/>}</div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <p className="font-semibold text-foreground">{col.name}</p>
@@ -215,6 +228,7 @@ const CollectionsPage = () => {
                       </p>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
+                      <button type="button" aria-label="Copy collection link" onClick={async()=>{try{await navigator.clipboard.writeText(`${window.location.origin}/store/${store.slug}/c/${col.slug}`);toast.success("Collection link copied");}catch{toast.error("Could not copy link");}}} className="rounded-lg p-1.5 hover:bg-accent"><Copy className="h-4 w-4 text-muted-foreground"/></button>
                       <a
                         href={`/store/${store.slug}/c/${col.slug}`}
                         target="_blank"
@@ -298,6 +312,7 @@ const CollectionsPage = () => {
                       <Label>Active (visible on store)</Label>
                       <Switch checked={form.is_active} onCheckedChange={(v) => setForm((f) => ({ ...f, is_active: v }))} />
                     </div>
+                    <div><Label>Display order</Label><Input type="number" min="0" step="1" value={form.display_order} onChange={e=>setForm(f=>({...f,display_order:Number(e.target.value)}))}/><p className="text-xs text-muted-foreground">Lower numbers appear first.</p></div>
 
                     {/* Product Picker */}
                     <div>
@@ -328,7 +343,7 @@ const CollectionsPage = () => {
                                 <div className="h-9 w-9 shrink-0 rounded-lg overflow-hidden bg-muted border border-border/60">
                                   {img && <img src={img} alt="" className="h-full w-full object-cover" />}
                                 </div>
-                                <p className="flex-1 text-sm font-medium text-foreground line-clamp-1">{product.name}</p>
+                                <p className="flex-1 text-sm font-medium text-foreground line-clamp-1">{product.name}{!product.is_active && <span className="ml-1 text-xs text-muted-foreground">(Hidden)</span>}</p>
                                 <div className={`h-5 w-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${isSelected ? "bg-primary border-primary" : "border-border"}`}>
                                   {isSelected && <Check className="h-3 w-3 text-white" />}
                                 </div>
@@ -338,6 +353,8 @@ const CollectionsPage = () => {
                         )}
                       </div>
                     </div>
+                    {selectedProductIds.length>0 && <div className="space-y-2"><Label>Product order</Label>{selectedProductIds.map((pid,i)=>{const p=products.find(p=>p.id===pid);return <div key={pid} className="flex items-center gap-2 rounded border p-2 text-sm"><span className="flex-1 truncate">{i+1}. {p?.name||"Unavailable product"}{p && !p.is_active ? " (Hidden)" : ""}</span><Button type="button" variant="ghost" size="icon" aria-label="Move up" disabled={i===0} onClick={()=>moveProduct(pid,-1)}><ArrowUp className="h-4 w-4"/></Button><Button type="button" variant="ghost" size="icon" aria-label="Move down" disabled={i===selectedProductIds.length-1} onClick={()=>moveProduct(pid,1)}><ArrowDown className="h-4 w-4"/></Button></div>})}</div>}
+                    <div className="space-y-2"><Label>Collection cover</Label><p className="text-xs text-muted-foreground">Choose a product photo or let Storvo use the first available product.</p><div className="flex flex-wrap gap-2"><button type="button" onClick={()=>setForm(f=>({...f,cover_image_url:""}))} className={`rounded-lg border px-3 py-2 text-xs ${!form.cover_image_url?"border-primary":""}`}>Automatic</button>{Array.from(new Set<string>(selectedProductIds.flatMap(pid=>(products.find(p=>p.id===pid)?.product_images||[]).map((img:any)=>img.image_url)).filter(Boolean))).map(url=><button type="button" key={url} aria-label="Select cover image" aria-pressed={form.cover_image_url===url} onClick={()=>setForm(f=>({...f,cover_image_url:url}))} className={`h-16 w-16 overflow-hidden rounded-lg border-2 ${form.cover_image_url===url?"border-primary":"border-transparent"}`}><img src={url} alt="" className="h-full w-full object-cover"/></button>)}</div></div>
 
                     <div className="flex gap-3 pt-2 pb-2">
                       <Button type="button" variant="outline" className="flex-1" onClick={() => setShowForm(false)}>

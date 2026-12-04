@@ -5,12 +5,18 @@ import { useStore } from "@/hooks/useStore";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, ShoppingCart, Zap, Loader2 } from "lucide-react";
 import ProductImageCarousel from "@/components/product/ProductImageCarousel";
+import ProductVariantSelector, { useProductVariants, colourImages } from "@/components/product/ProductVariantSelector";
+import CartDrawer from "@/components/storefront/CartDrawer";
+import { useCart } from "@/hooks/useCart";
 
 const ProductPreview = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { store, loading: storeLoading } = useStore();
   const [product, setProduct] = useState<any>(null);
+  const variants = useProductVariants(product);
+  const previewCart = useCart(id,true);
+  const [showPreviewCart,setShowPreviewCart] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -19,7 +25,7 @@ const ProductPreview = () => {
     const fetchData = async () => {
       const { data: prod } = await supabase
         .from("products")
-        .select("*, product_images(*)")
+        .select("*, product_images(*), product_videos(*)")
         .eq("id", id)
         .eq("store_id", store.id)
         .single();
@@ -45,8 +51,15 @@ const ProductPreview = () => {
 
   if (!product || !store) return null;
 
-  const images = (product.product_images || []).sort((a: any, b: any) => a.display_order - b.display_order);
+  const images = colourImages([...(product.product_images || [])].sort((a: any, b: any) => a.display_order - b.display_order),variants.colour);
   const brandColor = store.brand_color || "#6366F1";
+  const selectedVariant = variants.match;
+  const addPreview = () => {
+    if (!selectedVariant || selectedVariant.stock_quantity<=0) return;
+    const image = images.find((img:any)=>String(img.color_name||"").toLowerCase()===String(variants.colour||"").toLowerCase());
+    previewCart.addToCart(product,1,{id:selectedVariant.id,options:selectedVariant.options,unitPrice:variants.amount,stock:selectedVariant.stock_quantity,imageUrl:image?.image_url});
+    setShowPreviewCart(true);
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -68,7 +81,9 @@ const ProductPreview = () => {
       <div className="mx-auto max-w-3xl px-4 py-6">
         {/* Image carousel */}
         <ProductImageCarousel
+          key={`${product.id}-${variants.colour||"all"}`}
           images={images}
+          videos={product.product_videos || []}
           productName={product.name}
         />
 
@@ -77,9 +92,11 @@ const ProductPreview = () => {
           <div>
             <h1 className="font-display text-2xl font-bold text-foreground">{product.name}</h1>
             <p className="mt-1 text-2xl font-bold" style={{ color: brandColor }}>
-              {formatCurrency(Number(product.price))}
+              {product.has_variants ? variants.priceLabel : formatCurrency(Number(product.price))}
             </p>
           </div>
+
+          {product.has_variants && <ProductVariantSelector model={variants} brandColor={brandColor}/>}
 
           {product.description && (
             <div className="rounded-xl bg-muted/50 p-4">
@@ -89,7 +106,7 @@ const ProductPreview = () => {
             </div>
           )}
 
-          {product.track_inventory && (
+          {!product.has_variants && product.track_inventory && (
             <p className="text-sm text-muted-foreground">
               {product.stock_quantity > 0 ? `${product.stock_quantity} in stock` : "Out of stock"}
             </p>
@@ -101,25 +118,28 @@ const ProductPreview = () => {
               size="lg"
               className="flex-1 font-semibold text-primary-foreground"
               style={{ background: brandColor }}
-              onClick={() => {}}
+              disabled={!product.has_variants || !selectedVariant || selectedVariant.stock_quantity<=0}
+              onClick={addPreview}
             >
-              <ShoppingCart className="mr-2 h-5 w-5" /> Add to Cart
+              <ShoppingCart className="mr-2 h-5 w-5" /> {product.has_variants ? "Test Add to Cart" : "Add to Cart"}
             </Button>
             <Button
               size="lg"
               className="flex-1 font-semibold"
               variant="outline"
-              onClick={() => {}}
+              disabled
             >
               <Zap className="mr-2 h-5 w-5" /> Buy Now
             </Button>
           </div>
 
           <p className="text-center text-xs text-muted-foreground pt-2">
-            This is a preview. Buttons are disabled in preview mode.
+            {product.has_variants ? "Test your options in an isolated preview cart. No order or payment will be created." : "This is a preview. Buttons are disabled in preview mode."}
           </p>
+          {product.has_variants && <Button type="button" variant="outline" className="w-full" onClick={()=>setShowPreviewCart(true)}>View test cart ({previewCart.cartCount})</Button>}
         </div>
       </div>
+      <CartDrawer isOpen={showPreviewCart} onClose={()=>setShowPreviewCart(false)} cart={previewCart.cart} onUpdateQuantity={previewCart.updateQuantity} onRemove={previewCart.removeFromCart} onCheckout={()=>{}} brandColor={brandColor} deliveryFee={Number(store.delivery_fee||0)} preview />
     </div>
   );
 };

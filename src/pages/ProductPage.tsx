@@ -7,7 +7,9 @@ import { toast } from "sonner";
 import SharePanel from "@/components/product/SharePanel";
 import CartDrawer from "@/components/storefront/CartDrawer";
 import ProductImageCarousel from "@/components/product/ProductImageCarousel";
-import { useCart } from "@/hooks/useCart";
+import ProductVariantSelector, { useProductVariants, colourImages } from "@/components/product/ProductVariantSelector";
+import { useCart, cartNext } from "@/hooks/useCart";
+import { useVariantCheckoutReady } from "@/hooks/useVariantCheckoutReady";
 import { extractRetailPalette, buttonColor, safeHex, type RetailPalette } from "@/components/storefront/retailBrand";
 
 const formatCurrency = (n: number) =>
@@ -27,7 +29,9 @@ const ProductPage = () => {
   const { storeSlug, productSlug } = useParams<{ storeSlug: string; productSlug: string }>();
   const navigate = useNavigate();
   const [product, setProduct] = useState<any>(null);
+  const variants = useProductVariants(product);
   const [store, setStore] = useState<any>(null);
+  const manualReady=useVariantCheckoutReady(product?.has_variants ? store?.id : undefined);
   const [loading, setLoading] = useState(true);
   const [addedToCart, setAddedToCart] = useState(false);
   const [showShare, setShowShare] = useState(false);
@@ -94,7 +98,12 @@ await (supabase as any)
   }, [storeSlug, productSlug, navigate]);
 
   const handleAddToCart = () => {
-    addToCart(product);
+    if (product?.has_variants) {
+      const v=variants.match;
+      if(!manualReady || !v || v.stock_quantity<=0)return;
+      if((cart.find(i=>i.variant?.id===v.id)?.quantity||0)>=v.stock_quantity){toast.info("All available stock is already in your cart.");return;}
+      addToCart(product,1,{id:v.id,options:v.options,unitPrice:variants.amount,stock:v.stock_quantity,imageUrl:product.product_images?.find((img:any)=>img.color_name===variants.colour)?.image_url});
+    } else addToCart(product);
     setAddedToCart(true);
     toast.success(`${product.name} added to cart`, {
       action: { label: "View Cart", onClick: () => setShowCart(true) },
@@ -103,6 +112,14 @@ await (supabase as any)
   };
 
   const handleBuyNow = () => {
+    if (product?.has_variants) {
+      const v=variants.match;
+      if(!manualReady || !v || v.stock_quantity<=0)return;
+      const variant={id:v.id,options:v.options,unitPrice:variants.amount,stock:v.stock_quantity,imageUrl:product.product_images?.find((img:any)=>img.color_name===variants.colour)?.image_url};
+      const newCart=cartNext(cart,{product,quantity:1,variant});
+      addToCart(product,1,variant);
+      navigate(`/store/${storeSlug}/checkout`,{state:{cart:newCart,store}});return;
+    }
     const existing = cart.find((i) => i.product.id === product.id);
     const newCart = existing
       ? cart.map((i) => i.product.id === product.id ? { ...i, quantity: i.quantity + 1 } : i)
@@ -113,7 +130,8 @@ await (supabase as any)
 
   const openWhatsApp = () => {
     if (!store?.whatsapp_number) return;
-    const text = `Hi! I'm interested in buying "${product.name}" (${formatCurrency(Number(product.price))}).\n\n${window.location.href}`;
+    const options = product.has_variants ? Object.entries(variants.selected).map(([key,value])=>`${key}: ${value}`).join(", ") : "";
+    const text = `Hi! I'm interested in buying "${product.name}" (${product.has_variants && variants.match ? formatCurrency(variants.amount) : formatCurrency(Number(product.price))}).${options ? `\nOptions: ${options}` : ""}\n\n${window.location.href}`;
     window.open(`https://wa.me/${store.whatsapp_number.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`, "_blank");
   };
 
@@ -127,9 +145,10 @@ await (supabase as any)
 
   if (!product || !store) return null;
 
-  const images = (product.product_images || []).sort((a: any, b: any) => a.display_order - b.display_order);
+  const images = colourImages([...(product.product_images || [])].sort((a: any, b: any) => a.display_order - b.display_order),variants.colour);
   const videos = (product.product_videos || []).sort((a: any, b: any) => a.display_order - b.display_order);
   const outOfStock = product.track_inventory && product.stock_quantity <= 0;
+  const variantBlocked=product.has_variants && (!manualReady || !variants.match || variants.match.stock_quantity<=0);
   const retail = product.product_type !== "digital";
   const brandColor = retail ? buttonColor(store.storefront_config?.branding?.retailColorMode !== "manual" && logoPalette && logoPalette.url === store.logo_url ? logoPalette.palette.primaryColor : safeHex(store.brand_color, "#6366F1")) : store.brand_color || "#6366F1";
   const deliveryFee = store.delivery_fee ? Number(store.delivery_fee) : 0;
@@ -176,6 +195,7 @@ await (supabase as any)
         {/* Image carousel */}
         <div className={retail ? "min-w-0" : undefined}>
         <ProductImageCarousel
+          key={`${product.id}-${variants.colour||"all"}`}
           images={images}
           videos={videos}
           productName={product.name}
@@ -191,9 +211,9 @@ await (supabase as any)
             {product.name}
           </h1>
           <p className="text-2xl font-bold" style={{ color: brandColor }} data-testid="text-product-price">
-            {formatCurrency(Number(product.price))}
+            {product.has_variants ? variants.priceLabel : formatCurrency(Number(product.price))}
           </p>
-          {product.track_inventory && (
+          {!product.has_variants && product.track_inventory && (
             <p className="text-sm text-muted-foreground">
               {outOfStock ? "Out of stock" : `${product.stock_quantity} in stock`}
             </p>
@@ -204,6 +224,8 @@ await (supabase as any)
             </button>
           )}
         </div>
+
+        {product.has_variants && <ProductVariantSelector model={variants} brandColor={brandColor}/>}
 
         {product.description && (
           <div>
@@ -252,12 +274,12 @@ await (supabase as any)
           size="lg"
           className="w-full h-14 text-base font-bold tracking-wide transition-all duration-150 active:scale-[0.98] text-white shadow-md"
           style={{ background: outOfStock ? undefined : brandColor }}
-          disabled={outOfStock}
+          disabled={outOfStock || variantBlocked}
           onClick={handleBuyNow}
           data-testid="button-buy-now"
         >
           <ZapIcon className="mr-2 h-5 w-5" />
-          {outOfStock ? "Out of Stock" : `Buy Now - ${formatCurrency(Number(product.price))}`}
+          {product.has_variants ? !manualReady ? "Online ordering coming soon" : !variants.match ? "Select options" : variants.match.stock_quantity<=0 ? "Out of stock" : `Order now - ${formatCurrency(variants.amount)}` : outOfStock ? "Out of Stock" : `Buy Now - ${formatCurrency(Number(product.price))}`}
         </Button>
 
         {/* SECONDARY row: Add to Cart + optional Chat */}
@@ -271,7 +293,7 @@ await (supabase as any)
                 ? { borderColor: brandColor, color: brandColor }
                 : {}
             }
-            disabled={outOfStock}
+            disabled={outOfStock || variantBlocked}
             onClick={handleAddToCart}
             data-testid="button-add-to-cart"
           >

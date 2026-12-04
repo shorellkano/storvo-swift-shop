@@ -81,7 +81,7 @@ const ProductCard = ({ product, storeSlug, onDeleted }: ProductCardProps) => {
                 ? "bg-emerald-500/90 text-primary-foreground" 
                 : "bg-muted/90 text-muted-foreground"
             }`}>
-              {product.is_active ? "Active" : "Inactive"}
+              {product.is_active ? "Active" : product.has_variants ? "Draft" : "Inactive"}
             </span>
           </div>
           {/* Actions menu */}
