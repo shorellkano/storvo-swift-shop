@@ -1,5 +1,4 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { createHmac } from "https://deno.land/std@0.224.0/crypto/mod.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -20,26 +19,35 @@ Deno.serve(async (req) => {
 
     const body = await req.text();
 
-    // Verify Paystack signature
-    const signature = req.headers.get("x-paystack-signature");
-    if (signature) {
-      const encoder = new TextEncoder();
-      const key = await crypto.subtle.importKey(
-        "raw",
-        encoder.encode(PAYSTACK_SECRET_KEY),
-        { name: "HMAC", hash: "SHA-512" },
-        false,
-        ["sign"]
-      );
-      const sig = await crypto.subtle.sign("HMAC", key, encoder.encode(body));
-      const hash = Array.from(new Uint8Array(sig))
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("");
+   // Verify Paystack signature
+const signature = req.headers.get("x-paystack-signature");
 
-      if (hash !== signature) {
-        return new Response("Invalid signature", { status: 401 });
-      }
-    }
+if (!signature) {
+  return new Response("Missing signature", { status: 401 });
+}
+
+const encoder = new TextEncoder();
+const key = await crypto.subtle.importKey(
+  "raw",
+  encoder.encode(PAYSTACK_SECRET_KEY),
+  { name: "HMAC", hash: "SHA-512" },
+  false,
+  ["sign"]
+);
+
+const sig = await crypto.subtle.sign(
+  "HMAC",
+  key,
+  encoder.encode(body)
+);
+
+const hash = Array.from(new Uint8Array(sig))
+  .map((b) => b.toString(16).padStart(2, "0"))
+  .join("");
+
+if (hash !== signature) {
+  return new Response("Invalid signature", { status: 401 });
+}
 
     const event = JSON.parse(body);
 
@@ -47,13 +55,26 @@ Deno.serve(async (req) => {
       return new Response("OK", { status: 200 });
     }
 
-    const { metadata, reference } = event.data;
+const { metadata, reference, amount, currency } = event.data;    
     if (!metadata || metadata.type !== "subscription" || metadata.plan !== "pro") {
       return new Response("OK", { status: 200 });
     }
 
     const storeId = metadata.store_id;
+if (Number(amount) !== 350000) {
+  console.error(`Unexpected Pro payment amount: ${amount}`);
+  return new Response("Invalid amount", { status: 400 });
+}
 
+if (String(currency).toUpperCase() !== "NGN") {
+  console.error(`Unexpected payment currency: ${currency}`);
+  return new Response("Invalid currency", { status: 400 });
+}
+
+if (!reference || !String(reference).startsWith(`pro_${storeId}_`)) {
+  console.error(`Invalid Pro payment reference: ${reference}`);
+  return new Response("Invalid reference", { status: 400 });
+}
     // Use service role to update subscription
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
