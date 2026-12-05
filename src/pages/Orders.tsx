@@ -248,7 +248,7 @@ const Orders = () => {
                                   ) : (
                                     <span className={`h-1.5 w-1.5 rounded-full ${statusInfo?.dot}`} />
                                   )}
-                                  {statusInfo?.label || order.status}
+                                  {order.fulfilment_snapshot?.method==="pickup" && order.status==="shipped"?"Ready for pickup":order.fulfilment_snapshot?.method==="pickup" && order.status==="delivered"?"Collected":statusInfo?.label || order.status}
                                   <ChevronDown className="h-3 w-3" />
                                 </button>
                               </DropdownMenuTrigger>
@@ -261,7 +261,7 @@ const Orders = () => {
                                     className="cursor-pointer"
                                   >
                                     <span className={`mr-2 h-2 w-2 rounded-full inline-block ${s.dot}`} />
-                                    {s.label}
+                                    {order.fulfilment_snapshot?.method==="pickup"&&s.value==="shipped"?"Ready for pickup":order.fulfilment_snapshot?.method==="pickup"&&s.value==="delivered"?"Collected":s.label}
                                   </DropdownMenuItem>
                                 ))}
                               </DropdownMenuContent>
@@ -278,6 +278,7 @@ const Orders = () => {
                               {order.customers.address}{order.customers.city ? `, ${order.customers.city}` : ""}{order.customers.state ? `, ${order.customers.state}` : ""}
                             </p>
                           )}
+                          {order.fulfilment_snapshot && <div className="mt-2 rounded-lg bg-muted/40 p-2 text-xs"><p className="font-semibold">{order.fulfilment_snapshot.method==="pickup"?"Pickup":"Delivery"} · {order.fulfilment_snapshot.label} · {formatCurrency(Number(order.delivery_fee))}</p>{order.fulfilment_snapshot.estimate&&<p>{order.fulfilment_snapshot.estimate}</p>}{order.fulfilment_snapshot.pickup&&<p>{order.fulfilment_snapshot.pickup.address} · {order.fulfilment_snapshot.pickup.hours}</p>}</div>}
                         </div>
                         <div className="text-right shrink-0">
                           <p className="font-display text-lg font-bold text-foreground">{formatCurrency(Number(order.total))}</p>

@@ -151,7 +151,8 @@ await (supabase as any)
   const variantBlocked=product.has_variants && (!manualReady || !variants.match || variants.match.stock_quantity<=0);
   const retail = product.product_type !== "digital";
   const brandColor = retail ? buttonColor(store.storefront_config?.branding?.retailColorMode !== "manual" && logoPalette && logoPalette.url === store.logo_url ? logoPalette.palette.primaryColor : safeHex(store.brand_color, "#6366F1")) : store.brand_color || "#6366F1";
-  const deliveryFee = store.delivery_fee ? Number(store.delivery_fee) : 0;
+  const advancedDelivery=store.storefront_config?.fulfilment?.mode==="advanced"&&store.storefront_config?.fulfilment?.checkoutEnabled===true&&cart.some(i=>i.product.product_type!=="digital");
+  const deliveryFee = advancedDelivery ? 0 : store.delivery_fee ? Number(store.delivery_fee) : 0;
   const productUrl = `${window.location.origin}/store/${storeSlug}/p/${productSlug}`;
 
   return (
@@ -347,6 +348,7 @@ await (supabase as any)
         }}
         brandColor={brandColor}
         deliveryFee={deliveryFee}
+        deliveryCalculatedAtCheckout={advancedDelivery}
       />
     </div>
   );

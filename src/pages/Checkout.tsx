@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { cartItemKey, cartUnitPrice, cartVariantLabel } from "@/hooks/useCart";
 import { useVariantCheckoutReady } from "@/hooks/useVariantCheckoutReady";
+import { NIGERIAN_STATES, readFulfilment, splitCities } from "@/lib/fulfilment";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowLeft, CheckCircle, Download, ExternalLink, Lock, MessageCircle, ReceiptText, ShoppingBag } from "lucide-react";
@@ -32,10 +33,24 @@ const Checkout = () => {
   const { slug } = useParams<{ slug: string }>();
   const location = useLocation();
   const navigate = useNavigate();
-  const { cart, store } = (location.state as any) || {};
+  const { cart, store: routeStore } = (location.state as any) || {};
+  const [freshStore,setFreshStore]=useState<any>(null);
+  const [storeChecked,setStoreChecked]=useState<string|null>(null);
+  const [storeError,setStoreError]=useState(false);
+  const store=freshStore?.id===routeStore?.id ? {...routeStore,...freshStore}:routeStore;
+  useEffect(()=>{if(!routeStore?.id)return;let alive=true;setStoreError(false);setStoreChecked(null);(async()=>{const {data,error}=await supabase.from("stores").select("id,delivery_fee,storefront_config").eq("id",routeStore.id).eq("is_active",true).single();if(alive){setFreshStore(data);setStoreError(!!error||!data);setStoreChecked(routeStore.id);}})().catch(()=>{if(alive){setStoreError(true);setStoreChecked(routeStore.id);}});return()=>{alive=false};},[routeStore?.id]);
+  const hasPhysicalItems=Array.isArray(cart)&&cart.some((i:any)=>i.product?.product_type!=="digital");
+  const cartTotal=Array.isArray(cart)?cart.reduce((sum:number,item:any)=>sum+cartUnitPrice(item)*item.quantity,0):0;
+  const fulfilment=readFulfilment(store?.storefront_config?.fulfilment);
+  const advanced=hasPhysicalItems&&fulfilment.mode==="advanced"&&fulfilment.checkoutEnabled;
+  const [method,setMethod]=useState<""|"delivery"|"pickup">("");
+  const [pickupId,setPickupId]=useState("");
+  const [quoteResult,setQuoteResult]=useState<{key:string;data:any}|null>(null);
+  const [submittedFulfilment,setSubmittedFulfilment]=useState<any>(null);
   const variantCart = Array.isArray(cart) && cart.some((item:any)=>item.variant || item.product?.has_variants);
   const variantReady=useVariantCheckoutReady(variantCart ? store?.id : undefined);
   const requestRef=useRef<string|null>(null);
+  const submittingRef=useRef(false);
 
   const [form, setForm] = useState({
     name: "",
@@ -45,6 +60,9 @@ const Checkout = () => {
     city: "",
     state: "",
   });
+  const quoteKey=JSON.stringify([store?.id,method,form.state,form.city,pickupId,cartTotal]);
+  const quote=quoteResult?.key===quoteKey?quoteResult.data:null;
+  useEffect(()=>{if(!advanced||storeChecked!==store?.id||storeError||!method||(method==="delivery"&&(!form.state||!form.city.trim()))||(method==="pickup"&&!pickupId))return;let alive=true;const timer=window.setTimeout(async()=>{try{const {data,error}=await (supabase as any).rpc("storvo_fulfilment_quote",{p_store_id:store.id,p_method:method,p_state:form.state,p_city:form.city,p_pickup_id:pickupId||null,p_subtotal:Math.round(cartTotal*100)/100});if(alive)setQuoteResult({key:quoteKey,data:error?{available:false,reason:"Unable to calculate delivery. Please refresh and try again."}:data});}catch{if(alive)setQuoteResult({key:quoteKey,data:{available:false,reason:"Unable to calculate delivery."}});}},300);return()=>{alive=false;window.clearTimeout(timer)};},[advanced,storeChecked,storeError,quoteKey]);
   const [loading, setLoading] = useState(false);
   const [orderComplete, setOrderComplete] = useState(false);
   const [orderNumber, setOrderNumber] = useState("");
@@ -73,12 +91,13 @@ const allowPaystack =
   paymentMode === "paystack" ||
   paymentMode === "both";
 
-const [selectedPaymentMethod, setSelectedPaymentMethod] =
+const [paymentChoice, setSelectedPaymentMethod] =
   useState<"manual" | "paystack">(
     !variantCart && paymentMode === "paystack"
       ? "paystack"
       : "manual",
   );
+const selectedPaymentMethod=advanced||variantCart||paymentMode==="manual" ? "manual" : paymentMode==="paystack" ? "paystack" : paymentChoice;
 
   if (!cart || !store) {
     return (
@@ -88,26 +107,15 @@ const [selectedPaymentMethod, setSelectedPaymentMethod] =
     );
   }
 
-  if (variantCart && (!allowManual || cart.some((item:any)=>item.product?.product_type!=="physical" || (item.product?.has_variants && !item.variant)))) {
-    return <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center"><p>Variant orders currently require manual payment, physical products and a complete selection for each item.</p><Button variant="outline" onClick={()=>navigate(`/store/${slug}`)}>Return to store</Button></div>;
+  if (storeChecked!==store.id) return <div className="flex min-h-screen items-center justify-center"><p>Loading checkout settings…</p></div>;
+  if (storeError) return <div className="flex min-h-screen flex-col items-center justify-center gap-4"><p>Unable to load current store settings.</p><Button onClick={()=>navigate(`/store/${slug}`)}>Return to store</Button></div>;
+  if ((variantCart||advanced) && (!allowManual || cart.some((item:any)=>item.product?.product_type!=="physical" || (item.product?.has_variants && !item.variant)))) {
+    return <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center"><p>Advanced or variant orders currently require manual payment, physical products and a complete selection for each item.</p><Button variant="outline" onClick={()=>navigate(`/store/${slug}`)}>Return to store</Button></div>;
   }
 
- const hasPhysicalItems = cart.some(
-  (i: any) => i.product.product_type !== "digital",
-);
-
-const cartTotal = cart.reduce(
-  (sum: number, item: any) =>
-    sum + cartUnitPrice(item) * item.quantity,
-  0,
-);
-
-const deliveryFee =
-  hasPhysicalItems && store?.delivery_fee
-    ? Number(store.delivery_fee)
-    : 0;
-
-const orderTotal = cartTotal + deliveryFee;
+const fulfilmentQuote=submittedFulfilment||quote;
+const deliveryFee=advanced ? Number(fulfilmentQuote?.available?fulfilmentQuote.fee:0) : hasPhysicalItems?Number(store.delivery_fee||0):0;
+const orderTotal=cartTotal+deliveryFee;
   const formatCurrency = (amount: number) =>
     new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" }).format(amount);
 
@@ -274,6 +282,8 @@ const orderTotal = cartTotal + deliveryFee;
 
  const handleSubmit = async (e: React.FormEvent) => {
   e.preventDefault();
+  if(submittingRef.current||loading||orderComplete)return;
+  if(advanced && (!quote?.available || !allowManual || !method)){toast.error("Select an available delivery or pickup option first.");return;}
 
   if (
     selectedPaymentMethod === "paystack" &&
@@ -296,16 +306,19 @@ const orderTotal = cartTotal + deliveryFee;
   }
 
   setLoading(true);
+  submittingRef.current=true;
 
   try {
-    if (variantCart) {
-      if (!variantReady || !allowManual) throw new Error("Variant checkout is not available yet.");
+    if (advanced || variantCart) {
+      if ((!advanced && !variantReady) || !allowManual) throw new Error("Manual checkout is not available yet.");
       if (!requestRef.current) requestRef.current=crypto.randomUUID();
-      const {data,error}=await (supabase as any).rpc("storvo_create_variant_manual_order",{p_store_id:store.id,p_request_id:requestRef.current,p_customer:form,p_items:cart.map((item:any)=>({product_id:item.product.id,variant_id:item.variant?.id??null,quantity:item.quantity})),p_expected_total:Math.round(orderTotal*100)/100});
+      const customer=advanced&&method==="pickup"?{...form,address:"",city:"",state:""}:form;
+      const {data,error}=await (supabase as any).rpc(advanced?"storvo_create_fulfilment_manual_order":"storvo_create_variant_manual_order",{p_store_id:store.id,p_request_id:requestRef.current,p_customer:customer,p_items:cart.map((item:any)=>({product_id:item.product.id,variant_id:item.variant?.id??null,quantity:item.quantity})),p_expected_total:Math.round(orderTotal*100)/100,...(advanced?{p_method:method,p_pickup_id:method==="pickup"?pickupId:null}:{})});
       if(error || !data?.order_number)throw new Error("Unable to place order. Check stock and prices, then try again.");
+      if(advanced)setSubmittedFulfilment(data.fulfilment);
       setOrderNumber(data.order_number);setPaymentSucceeded(false);setOrderComplete(true);setDigitalItems([]);setEmailConfirmationSent(false);
       try{sessionStorage.removeItem(`storvo_cart_${slug}`);}catch{}
-      toast.success("Order placed. The seller will confirm payment.");setLoading(false);return;
+      toast.success("Order placed. The seller will confirm payment.");setLoading(false);submittingRef.current=false;return;
     }
     const { order, orderNum } =
       await createOrderRecord();
@@ -384,7 +397,7 @@ const orderTotal = cartTotal + deliveryFee;
     );
 
     setLoading(false);
-  }
+  } finally { submittingRef.current=false; }
 };
 
   if (orderComplete) {
@@ -446,9 +459,9 @@ const orderTotal = cartTotal + deliveryFee;
                 <span className="text-muted-foreground">Subtotal</span>
                 <span>{formatCurrency(cartTotal)}</span>
               </div>
-              {deliveryFee > 0 && (
+              {(deliveryFee > 0 || (advanced && fulfilmentQuote?.available)) && (
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Delivery</span>
+                  <span className="text-muted-foreground">{advanced&&fulfilmentQuote?.method==="pickup"?"Pickup":"Delivery"}</span>
                   <span>{formatCurrency(deliveryFee)}</span>
                 </div>
               )}
@@ -493,7 +506,7 @@ const orderTotal = cartTotal + deliveryFee;
           {/* Physical delivery note */}
           {hasPhysical && (
             <div className="rounded-2xl border border-border/60 bg-card p-4 text-sm text-muted-foreground">
-              The seller will contact you at <span className="font-medium text-foreground">{form.phone}</span> to arrange delivery.
+              {submittedFulfilment?.method==="pickup"?<><p className="font-semibold">Pickup: {submittedFulfilment.label}</p><p>{submittedFulfilment.pickup?.address}</p><p>{submittedFulfilment.pickup?.hours}</p><p>{submittedFulfilment.pickup?.instructions}</p><p>The seller will contact you when your order is ready.</p></>:<>The seller will contact you at <span className="font-medium text-foreground">{form.phone}</span> to arrange delivery.{submittedFulfilment?.estimate&&<p>Estimated delivery: {submittedFulfilment.estimate}</p>}</>}
             </div>
           )}
 
@@ -564,7 +577,7 @@ const orderTotal = cartTotal + deliveryFee;
           <div className="md:col-span-3">
             <div className="rounded-2xl border border-border/60 bg-card p-6 shadow-card">
               <h2 className="mb-4 font-display font-semibold text-foreground">
-                {hasPhysicalItems ? "Delivery Details" : "Your Details"}
+                {hasPhysicalItems ? "Your Details & Fulfilment" : "Your Details"}
               </h2>
               <form onSubmit={handleSubmit} className="space-y-4" id="checkout-form">
                 <div>
@@ -607,7 +620,8 @@ placeholder={
     : "Optional"
 }                  />
                 </div>
-                {hasPhysicalItems && (
+                {advanced&&<section className="space-y-3 rounded-lg border p-3"><h3 className="font-semibold text-sm">How would you like to receive your order?</h3><div className="grid gap-2 sm:grid-cols-2">{fulfilment.deliveryEnabled&&<button type="button" aria-pressed={method==="delivery"} onClick={()=>{if(method!=="delivery"){setMethod("delivery");setQuoteResult(null)}}} className={`rounded-lg border p-3 text-left text-sm ${method==="delivery"?"border-primary bg-primary/5":""}`}>Delivery</button>}{fulfilment.pickupEnabled&&<button type="button" aria-pressed={method==="pickup"} onClick={()=>{if(method!=="pickup"){setMethod("pickup");setQuoteResult(null)}}} className={`rounded-lg border p-3 text-left text-sm ${method==="pickup"?"border-primary bg-primary/5":""}`}>Free pickup</button>}</div>{method==="pickup"&&<div className="space-y-2">{fulfilment.pickups.map(p=><button type="button" key={p.id} aria-pressed={pickupId===p.id} onClick={()=>{if(pickupId!==p.id){setPickupId(p.id);setQuoteResult(null)}}} className={`w-full rounded-lg border p-3 text-left ${pickupId===p.id?"border-primary bg-primary/5":""}`}><p className="text-sm font-medium">{p.name}</p><p className="text-xs text-muted-foreground">{p.address}, {p.city}, {p.state}</p>{p.hours&&<p className="text-xs text-muted-foreground">{p.hours}</p>}{p.instructions&&<p className="text-xs text-muted-foreground">{p.instructions}</p>}</button>)}</div>}{method&&quote?.available&&<p className="text-sm font-medium text-emerald-700">{quote.label} · {quote.fee===0?"Free":formatCurrency(Number(quote.fee))}{quote.estimate?` · ${quote.estimate}`:""}</p>}{method&&quote&&!quote.available&&<p className="text-xs text-destructive">{quote.reason}</p>}</section>}
+                {hasPhysicalItems && (!advanced || method==="delivery") && (
                   <>
                     <div>
                       <Label htmlFor="address">Delivery Address</Label>
@@ -625,23 +639,25 @@ placeholder={
                         <Label htmlFor="city">City</Label>
                         <Input
                           id="city"
+                          list={advanced?"delivery-areas":undefined}
                           data-testid="input-city"
                           value={form.city}
                           onChange={(e) => setForm({ ...form, city: e.target.value })}
                           required
                           maxLength={100}
                         />
+                        {advanced&&<datalist id="delivery-areas">{Array.from(new Set(fulfilment.zones.filter(z=>z.state===form.state).flatMap(z=>splitCities(z.cities)))).map(city=><option key={city} value={city}/>)}</datalist>}
                       </div>
                       <div>
                         <Label htmlFor="state">State</Label>
-                        <Input
+                        {advanced?<select id="state" required className="h-10 w-full rounded-md border border-input bg-background px-2 text-sm" value={form.state} onChange={e=>setForm({...form,state:e.target.value,city:""})}><option value="">Select state</option>{NIGERIAN_STATES.map(state=><option key={state}>{state}</option>)}</select>:<Input
                           id="state"
                           data-testid="input-state"
                           value={form.state}
                           onChange={(e) => setForm({ ...form, state: e.target.value })}
                           required
                           maxLength={100}
-                        />
+                        />}
                       </div>
                     </div>
                   </>
@@ -671,18 +687,19 @@ placeholder={
                   <span className="text-muted-foreground">Subtotal</span>
                   <span>{formatCurrency(cartTotal)}</span>
                 </div>
-                {deliveryFee > 0 && (
+                {(deliveryFee > 0 || (advanced && fulfilmentQuote?.available)) && (
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Delivery</span>
+                    <span className="text-muted-foreground">{advanced&&fulfilmentQuote?.method==="pickup"?"Pickup":"Delivery"}</span>
                     <span>{formatCurrency(deliveryFee)}</span>
                   </div>
                 )}
+                {advanced&&!quote?.available&&<p className="text-xs text-muted-foreground">Select a destination or pickup location to calculate the final total.</p>}
                 <div className="flex justify-between font-bold text-base">
                   <span>Total</span>
                   <span style={{ color: brandColor }}>{formatCurrency(orderTotal)}</span>
                 </div>
               </div>
-{paymentMode === "both" && !variantCart && (
+{paymentMode === "both" && !variantCart && !advanced && (
   <div className="mt-5 space-y-3">
     <p className="text-sm font-semibold text-foreground">
       How would you like to pay?
@@ -738,7 +755,7 @@ placeholder={
   data-testid="button-place-order"
   className="mt-6 w-full transition-all duration-150 active:scale-95"
   style={{ background: brandColor }}
-  disabled={loading || (variantCart && !variantReady)}
+  disabled={loading || (!advanced && variantCart && !variantReady) || (advanced && !quote?.available)}
 >
   {loading ? (
     <>
@@ -748,11 +765,11 @@ placeholder={
   ) : selectedPaymentMethod === "paystack" ? (
     `Pay ${formatCurrency(orderTotal)}`
   ) : (
-    `Place Order · ${formatCurrency(orderTotal)}`
+    advanced&&!quote?.available?"Select fulfilment":`Place Order · ${formatCurrency(orderTotal)}`
   )}
 </Button>
 
-{variantCart && <p className="mt-3 text-center text-xs text-muted-foreground">{variantReady ? "Variant orders use manual payment. Stock is confirmed by the seller before payment is marked paid." : "Checking variant checkout availability…"}</p>}
+{(variantCart||advanced) && <p className="mt-3 text-center text-xs text-muted-foreground">{advanced || variantReady ? "Manual payment. Stock is confirmed by the seller before payment is marked paid." : "Checking variant checkout availability…"}</p>}
 {selectedPaymentMethod === "manual" &&
   allowManual && (
     <p className="mt-2 text-center text-xs text-muted-foreground">

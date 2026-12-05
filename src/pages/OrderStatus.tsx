@@ -543,7 +543,7 @@ const OrderStatus = () => {
                           }`}
                         >
                           {
-                            step.label
+                            order.fulfilment_snapshot?.method==="pickup"&&step.key==="shipped"?"Ready for pickup":order.fulfilment_snapshot?.method==="pickup"&&step.key==="delivered"?"Collected":step.label
                           }
 
                           {isCurrent && (
@@ -556,7 +556,7 @@ const OrderStatus = () => {
                         {isCurrent && (
                           <p className="mt-0.5 text-xs text-muted-foreground">
                             {
-                              step.description
+                              order.fulfilment_snapshot?.method==="pickup"&&step.key==="shipped"?"Your order is ready for collection":order.fulfilment_snapshot?.method==="pickup"&&step.key==="delivered"?"Your order has been collected":step.description
                             }
                           </p>
                         )}
@@ -743,6 +743,7 @@ const OrderStatus = () => {
           </section>
         )}
 
+        {order.fulfilment_snapshot && <section className="print-card print-break-avoid rounded-2xl border border-border/60 bg-card p-5 shadow-card"><h2 className="mb-2 font-semibold">{order.fulfilment_snapshot.method==="pickup"?"Pickup details":"Delivery details"}</h2><p className="text-sm font-medium">{order.fulfilment_snapshot.label} · {formatCurrency(Number(order.delivery_fee))}</p>{order.fulfilment_snapshot.estimate&&<p className="text-sm text-muted-foreground">{order.fulfilment_snapshot.estimate}</p>}{order.fulfilment_snapshot.pickup&&<div className="text-sm text-muted-foreground"><p>{order.fulfilment_snapshot.pickup.address}</p><p>{order.fulfilment_snapshot.pickup.hours}</p><p>{order.fulfilment_snapshot.pickup.instructions}</p></div>}</section>}
         {/* Delivery */}
         {hasPhysical &&
           (customer?.address ||
