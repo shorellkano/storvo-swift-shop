@@ -180,7 +180,7 @@ const CollectionPage = () => {
           </div>
         )}
       </div>
-      <CartDrawer isOpen={showCart} onClose={()=>setShowCart(false)} cart={cart} onUpdateQuantity={updateQuantity} onRemove={removeFromCart} onCheckout={()=>navigate(`/store/${storeSlug}/checkout`,{state:{cart,store}})} brandColor={brandColor} deliveryFee={Number(store.delivery_fee||0)}/>
+      <CartDrawer isOpen={showCart} onClose={()=>setShowCart(false)} cart={cart} onUpdateQuantity={updateQuantity} onRemove={removeFromCart} onCheckout={()=>navigate(`/store/${storeSlug}/checkout`,{state:{cart,store}})} brandColor={brandColor} deliveryFee={store.storefront_config?.fulfilment?.mode==="advanced"&&store.storefront_config?.fulfilment?.checkoutEnabled===true?0:Number(store.delivery_fee||0)} deliveryCalculatedAtCheckout={store.storefront_config?.fulfilment?.mode==="advanced"&&store.storefront_config?.fulfilment?.checkoutEnabled===true&&cart.some(i=>i.product.product_type!=="digital")}/>
     </div>
   );
 };

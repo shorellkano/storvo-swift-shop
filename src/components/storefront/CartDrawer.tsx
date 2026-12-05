@@ -11,6 +11,7 @@ interface CartDrawerProps {
   onCheckout: () => void;
   brandColor: string;
   deliveryFee: number;
+  deliveryCalculatedAtCheckout?: boolean;
   preview?: boolean;
 }
 
@@ -26,6 +27,7 @@ const CartDrawer = ({
   onCheckout,
   brandColor,
   deliveryFee,
+  deliveryCalculatedAtCheckout=false,
   preview = false,
 }: CartDrawerProps) => {
   if (!isOpen) return null;
@@ -182,7 +184,8 @@ const CartDrawer = ({
                   {formatCurrency(cartTotal)}
                 </span>
               </div>
-              {deliveryFee > 0 && (
+              {deliveryCalculatedAtCheckout && <p className="text-xs text-muted-foreground">Delivery or free pickup is selected at checkout.</p>}
+              {!deliveryCalculatedAtCheckout && deliveryFee > 0 && (
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Delivery</span>
                   <span className="font-medium text-foreground">
@@ -191,7 +194,7 @@ const CartDrawer = ({
                 </div>
               )}
               <div className="flex justify-between border-t border-border pt-1.5">
-                <span className="font-semibold text-foreground">Total</span>
+                <span className="font-semibold text-foreground">{deliveryCalculatedAtCheckout?"Estimated total":"Total"}</span>
                 <span className="font-bold text-lg" style={{ color: brandColor }}>
                   {formatCurrency(orderTotal)}
                 </span>

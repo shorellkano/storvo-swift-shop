@@ -37,6 +37,8 @@ import BankDetailsCard from "@/components/dashboard/BankDetailsCard";
 import CustomDomainCard from "@/components/dashboard/CustomDomainCard";
 import UpgradeModal from "@/components/dashboard/UpgradeModal";
 import FounderProfileSettings from "@/components/dashboard/FounderProfileSettings";
+import FulfilmentSettings from "@/components/dashboard/FulfilmentSettings";
+import { readFulfilment, serializeFulfilment, validateFulfilment } from "@/lib/fulfilment";
 import {
   Card,
   CardContent,
@@ -336,6 +338,7 @@ const [snapchat, setSnapchat] =
   useState("");
  const [deliveryFee, setDeliveryFee] =
   useState("");
+const [fulfilment,setFulfilment]=useState(()=>readFulfilment(null));
 
 const [paymentMode, setPaymentMode] =
   useState<PaymentMode>("manual");
@@ -416,6 +419,7 @@ const [logoUrl, setLogoUrl] =
     setDeliveryFee(
       store.delivery_fee?.toString() || "0",
     );
+    setFulfilment(readFulfilment(config.fulfilment));
 setPaymentMode(
   config.payment?.mode === "paystack" ||
     config.payment?.mode === "both"
@@ -1465,6 +1469,11 @@ setPaymentMode(
     if (!store || uploadingHero || uploadingLogo || detectingColors || uploadingGalleryIndex !== null) {
       return;
     }
+    if(homepage.storefrontType==="product"){
+      const fee=deliveryFee.trim()===""?0:Number(deliveryFee);
+      const error=!Number.isFinite(fee)||fee<0||fee>1000000000||!/^\d+(\.\d{1,2})?$/.test(deliveryFee.trim()||"0") ? "Enter a valid flat delivery fee with up to two decimal places." : fulfilment.mode==="advanced"&&fulfilment.checkoutEnabled&&paymentMode==="paystack" ? "Advanced checkout requires manual payment or both payment options." : validateFulfilment(fulfilment);
+      if(error){toast({title:"Check fulfilment settings",description:error,variant:"destructive"});return;}
+    }
 
     if (businessEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(businessEmail.trim())) {
       toast({ title: "Invalid business email", description: "Please enter a valid public business email address.", variant: "destructive" });
@@ -1531,6 +1540,7 @@ setPaymentMode(
     setSaving(true);
 
     try {
+      if(homepage.storefrontType==="product" && fulfilment.mode==="advanced" && fulfilment.checkoutEnabled){const {error}=await (supabase as any).rpc("storvo_advanced_fulfilment_active",{p_store_id:store.id});if(error)throw new Error("Install the advanced checkout database update before activation.");}
       const previousConfig =
         store.storefront_config &&
         typeof store.storefront_config ===
@@ -1656,6 +1666,7 @@ setPaymentMode(
 
       const nextStorefrontConfig = {
         ...previousConfig,
+        ...(homepage.storefrontType==="product"?{fulfilment:serializeFulfilment(fulfilment)}:{}),
         publicContact: {
           ...(previousConfig.publicContact || {}),
           email: businessEmail.trim(),
@@ -3215,33 +3226,16 @@ payment: {
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2 text-lg">
                         <Truck className="h-5 w-5 text-primary" />
-                        Delivery
+                        Delivery & pickup
                       </CardTitle>
 
                       <CardDescription>
-                        Set a flat delivery fee
-                        for all orders.
+                        Manage how customers receive their orders.
                       </CardDescription>
                     </CardHeader>
 
                     <CardContent>
-                      <div className="space-y-2">
-                        <Label htmlFor="deliveryFee">
-                          Delivery fee (₦)
-                        </Label>
-
-                        <Input
-                          id="deliveryFee"
-                          type="number"
-                          min="0"
-                          value={deliveryFee}
-                          onChange={(event) =>
-                            setDeliveryFee(
-                              event.target.value,
-                            )
-                          }
-                        />
-                      </div>
+                      <FulfilmentSettings value={fulfilment} onChange={setFulfilment} legacyFee={deliveryFee} onLegacyFeeChange={setDeliveryFee}/>
                     </CardContent>
                   </Card>
                 )}
@@ -3423,4 +3417,3 @@ payment: {
 };
 
 export default StoreSettings;
-

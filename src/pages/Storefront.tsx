@@ -604,7 +604,8 @@ setIsPro(proStatus === true);
     toast.success("Added to cart!");
   };
 
-  const deliveryFee = store?.delivery_fee ? Number(store.delivery_fee) : 0;
+  const advancedDelivery=store?.storefront_config?.fulfilment?.mode==="advanced"&&store?.storefront_config?.fulfilment?.checkoutEnabled===true&&cart.some(i=>i.product.product_type!=="digital");
+  const deliveryFee = advancedDelivery ? 0 : store?.delivery_fee ? Number(store.delivery_fee) : 0;
   const orderTotal = cartTotal + deliveryFee;
 
   const formatCurrency = (amount: number) =>
@@ -2172,6 +2173,7 @@ placeholder={
         }}
         brandColor={brandColor}
         deliveryFee={deliveryFee}
+        deliveryCalculatedAtCheckout={advancedDelivery}
       />
 <ShareSheet
   open={!!shareTarget}
