@@ -158,12 +158,16 @@ const TeamMembersPage = () => {
   const handleRemoveMember = async (memberId: string) => {
     setRemovingId(memberId);
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from("team_members")
         .update({ status: "removed" })
-        .eq("id", memberId);
+        .eq("id", memberId)
+        .eq("store_id", store.id)
+        .eq("status", "active")
+        .select("id")
+        .maybeSingle();
 
-      if (error) throw error;
+      if (error || !data) throw error || new Error("Team member was not removed. Refresh and try again.");
       toast.success("Team member removed.");
       loadData();
     } catch (err: any) {
@@ -176,12 +180,16 @@ const TeamMembersPage = () => {
   const handleCancelInvitation = async (invitationId: string) => {
     setCancellingId(invitationId);
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from("team_invitations")
         .update({ status: "cancelled" })
-        .eq("id", invitationId);
+        .eq("id", invitationId)
+        .eq("store_id", store.id)
+        .eq("status", "pending")
+        .select("id")
+        .maybeSingle();
 
-      if (error) throw error;
+      if (error || !data) throw error || new Error("Invitation was not cancelled. Refresh and try again.");
       toast.success("Invitation cancelled.");
       loadData();
     } catch (err: any) {
@@ -531,3 +539,4 @@ const TeamMembersPage = () => {
 };
 
 export default TeamMembersPage;
+
