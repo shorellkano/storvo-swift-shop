@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from "react";
 import { cartItemKey, cartUnitPrice, cartVariantLabel } from "@/hooks/useCart";
-import { useVariantCheckoutReady } from "@/hooks/useVariantCheckoutReady";
 import { NIGERIAN_STATES, readFulfilment, splitCities } from "@/lib/fulfilment";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,25 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-
-declare global {
-  interface Window {
-    PaystackPop?: any;
-  }
-}
-
-const usePaystackScript = () => {
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    if (window.PaystackPop) { setReady(true); return; }
-    const script = document.createElement("script");
-    script.src = "https://js.paystack.co/v1/inline.js";
-    script.onload = () => setReady(true);
-    document.body.appendChild(script);
-    return () => { /* keep script for reuse */ };
-  }, []);
-  return ready;
-};
 
 const Checkout = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -48,7 +28,6 @@ const Checkout = () => {
   const [quoteResult,setQuoteResult]=useState<{key:string;data:any}|null>(null);
   const [submittedFulfilment,setSubmittedFulfilment]=useState<any>(null);
   const variantCart = Array.isArray(cart) && cart.some((item:any)=>item.variant || item.product?.has_variants);
-  const variantReady=useVariantCheckoutReady(variantCart ? store?.id : undefined);
   const requestRef=useRef<string|null>(null);
   const submittingRef=useRef(false);
 
@@ -67,37 +46,16 @@ const Checkout = () => {
   const [orderComplete, setOrderComplete] = useState(false);
   const [orderNumber, setOrderNumber] = useState("");
   const [digitalItems, setDigitalItems] = useState<{ name: string; url: string }[]>([]);
-  const [placedOrder, setPlacedOrder] = useState<any>(null);
   const [paymentSucceeded, setPaymentSucceeded] = useState(false);
 const [emailConfirmationSent, setEmailConfirmationSent] = useState(false);
 
-  const paystackScriptReady = usePaystackScript();
-  const paystackPublicKey = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY as string | undefined;
   const paymentMode =
   store?.storefront_config?.payment?.mode === "paystack" ||
   store?.storefront_config?.payment?.mode === "both"
     ? store.storefront_config.payment.mode
     : "manual";
 
-const paystackAvailable =
-  !!paystackPublicKey &&
-  paystackScriptReady;
-
-const allowManual =
-  paymentMode === "manual" ||
-  paymentMode === "both";
-
-const allowPaystack =
-  paymentMode === "paystack" ||
-  paymentMode === "both";
-
-const [paymentChoice, setSelectedPaymentMethod] =
-  useState<"manual" | "paystack">(
-    !variantCart && paymentMode === "paystack"
-      ? "paystack"
-      : "manual",
-  );
-const selectedPaymentMethod=advanced||variantCart||paymentMode==="manual" ? "manual" : paymentMode==="paystack" ? "paystack" : paymentChoice;
+const allowManual = paymentMode === "manual" || paymentMode === "both";
 
   if (!cart || !store) {
     return (
@@ -109,7 +67,8 @@ const selectedPaymentMethod=advanced||variantCart||paymentMode==="manual" ? "man
 
   if (storeChecked!==store.id) return <div className="flex min-h-screen items-center justify-center"><p>Loading checkout settings…</p></div>;
   if (storeError) return <div className="flex min-h-screen flex-col items-center justify-center gap-4"><p>Unable to load current store settings.</p><Button onClick={()=>navigate(`/store/${slug}`)}>Return to store</Button></div>;
-  if ((variantCart||advanced) && (!allowManual || cart.some((item:any)=>item.product?.product_type!=="physical" || (item.product?.has_variants && !item.variant)))) {
+  if (!allowManual) return <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center"><p>Online checkout is temporarily unavailable. Please contact the seller for payment arrangements.</p><Button variant="outline" onClick={()=>navigate(`/store/${slug}`)}>Return to store</Button></div>;
+  if ((advanced && cart.some((item:any)=>item.product?.product_type!=="physical")) || cart.some((item:any)=>item.product?.has_variants && !item.variant)) {
     return <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center"><p>Advanced or variant orders currently require manual payment, physical products and a complete selection for each item.</p><Button variant="outline" onClick={()=>navigate(`/store/${slug}`)}>Return to store</Button></div>;
   }
 
@@ -119,286 +78,22 @@ const orderTotal=cartTotal+deliveryFee;
   const formatCurrency = (amount: number) =>
     new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" }).format(amount);
 
-  const finishOrder = async (
-  orderId: string,
-  orderNum: string,
-  paid: boolean,
-) => {
-  setPaymentSucceeded(paid);
-
-  // Only fulfil stock and digital delivery after confirmed payment
-  if (paid) {
-    await supabase
-      .from("orders")
-      .update({
-        status: "paid",
-      })
-      .eq("id", orderId);
-
-    await supabase
-      .from("payments")
-      .update({
-        status: "success",
-      })
-      .eq("order_id", orderId);
-
-    // Reduce stock only after payment succeeds
-    for (const item of cart) {
-      if (
-        item.product.track_inventory &&
-        item.product.product_type === "physical"
-      ) {
-        await supabase
-          .from("products")
-          .update({
-            stock_quantity: Math.max(
-              0,
-              item.product.stock_quantity -
-                item.quantity,
-            ),
-          })
-          .eq(
-            "id",
-            item.product.id,
-          );
-      }
-    }
-
-    // Unlock digital downloads only after payment succeeds
-    const digital = cart
-      .filter(
-        (item: any) =>
-          item.product.product_type ===
-            "digital" &&
-          item.product.digital_file_url,
-      )
-      .map((item: any) => ({
-        name: item.product.name,
-        url:
-          item.product
-            .digital_file_url,
-      }));
-
-    setDigitalItems(digital);
-  } else {
-    // Pending/manual orders must not reduce stock
-    // or reveal paid digital downloads
-    setDigitalItems([]);
-  }
-
-  setOrderNumber(orderNum);
-  setOrderComplete(true);
-
-  toast.success(
-    paid
-      ? "Payment successful! Order confirmed."
-      : "Order placed successfully!",
-  );
-
-  // Clear session cart after order creation
-  try {
-    sessionStorage.removeItem(
-      `storvo_cart_${slug}`,
-    );
-  } catch {}
-
-  // Attempt email notification and only report success if confirmed
-  try {
-    const { error } =
-      await supabase.functions.invoke(
-        "send-order-email",
-        {
-          body: {
-            orderId,
-          },
-        },
-      );
-
-    setEmailConfirmationSent(
-      !error,
-    );
-  } catch {
-    setEmailConfirmationSent(
-      false,
-    );
-  }
-};
-
-  const createOrderRecord = async () => {
-    const { data: customer, error: custErr } = await supabase
-      .from("customers")
-      .insert({
-        store_id: store.id,
-        name: form.name,
-        phone: form.phone,
-        email: form.email || null,
-        address: form.address,
-        city: form.city,
-        state: form.state,
-      })
-      .select()
-      .single();
-
-    if (custErr) throw custErr;
-
-    const orderNum = `ORD-${Date.now().toString(36).toUpperCase()}`;
-    const { data: order, error: orderErr } = await supabase
-      .from("orders")
-      .insert({
-        store_id: store.id,
-        customer_id: customer.id,
-        order_number: orderNum,
-        subtotal: cartTotal,
-        delivery_fee: deliveryFee,
-        total: orderTotal,
-        status: "pending",
-        delivery_address: form.address,
-        city: form.city,
-        state: form.state,
-      })
-      .select()
-      .single();
-
-    if (orderErr) throw orderErr;
-
-    const items = cart.map((item: any) => ({
-      order_id: order.id,
-      product_id: item.product.id,
-      quantity: item.quantity,
-      unit_price: Number(item.product.price),
-      total: cartUnitPrice(item) * item.quantity,
-    }));
-    await supabase.from("order_items").insert(items);
-
-    await supabase.from("payments").insert({
-      order_id: order.id,
-      store_id: store.id,
-      amount: orderTotal,
-      status: "pending",
-    });
-
-    return { order, orderNum };
-  };
-
- const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
-  if(submittingRef.current||loading||orderComplete)return;
-  if(advanced && (!quote?.available || !allowManual || !method)){toast.error("Select an available delivery or pickup option first.");return;}
-
-  if (
-    selectedPaymentMethod === "paystack" &&
-    !form.email
-  ) {
-    toast.error(
-      "Email is required for online payment.",
-    );
-    return;
-  }
-
-  if (
-    selectedPaymentMethod === "paystack" &&
-    !paystackAvailable
-  ) {
-    toast.error(
-      "Online payment is temporarily unavailable. Please try again.",
-    );
-    return;
-  }
-
-  setLoading(true);
-  submittingRef.current=true;
-
-  try {
-    if (advanced || variantCart) {
-      if ((!advanced && !variantReady) || !allowManual) throw new Error("Manual checkout is not available yet.");
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submittingRef.current || loading || orderComplete || !allowManual) return;
+    if (advanced && (!quote?.available || !method)) { toast.error("Select an available delivery or pickup option."); return; }
+    submittingRef.current=true; setLoading(true);
+    try {
       if (!requestRef.current) requestRef.current=crypto.randomUUID();
       const customer=advanced&&method==="pickup"?{...form,address:"",city:"",state:""}:form;
-      const {data,error}=await (supabase as any).rpc(advanced?"storvo_create_fulfilment_manual_order":"storvo_create_variant_manual_order",{p_store_id:store.id,p_request_id:requestRef.current,p_customer:customer,p_items:cart.map((item:any)=>({product_id:item.product.id,variant_id:item.variant?.id??null,quantity:item.quantity})),p_expected_total:Math.round(orderTotal*100)/100,...(advanced?{p_method:method,p_pickup_id:method==="pickup"?pickupId:null}:{})});
-      if(error || !data?.order_number)throw new Error("Unable to place order. Check stock and prices, then try again.");
-      if(advanced)setSubmittedFulfilment(data.fulfilment);
-      setOrderNumber(data.order_number);setPaymentSucceeded(false);setOrderComplete(true);setDigitalItems([]);setEmailConfirmationSent(false);
+      const {data,error}=await (supabase as any).rpc(advanced?"storvo_create_fulfilment_manual_order":"storvo_create_standard_manual_order",{p_store_id:store.id,p_request_id:requestRef.current,p_customer:customer,p_items:cart.map((item:any)=>({product_id:item.product.id,variant_id:item.variant?.id??null,quantity:item.quantity})),p_expected_total:Math.round(orderTotal*100)/100,...(advanced?{p_method:method,p_pickup_id:method==="pickup"?pickupId:null}:{})});
+      if(error || !data?.order_number)throw new Error("Unable to place order. Check stock, prices and details, then try again.");
+      setSubmittedFulfilment(data.fulfilment); setOrderNumber(data.order_number); setPaymentSucceeded(false); setOrderComplete(true); setDigitalItems([]); setEmailConfirmationSent(false);
       try{sessionStorage.removeItem(`storvo_cart_${slug}`);}catch{}
-      toast.success("Order placed. The seller will confirm payment.");setLoading(false);submittingRef.current=false;return;
-    }
-    const { order, orderNum } =
-      await createOrderRecord();
-
-    setPlacedOrder({
-      id: order.id,
-      num: orderNum,
-    });
-
-    if (
-      selectedPaymentMethod === "paystack" &&
-      paystackAvailable &&
-      form.email
-    ) {
-      const handler =
-        window.PaystackPop.setup({
-          key: paystackPublicKey,
-          email: form.email,
-          amount: Math.round(
-            orderTotal * 100,
-          ),
-          currency: "NGN",
-          ref: `order_${order.id}_${Date.now()}`,
-          metadata: {
-            order_id: order.id,
-            store_id: store.id,
-            customer_name: form.name,
-            customer_phone: form.phone,
-          },
-          ...(store.paystack_subaccount_code
-            ? {
-                subaccount:
-                  store.paystack_subaccount_code,
-                bearer: "subaccount",
-              }
-            : {}),
-
-          onSuccess: async () => {
-            await finishOrder(
-              order.id,
-              orderNum,
-              true,
-            );
-          },
-
-          onCancel: async () => {
-            toast.info(
-              paymentMode === "both"
-                ? "Payment cancelled. Your order remains pending."
-                : "Payment cancelled. Your order has not been paid.",
-            );
-
-            await finishOrder(
-              order.id,
-              orderNum,
-              false,
-            );
-          },
-        });
-
-      handler.openIframe();
-      setLoading(false);
-    } else {
-      await finishOrder(
-        order.id,
-        orderNum,
-        false,
-      );
-
-      setLoading(false);
-    }
-  } catch (error: any) {
-    toast.error(
-      error?.message ||
-        "Unable to place order.",
-    );
-
-    setLoading(false);
-  } finally { submittingRef.current=false; }
-};
+      toast.success("Order placed. The seller will confirm payment.");
+    } catch(error:any) { toast.error(error?.message || "Unable to place order."); }
+    finally { setLoading(false); submittingRef.current=false; }
+  };
 
   if (orderComplete) {
     const hasDigital = digitalItems.length > 0;
@@ -411,7 +106,7 @@ const orderTotal=cartTotal+deliveryFee;
           {/* Confirmation header */}
           <div className="rounded-2xl border border-border/60 bg-card p-8 shadow-card text-center">
             <CheckCircle className="mx-auto h-16 w-16 text-emerald-500" />
-            <h1 className="mt-4 font-display text-2xl font-bold text-foreground">Order Confirmed!</h1>
+            <h1 className="mt-4 font-display text-2xl font-bold text-foreground">Order placed!</h1>
             <p className="mt-1 text-muted-foreground text-sm">{store.name}</p>
             <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-muted px-4 py-2">
               <ReceiptText className="h-4 w-4 text-muted-foreground" />
@@ -440,7 +135,7 @@ const orderTotal=cartTotal+deliveryFee;
 
           {/* Order items */}
           <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-card">
-            <h2 className="mb-3 font-semibold text-foreground">Items Purchased</h2>
+            <h2 className="mb-3 font-semibold text-foreground">Order items</h2>
             <div className="space-y-2">
               {cart.map((item: any) => (
                 <div key={cartItemKey(item)} className="flex justify-between text-sm">
@@ -567,10 +262,7 @@ const orderTotal=cartTotal+deliveryFee;
             <ArrowLeft className="h-5 w-5" />
           </button>
           <h1 className="font-display text-2xl font-bold text-foreground">Checkout</h1>
-          {selectedPaymentMethod === "paystack" && allowPaystack && (            <span className="ml-auto flex items-center gap-1 text-xs text-emerald-600 font-medium">
-              <Lock className="h-3 w-3" /> Secured by Paystack
-            </span>
-          )}
+          
         </div>
 
         <div className="grid gap-6 md:grid-cols-5">
@@ -605,7 +297,7 @@ const orderTotal=cartTotal+deliveryFee;
                 </div>
                 <div>
                   <Label htmlFor="email">
-Email{selectedPaymentMethod === "paystack" ? " (required for online payment)" : " (optional)"}
+Email (optional)
                   </Label>
                   <Input
                     id="email"
@@ -613,12 +305,7 @@ Email{selectedPaymentMethod === "paystack" ? " (required for online payment)" : 
                     type="email"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
-required={selectedPaymentMethod === "paystack"}                    maxLength={255}
-placeholder={
-  selectedPaymentMethod === "paystack"
-    ? "you@example.com"
-    : "Optional"
-}                  />
+maxLength={255} placeholder="Optional" />
                 </div>
                 {advanced&&<section className="space-y-3 rounded-lg border p-3"><h3 className="font-semibold text-sm">How would you like to receive your order?</h3><div className="grid gap-2 sm:grid-cols-2">{fulfilment.deliveryEnabled&&<button type="button" aria-pressed={method==="delivery"} onClick={()=>{if(method!=="delivery"){setMethod("delivery");setQuoteResult(null)}}} className={`rounded-lg border p-3 text-left text-sm ${method==="delivery"?"border-primary bg-primary/5":""}`}>Delivery</button>}{fulfilment.pickupEnabled&&<button type="button" aria-pressed={method==="pickup"} onClick={()=>{if(method!=="pickup"){setMethod("pickup");setQuoteResult(null)}}} className={`rounded-lg border p-3 text-left text-sm ${method==="pickup"?"border-primary bg-primary/5":""}`}>Free pickup</button>}</div>{method==="pickup"&&<div className="space-y-2">{fulfilment.pickups.map(p=><button type="button" key={p.id} aria-pressed={pickupId===p.id} onClick={()=>{if(pickupId!==p.id){setPickupId(p.id);setQuoteResult(null)}}} className={`w-full rounded-lg border p-3 text-left ${pickupId===p.id?"border-primary bg-primary/5":""}`}><p className="text-sm font-medium">{p.name}</p><p className="text-xs text-muted-foreground">{p.address}, {p.city}, {p.state}</p>{p.hours&&<p className="text-xs text-muted-foreground">{p.hours}</p>}{p.instructions&&<p className="text-xs text-muted-foreground">{p.instructions}</p>}</button>)}</div>}{method&&quote?.available&&<p className="text-sm font-medium text-emerald-700">{quote.label} · {quote.fee===0?"Free":formatCurrency(Number(quote.fee))}{quote.estimate?` · ${quote.estimate}`:""}</p>}{method&&quote&&!quote.available&&<p className="text-xs text-destructive">{quote.reason}</p>}</section>}
                 {hasPhysicalItems && (!advanced || method==="delivery") && (
@@ -699,55 +386,6 @@ placeholder={
                   <span style={{ color: brandColor }}>{formatCurrency(orderTotal)}</span>
                 </div>
               </div>
-{paymentMode === "both" && !variantCart && !advanced && (
-  <div className="mt-5 space-y-3">
-    <p className="text-sm font-semibold text-foreground">
-      How would you like to pay?
-    </p>
-
-    <button
-      type="button"
-      onClick={() =>
-        setSelectedPaymentMethod("paystack")
-      }
-      className={`w-full rounded-xl border p-4 text-left transition ${
-        selectedPaymentMethod === "paystack"
-          ? "border-primary bg-primary/5"
-          : "border-border"
-      }`}
-    >
-      <p className="font-semibold">
-        Pay online
-      </p>
-
-      <p className="mt-1 text-xs text-muted-foreground">
-        Pay securely online with Paystack.
-      </p>
-    </button>
-
-    <button
-      type="button"
-      onClick={() =>
-        setSelectedPaymentMethod("manual")
-      }
-      className={`w-full rounded-xl border p-4 text-left transition ${
-        selectedPaymentMethod === "manual"
-          ? "border-primary bg-primary/5"
-          : "border-border"
-      }`}
-    >
-      <p className="font-semibold">
-        Place order and pay manually
-      </p>
-
-      <p className="mt-1 text-xs text-muted-foreground">
-        The seller will confirm payment
-        and delivery with you.
-      </p>
-    </button>
-  </div>
-)}
-
 <Button
   form="checkout-form"
   type="submit"
@@ -755,36 +393,26 @@ placeholder={
   data-testid="button-place-order"
   className="mt-6 w-full transition-all duration-150 active:scale-95"
   style={{ background: brandColor }}
-  disabled={loading || (!advanced && variantCart && !variantReady) || (advanced && !quote?.available)}
+  disabled={loading || (advanced && !quote?.available)}
 >
   {loading ? (
     <>
       <span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent inline-block" />
       Processing...
     </>
-  ) : selectedPaymentMethod === "paystack" ? (
-    `Pay ${formatCurrency(orderTotal)}`
   ) : (
     advanced&&!quote?.available?"Select fulfilment":`Place Order · ${formatCurrency(orderTotal)}`
   )}
 </Button>
 
-{(variantCart||advanced) && <p className="mt-3 text-center text-xs text-muted-foreground">{advanced || variantReady ? "Manual payment. Stock is confirmed by the seller before payment is marked paid." : "Checking variant checkout availability…"}</p>}
-{selectedPaymentMethod === "manual" &&
-  allowManual && (
+<p className="mt-3 text-center text-xs text-muted-foreground">Manual payment. The seller verifies payment before fulfilling your order.</p>
+{allowManual && (
     <p className="mt-2 text-center text-xs text-muted-foreground">
       The seller will confirm your order
       and payment details directly with you.
     </p>
   )}
 
-{selectedPaymentMethod === "paystack" &&
-  allowPaystack && (
-    <p className="mt-2 text-center text-xs text-muted-foreground">
-      Your order will be confirmed after
-      successful online payment.
-    </p>
-  )}
                   
 
      

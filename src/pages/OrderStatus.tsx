@@ -119,53 +119,7 @@ const OrderStatus = () => {
           if(!privateError && privateOrder){setOrder(privateOrder);setLoading(false);return;}
           setNotFound(true);setLoading(false);return;
         }
-        const {
-          data,
-          error,
-        } =
-          await supabase
-            .from("orders")
-            .select(`
-              *,
-              customers(*),
-              order_items(
-                *,
-                products(
-                  name,
-                  product_type,
-                  digital_file_url
-                )
-              ),
-              stores(
-                name,
-                slug,
-                whatsapp_number,
-                brand_color,
-                logo_url
-              )
-            `)
-            .eq(
-              "order_number",
-              orderNumber,
-            )
-            .single();
-
-        if (
-          error ||
-          !data
-        ) {
-          setNotFound(
-            true,
-          );
-        } else {
-          setOrder(
-            data,
-          );
-        }
-
-        setLoading(
-          false,
-        );
+        setNotFound(true); setLoading(false);
       };
 
     void fetchOrder();
@@ -193,7 +147,7 @@ const OrderStatus = () => {
           </p>
 
           <p className="text-muted-foreground">
-            We couldn't find an order with number #{orderNumber}
+            We couldn't find this secure order link. For an older order, please contact the seller directly.
           </p>
 
           <Button
@@ -743,7 +697,7 @@ const OrderStatus = () => {
           </section>
         )}
 
-        {order.fulfilment_snapshot && <section className="print-card print-break-avoid rounded-2xl border border-border/60 bg-card p-5 shadow-card"><h2 className="mb-2 font-semibold">{order.fulfilment_snapshot.method==="pickup"?"Pickup details":"Delivery details"}</h2><p className="text-sm font-medium">{order.fulfilment_snapshot.label} · {formatCurrency(Number(order.delivery_fee))}</p>{order.fulfilment_snapshot.estimate&&<p className="text-sm text-muted-foreground">{order.fulfilment_snapshot.estimate}</p>}{order.fulfilment_snapshot.pickup&&<div className="text-sm text-muted-foreground"><p>{order.fulfilment_snapshot.pickup.address}</p><p>{order.fulfilment_snapshot.pickup.hours}</p><p>{order.fulfilment_snapshot.pickup.instructions}</p></div>}</section>}
+        {order.fulfilment_snapshot && <section className="print-card print-break-avoid rounded-2xl border border-border/60 bg-card p-5 shadow-card"><h2 className="mb-2 font-semibold">{order.fulfilment_snapshot.method==="pickup"?"Pickup details":order.fulfilment_snapshot.method==="digital"?"Digital fulfilment":"Delivery details"}</h2><p className="text-sm font-medium">{order.fulfilment_snapshot.label} · {formatCurrency(Number(order.delivery_fee))}</p>{order.fulfilment_snapshot.estimate&&<p className="text-sm text-muted-foreground">{order.fulfilment_snapshot.estimate}</p>}{order.fulfilment_snapshot.pickup&&<div className="text-sm text-muted-foreground"><p>{order.fulfilment_snapshot.pickup.address}</p><p>{order.fulfilment_snapshot.pickup.hours}</p><p>{order.fulfilment_snapshot.pickup.instructions}</p></div>}</section>}
         {/* Delivery */}
         {hasPhysical &&
           (customer?.address ||

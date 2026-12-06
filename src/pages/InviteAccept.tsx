@@ -1,252 +1,132 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { toast } from "sonner";
-import { Check, Store, AlertCircle, Clock } from "lucide-react";
-import storvoLogo from "@/assets/storvo-logo.png";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { AlertCircle, Check, Store } from "lucide-react";
 import { ROLE_LABELS, ROLE_COLORS, type TeamRole } from "@/lib/teamPermissions";
+import storvoLogo from "@/assets/storvo-logo.png";
+import { toast } from "sonner";
 
-interface Invitation {
-  id: string;
-  store_id: string;
-  email: string;
-  role: TeamRole;
-  status: string;
-  expires_at: string;
-  token: string;
-}
+type Preview = { store_name: string; logo_url: string | null; role: TeamRole; expires_at: string };
 
-interface StoreInfo {
-  id: string;
-  name: string;
-  slug: string;
-  logo_url: string | null;
-}
-
-const InviteAccept = () => {
+export default function InviteAccept() {
   const { token } = useParams<{ token: string }>();
   const navigate = useNavigate();
-  const { user, loading: authLoading } = useAuth();
-
-  const [invitation, setInvitation] = useState<Invitation | null>(null);
-  const [storeInfo, setStoreInfo] = useState<StoreInfo | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { user, loading: authLoading, signOut } = useAuth();
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const [accepting, setAccepting] = useState(false);
   const [accepted, setAccepted] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [sentEmail, setSentEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [retryAt, setRetryAt] = useState(0);
+  const [seconds, setSeconds] = useState(0);
+  const validToken = !!token && token.length >= 16 && token.length <= 256;
 
   useEffect(() => {
-    if (!token) { setError("Invalid invitation link."); setLoading(false); return; }
-    fetchInvitation();
-  }, [token]);
+    let alive = true;
+    setPreview(null); setAccepted(false); setError(""); setLoading(false);
+    if (authLoading || !user || !validToken) return;
+    setLoading(true);
+    Promise.resolve((supabase as any).rpc("storvo_team_invitation_preview", { p_token: token }))
+      .then(({ data, error: rpcError }) => {
+        if (!alive) return;
+        if (rpcError || !data) setError("This invitation is unavailable. Sign in with the verified email address the merchant invited, or request a new link.");
+        else setPreview(data as Preview);
+      })
+      .catch(() => { if (alive) setError("Unable to check invitation. Please try again."); })
+      .finally(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
+  }, [token, user?.id, authLoading, validToken]);
 
-  const fetchInvitation = async () => {
-    const { data: inv, error: invErr } = await supabase
-      .from("team_invitations")
-      .select("*")
-      .eq("token", token!)
-      .maybeSingle();
+  useEffect(() => {
+    const tick = () => setSeconds(Math.max(0, Math.ceil((retryAt - Date.now()) / 1000)));
+    tick(); const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [retryAt]);
 
-    if (invErr || !inv) {
-      setError("Invitation not found or the link is invalid.");
-      setLoading(false);
-      return;
-    }
-
-    if (inv.status !== "pending") {
-      setError(
-        inv.status === "accepted"
-          ? "This invitation has already been accepted."
-          : "This invitation has been cancelled or has expired."
-      );
-      setLoading(false);
-      return;
-    }
-
-    if (new Date(inv.expires_at) < new Date()) {
-      setError("This invitation has expired.");
-      setLoading(false);
-      return;
-    }
-
-    setInvitation(inv as Invitation);
-
-    const { data: store } = await supabase
-      .from("stores")
-      .select("id, name, slug, logo_url")
-      .eq("id", inv.store_id)
-      .maybeSingle();
-
-    if (store) setStoreInfo(store as StoreInfo);
-    setLoading(false);
+  const requestCode = async (address: string) => {
+    const normalized = address.trim().toLowerCase();
+    if (busy || seconds > 0 || !validToken || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) return;
+    setBusy(true);
+    try {
+      const { error: authError } = await supabase.auth.signInWithOtp({ email: normalized, options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/invite/${encodeURIComponent(token!)}` } });
+      if (authError) throw authError;
+      setSentEmail(normalized); setCode(""); setRetryAt(Date.now() + 60000);
+      toast.success("Check your inbox for your Storvo verification code.");
+    } catch { toast.error("Unable to send the code. Please wait a moment and try again."); }
+    finally { setBusy(false); }
   };
 
-  const handleAccept = async () => {
-    if (!user || !invitation || !storeInfo) return;
+  const verifyCode = async () => {
+    if (busy || !sentEmail || !/^\d{8}$/.test(code)) return;
+    setBusy(true);
+    try {
+      const { error: authError } = await supabase.auth.verifyOtp({ email: sentEmail, token: code, type: "email" });
+      if (authError) throw authError;
+      setCode("");
+    } catch { toast.error("Invalid or expired code. Check the code or request another."); }
+    finally { setBusy(false); }
+  };
 
+  const accept = async () => {
+    if (!preview || !user || !validToken || accepting) return;
     setAccepting(true);
     try {
-      const { error: memberError } = await supabase
-        .from("team_members")
-        .insert({
-          store_id: invitation.store_id,
-          user_id: user.id,
-          email: user.email || invitation.email,
-          role: invitation.role,
-          invited_by: invitation.invited_by ?? null,
-        });
-
-      if (memberError) {
-        if (memberError.code === "23505") {
-          toast.error("You are already a member of this store.");
-          setAccepting(false);
-          return;
-        }
-        throw memberError;
-      }
-
-      await supabase
-        .from("team_invitations")
-        .update({ status: "accepted" })
-        .eq("id", invitation.id);
-
-      setAccepted(true);
-      toast.success("You have joined the team.");
-    } catch (err: any) {
-      toast.error(err.message || "Failed to accept invitation.");
-    } finally {
-      setAccepting(false);
-    }
+      const { data, error: rpcError } = await (supabase as any).rpc("storvo_accept_team_invitation", { p_token: token });
+      if (rpcError || !data?.accepted) throw new Error("Unable to accept this invitation. It may have expired or already been used.");
+      if (data.store_id) sessionStorage.setItem(`storvo:active-store:${user.id}`, data.store_id);
+      setAccepted(true); toast.success("You have joined the team.");
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Unable to accept invitation."); }
+    finally { setAccepting(false); }
   };
 
-  if (loading || authLoading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-      </div>
-    );
-  }
-
-  return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6">
-      <div className="w-full max-w-md">
-        <div className="flex justify-center mb-8">
-          <img src={storvoLogo} alt="Storvo" className="h-10 w-auto" />
-        </div>
-
-        <div className="rounded-2xl border border-border bg-card shadow-sm p-8 text-center">
-          {error ? (
-            <>
-              <div className="h-14 w-14 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
-                <AlertCircle className="h-7 w-7 text-red-500" />
-              </div>
-              <h1 className="text-xl font-bold text-foreground mb-2">Invalid Invitation</h1>
-              <p className="text-sm text-muted-foreground mb-6">{error}</p>
-              <Button onClick={() => navigate("/")} variant="outline" className="w-full">
-                Go to Storvo
-              </Button>
-            </>
-          ) : accepted ? (
-            <>
-              <div className="h-14 w-14 rounded-full bg-emerald-100 flex items-center justify-center mx-auto mb-4">
-                <Check className="h-7 w-7 text-emerald-600" />
-              </div>
-              <h1 className="text-xl font-bold text-foreground mb-2">Welcome to the team!</h1>
-              <p className="text-sm text-muted-foreground mb-2">
-                You have joined <strong>{storeInfo?.name}</strong> as{" "}
-                <strong>{ROLE_LABELS[invitation!.role]}</strong>.
-              </p>
-              <Button onClick={() => navigate("/dashboard")} className="w-full mt-6">
-                Go to Dashboard
-              </Button>
-            </>
-          ) : (
-            <>
-              {storeInfo?.logo_url ? (
-                <img
-                  src={storeInfo.logo_url}
-                  alt={storeInfo.name}
-                  className="h-14 w-14 rounded-xl object-cover mx-auto mb-4 border border-border"
-                />
-              ) : (
-                <div className="h-14 w-14 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
-                  <Store className="h-7 w-7 text-primary" />
-                </div>
-              )}
-
-              <h1 className="text-xl font-bold text-foreground mb-1">
-                You have been invited
-              </h1>
-              <p className="text-sm text-muted-foreground mb-4">
-                You are invited to join{" "}
-                <strong className="text-foreground">{storeInfo?.name || "a store"}</strong> on Storvo.
-              </p>
-
-              <div className="flex items-center justify-center gap-2 mb-4">
-                <span className="text-sm text-muted-foreground">Your role:</span>
-                <Badge
-                  variant="outline"
-                  className={`text-sm ${ROLE_COLORS[invitation!.role]}`}
-                >
-                  {ROLE_LABELS[invitation!.role]}
-                </Badge>
-              </div>
-
-              <div className="flex items-center justify-center gap-2 mb-6 text-xs text-muted-foreground">
-                <Clock className="h-3.5 w-3.5" />
-                <span>
-                  Expires {new Date(invitation!.expires_at).toLocaleDateString("en-NG", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  })}
-                </span>
-              </div>
-
-              {user ? (
-                <div className="space-y-3">
-                  <p className="text-xs text-muted-foreground">
-                    Accepting as <strong>{user.email}</strong>
-                  </p>
-                  <Button
-                    onClick={handleAccept}
-                    disabled={accepting}
-                    className="w-full"
-                    data-testid="button-accept-invite"
-                  >
-                    {accepting ? "Accepting..." : "Accept Invitation"}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => navigate("/")}
-                    className="w-full"
-                  >
-                    Decline
-                  </Button>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  <p className="text-sm text-muted-foreground">
-                    Sign in or create an account to accept this invitation.
-                  </p>
-                  <Button
-                    onClick={() => navigate(`/auth?redirect=/invite/${token}`)}
-                    className="w-full"
-                    data-testid="button-sign-in-invite"
-                  >
-                    Sign in to Accept
-                  </Button>
-                </div>
-              )}
-            </>
-          )}
-        </div>
+  return <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6">
+    <div className="w-full max-w-md">
+      <img src={storvoLogo} alt="Storvo" className="h-10 w-auto mx-auto mb-8" />
+      <div className="rounded-2xl border border-border bg-card shadow-sm p-8 text-center space-y-4">
+        {authLoading || loading ? <p className="text-muted-foreground">Checking invitation…</p> : !validToken || error ? <>
+          <AlertCircle className="h-10 w-10 text-destructive mx-auto" />
+          <h1 className="text-xl font-bold">Invitation unavailable</h1>
+          <p className="text-sm text-muted-foreground">{error || "Invalid invitation link."}</p>
+          {user && validToken ? <Button variant="outline" className="w-full" onClick={async () => { await signOut(); setSentEmail(""); setEmail(""); }}>Use another email</Button> : <Button variant="outline" className="w-full" onClick={() => navigate("/")}>Go to Storvo</Button>}
+        </> : accepted ? <>
+          <Check className="h-10 w-10 text-emerald-600 mx-auto" />
+          <h1 className="text-xl font-bold">Welcome to the team!</h1>
+          <Button className="w-full" onClick={() => navigate("/dashboard")}>Go to Dashboard</Button>
+        </> : !user ? <>
+          <Store className="h-10 w-10 text-primary mx-auto" />
+          <h1 className="text-xl font-bold">You have a Storvo invitation</h1>
+          <p className="text-sm text-muted-foreground">Enter the email address the merchant invited. We'll send you a one-time code. No password needed.</p>
+          {!sentEmail ? <form className="space-y-3 text-left" onSubmit={e => { e.preventDefault(); void requestCode(email); }}>
+            <Label htmlFor="invite-email">Invited email address</Label>
+            <Input id="invite-email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} />
+            <Button type="submit" className="w-full" disabled={busy || seconds > 0}>{busy ? "Sending…" : "Send verification code"}</Button>
+          </form> : <form className="space-y-3 text-left" onSubmit={e => { e.preventDefault(); void verifyCode(); }}>
+            <p className="text-sm">Code sent to <strong>{sentEmail}</strong>.</p>
+            <Label htmlFor="invite-code">Eight-digit code</Label>
+            <Input id="invite-code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{8}" maxLength={8} required value={code} onChange={e => setCode(e.target.value.replace(/\D/g, "").slice(0, 8))} />
+            <Button type="submit" className="w-full" disabled={busy || code.length !== 8}>{busy ? "Verifying…" : "Verify email"}</Button>
+            <Button type="button" variant="ghost" className="w-full" disabled={busy || seconds > 0} onClick={() => void requestCode(sentEmail)}>{seconds ? `Resend in ${seconds}s` : "Resend code"}</Button>
+            <Button type="button" variant="outline" className="w-full" disabled={busy} onClick={() => { setSentEmail(""); setCode(""); }}>Change email</Button>
+          </form>}
+          <Button variant="ghost" className="w-full" onClick={() => navigate(`/auth?redirect=${encodeURIComponent(`/invite/${token}`)}`)}>Use existing password instead</Button>
+        </> : preview ? <>
+          {preview.logo_url ? <img src={preview.logo_url} alt="" className="h-14 w-14 rounded-xl object-cover mx-auto" /> : <Store className="h-10 w-10 text-primary mx-auto" />}
+          <h1 className="text-xl font-bold">Join {preview.store_name}</h1>
+          <Badge variant="outline" className={ROLE_COLORS[preview.role]}>{ROLE_LABELS[preview.role]}</Badge>
+          <p className="text-sm text-muted-foreground">Accepting as {user.email}</p>
+          <Button className="w-full" disabled={accepting} onClick={accept}>{accepting ? "Accepting…" : "Accept Invitation"}</Button>
+          <Button variant="outline" className="w-full" onClick={() => navigate("/")}>Decline</Button>
+        </> : <p className="text-muted-foreground">Checking invitation…</p>}
       </div>
     </div>
-  );
-};
-
-export default InviteAccept;
+  </div>;
+}
