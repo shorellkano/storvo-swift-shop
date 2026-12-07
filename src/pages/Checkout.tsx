@@ -17,6 +17,31 @@ const Checkout = () => {
   const [freshStore,setFreshStore]=useState<any>(null);
   const [storeChecked,setStoreChecked]=useState<string|null>(null);
   const [storeError,setStoreError]=useState(false);
+  const [sandboxOwner,setSandboxOwner]=useState(false);
+  const [liveReady,setLiveReady]=useState(false);
+  const [liveStarted,setLiveStarted]=useState(false);
+  const liveStorageKey="storvo_live_checkout_"+(routeStore?.id||"");
+  useEffect(()=>{
+    let active=true;setLiveReady(false);setLiveStarted(false);
+    if(routeStore?.id){
+      try{setLiveStarted(!!sessionStorage.getItem(liveStorageKey));}catch{}
+      void (supabase as any).rpc("storvo_live_cart_ready",{p_store_id:routeStore.id}).then(({data,error}:any)=>{if(active)setLiveReady(!error&&data===true);}).catch(()=>{});
+    }
+    return()=>{active=false;};
+  },[routeStore?.id]);
+  useEffect(()=>{
+    let active=true;
+    setSandboxOwner(false);
+    if(import.meta.env.DEV && window.location.hostname==="localhost" && routeStore?.id==="4e21f336-61e1-4baa-98ac-46800fb6956b"){
+      void (async()=>{
+        const {data:{user}}=await supabase.auth.getUser();
+        if(!user)return;
+        const {data,error}=await supabase.from("stores").select("id").eq("id",routeStore.id).eq("user_id",user.id).maybeSingle();
+        if(active)setSandboxOwner(!error&&!!data);
+      })().catch(()=>{if(active)setSandboxOwner(false);});
+    }
+    return()=>{active=false;};
+  },[routeStore?.id]);
   const store=freshStore?.id===routeStore?.id ? {...routeStore,...freshStore}:routeStore;
   useEffect(()=>{if(!routeStore?.id)return;let alive=true;setStoreError(false);setStoreChecked(null);(async()=>{const {data,error}=await supabase.from("stores").select("id,delivery_fee,storefront_config").eq("id",routeStore.id).eq("is_active",true).single();if(alive){setFreshStore(data);setStoreError(!!error||!data);setStoreChecked(routeStore.id);}})().catch(()=>{if(alive){setStoreError(true);setStoreChecked(routeStore.id);}});return()=>{alive=false};},[routeStore?.id]);
   const hasPhysicalItems=Array.isArray(cart)&&cart.some((i:any)=>i.product?.product_type!=="digital");
@@ -80,7 +105,7 @@ const orderTotal=cartTotal+deliveryFee;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (submittingRef.current || loading || orderComplete || !allowManual) return;
+    if (submittingRef.current || loading || orderComplete || !allowManual || liveStarted) return;
     if (advanced && (!quote?.available || !method)) { toast.error("Select an available delivery or pickup option."); return; }
     submittingRef.current=true; setLoading(true);
     try {
@@ -93,6 +118,56 @@ const orderTotal=cartTotal+deliveryFee;
       toast.success("Order placed. The seller will confirm payment.");
     } catch(error:any) { toast.error(error?.message || "Unable to place order."); }
     finally { setLoading(false); submittingRef.current=false; }
+  };
+
+  const handleLiveCheckout=async()=>{
+    if(!liveReady||loading||submittingRef.current||!hasPhysicalItems||cart.some((i:any)=>i.product?.product_type!=="physical"))return;
+    const formElement=document.getElementById("checkout-form") as HTMLFormElement|null;
+    if(!formElement?.reportValidity()||!/^\S+@\S+\.\S+$/.test(form.email.trim())){toast.error("Complete your details, including email, for online payment.");return;}
+    if(advanced&&(!quote?.available||!method)){toast.error("Select available fulfilment.");return;}
+    submittingRef.current=true;setLoading(true);
+    try{
+      const payload={store_id:store.id,items:cart.map((i:any)=>({product_id:i.product.id,variant_id:i.variant?.id??null,quantity:i.quantity})),
+        expected_total:Math.round(orderTotal*100)/100,method:advanced?method:"delivery",pickup_id:advanced&&method==="pickup"?pickupId:null,
+        customer:advanced&&method==="pickup"?{...form,address:"",city:"",state:""}:form};
+      const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(payload)));
+      const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+      const prior=JSON.parse(sessionStorage.getItem(liveStorageKey)||"null");
+      if(prior&&prior.hash!==hash)throw new Error("A previous online checkout is pending. Return to its payment link or contact the seller before starting another.");
+      const request_id=prior?.request_id||crypto.randomUUID();
+      sessionStorage.setItem(liveStorageKey,JSON.stringify({request_id,hash}));
+      setLiveStarted(true);
+      const {data,error}=await supabase.functions.invoke("storvo-live-checkout",{body:{action:"initialize",request_id,...payload}});
+      if(error||data?.error)throw new Error("Unable to start payment. Retry with the same checkout details or contact the seller.");
+      if(data?.reference&&!data.checkout_url){window.location.assign("https://app.storvo.co/payment-return?reference="+encodeURIComponent(data.reference));return;}
+      const url=new URL(data?.checkout_url||"");
+      if(url.protocol!=="https:"||url.hostname!=="checkout.paystack.com"||url.username||url.password||url.port)throw new Error("Payment link unavailable");
+      window.location.assign(url.href);
+    }catch(e:any){toast.error(e.message||"Online checkout unavailable");}
+    finally{setLoading(false);submittingRef.current=false;}
+  };
+
+  const handleSandboxCheckout=async()=>{
+    if(!sandboxOwner||!hasPhysicalItems||cart.some((item:any)=>item.product?.product_type!=="physical")||loading||submittingRef.current)return;
+    if(advanced&&(!quote?.available||!method)){toast.error("Select available delivery or pickup first.");return;}
+    submittingRef.current=true;setLoading(true);
+    try{
+      const {data,error}=await supabase.functions.invoke("storvo-cart-payment-test",{body:{
+        action:"initialize",store_id:store.id,
+        items:cart.map((item:any)=>({product_id:item.product.id,variant_id:item.variant?.id??null,quantity:item.quantity})),
+        expected_total:Math.round(orderTotal*100)/100,method:advanced?method:"delivery",
+        state:advanced&&method==="delivery"?form.state:"",city:advanced&&method==="delivery"?form.city:"",
+        pickup_id:advanced&&method==="pickup"?pickupId:null,
+      }});
+      if(error){
+        let detail="";
+        try{const body=await error.context?.json();if(typeof body?.error==="string")detail=body.error;}catch{}
+        throw new Error(detail||error.message||"Sandbox initialization failed");
+      }
+      if(!data?.test)throw new Error(data?.error||"Sandbox initialization unavailable");
+      navigate("/dashboard/cart-payment-test");
+    }catch(e:any){toast.error(e.message||"Sandbox initialization failed. Check the sandbox status before retrying.");}
+    finally{setLoading(false);submittingRef.current=false;}
   };
 
   if (orderComplete) {
@@ -393,7 +468,7 @@ maxLength={255} placeholder="Optional" />
   data-testid="button-place-order"
   className="mt-6 w-full transition-all duration-150 active:scale-95"
   style={{ background: brandColor }}
-  disabled={loading || (advanced && !quote?.available)}
+  disabled={loading || liveStarted || (advanced && !quote?.available)}
 >
   {loading ? (
     <>
@@ -405,6 +480,20 @@ maxLength={255} placeholder="Optional" />
   )}
 </Button>
 
+{liveReady&&hasPhysicalItems&&!cart.some((i:any)=>i.product?.product_type!=="physical")&&(
+  <Button type="button" className="mt-3 w-full" disabled={loading||(advanced&&!quote?.available)} onClick={handleLiveCheckout}>
+    {liveStarted?"Resume online payment":"Pay online with Paystack"}
+  </Button>
+)}
+{liveStarted&&<p className="mt-2 text-xs text-muted-foreground">An online checkout was started. Resume the same payment or contact the seller before placing another order.</p>}
+
+{sandboxOwner&&hasPhysicalItems&&!cart.some((item:any)=>item.product?.product_type!=="physical")&&(
+  <div className="mt-4 rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 space-y-2">
+    <p className="text-xs font-semibold">Owner-only sandbox</p>
+    <p className="text-xs text-muted-foreground">Use this for Paystack testing. Real orders, stock and revenue are not changed. Do not click Place Order for this test.</p>
+    <Button type="button" variant="outline" className="w-full" disabled={loading||(advanced&&!quote?.available)} onClick={handleSandboxCheckout}>Test Paystack · {formatCurrency(orderTotal)}</Button>
+  </div>
+)}
 <p className="mt-3 text-center text-xs text-muted-foreground">Manual payment. The seller verifies payment before fulfilling your order.</p>
 {allowManual && (
     <p className="mt-2 text-center text-xs text-muted-foreground">

@@ -50,6 +50,9 @@ import CollectionsPage from "./pages/dashboard/CollectionsPage";
 import OrderStatus from "./pages/OrderStatus";
 import NotFound from "./pages/NotFound";
 import { CustomDomainRoutes, isExternalHostname } from "./components/storefront/CustomDomainRoutes";
+import PaymentTest from "./pages/dashboard/PaymentTest";
+import CartPaymentTest from "./pages/dashboard/CartPaymentTest";
+import PaymentReturn from "./pages/PaymentReturn";
 
 const queryClient = new QueryClient();
 
@@ -217,7 +220,15 @@ const AppRoutes = () => {
         element={<InviteAccept />}
       />
 
+      {import.meta.env.DEV && window.location.hostname === "localhost" && (
+        <Route path="/dashboard/payment-test" element={<PaymentTest />} />
+      )}
+      {import.meta.env.DEV && window.location.hostname === "localhost" && (
+        <Route path="/dashboard/cart-payment-test" element={<CartPaymentTest />} />
+      )}
+
       {/* Public storefront */}
+      <Route path="/payment-return" element={<PaymentReturn />} />
       <Route
         path="/store/:slug"
         element={<Storefront />}

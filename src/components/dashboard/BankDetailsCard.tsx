@@ -71,7 +71,7 @@ const BankDetailsCard = ({ storeId, storeName, hasSubaccount, onSubaccountCreate
     setSaving(true);
 
     try {
-      const { data, error } = await supabase.functions.invoke("create-subaccount", {
+      const { data, error } = await supabase.functions.invoke("create-subaccount-test", {
         body: {
           store_id: storeId,
           business_name: businessName,
@@ -84,12 +84,16 @@ const BankDetailsCard = ({ storeId, storeName, hasSubaccount, onSubaccountCreate
       if (data?.error) throw new Error(data.error);
 
       const bankName = NIGERIAN_BANKS.find(b => b.code === bankCode)?.name || "Bank";
+      if (data.mode === "test") {
+        toast({ title: "Test bank connection successful", description: "Sandbox only. No live settlement account was changed." });
+        return;
+      }
       setConnectedBank(bankName);
       onSubaccountCreated(data.subaccount_code);
 
       toast({
         title: "Bank account connected! ✅",
-        description: `${data.account_name || businessName} - ${bankName}. You'll now receive payments directly.`,
+        description: `${data.account_name || businessName} - ${bankName}. Online payment availability depends on the verified checkout service.`,
       });
     } catch (err: any) {
       toast({
@@ -194,3 +198,4 @@ const BankDetailsCard = ({ storeId, storeName, hasSubaccount, onSubaccountCreate
 };
 
 export default BankDetailsCard;
+

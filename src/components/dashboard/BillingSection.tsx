@@ -31,7 +31,7 @@ interface BillingSectionProps {
 }
 
 const PRO_FEATURES = [
-  "Unlimited products",
+  "Up to 500 products",
   "Custom domain support",
   "Sales analytics",
   "Remove Storvo branding",
@@ -40,6 +40,7 @@ const PRO_FEATURES = [
 
 const BillingSection = ({ subscription, storeId, onUpgrade, onCancelled }: BillingSectionProps) => {
   const isPro = subscription?.plan === "pro" && subscription?.is_active;
+  const sandbox = import.meta.env.DEV && window.location.hostname === "localhost" && storeId === "4e21f336-61e1-4baa-98ac-46800fb6956b";
   const [cancelling, setCancelling] = useState(false);
   const { toast } = useToast();
 
@@ -95,14 +96,14 @@ const BillingSection = ({ subscription, storeId, onUpgrade, onCancelled }: Billi
             </div>
             {isPro && (
               <span className="font-display text-lg font-bold text-foreground">
-                ₦3,500<span className="text-sm font-normal text-muted-foreground">/mo</span>
+                Prepaid access
               </span>
             )}
           </div>
 
           {isPro && subscription?.expires_at && (
             <p className="text-sm text-muted-foreground mb-3">
-              Next billing date: {format(new Date(subscription.expires_at), "MMMM d, yyyy")}
+              Access expires: {format(new Date(subscription.expires_at), "MMMM d, yyyy")}
             </p>
           )}
 
@@ -125,11 +126,12 @@ const BillingSection = ({ subscription, storeId, onUpgrade, onCancelled }: Billi
             </ul>
           ) : (
             <Button variant="hero" size="lg" className="w-full" onClick={onUpgrade}>
-              <Crown className="mr-2 h-4 w-4" /> Upgrade to Pro - ₦3,500/mo
+              <Crown className="mr-2 h-4 w-4" /> View Pro plans
             </Button>
           )}
         </div>
 
+        {isPro && <Button variant="outline" className="w-full" onClick={onUpgrade}>{sandbox ? "Test subscription options" : "Extend Pro access"}</Button>}
         {isPro && (
           <AlertDialog>
             <AlertDialogTrigger asChild>
@@ -141,7 +143,7 @@ const BillingSection = ({ subscription, storeId, onUpgrade, onCancelled }: Billi
               <AlertDialogHeader>
                 <AlertDialogTitle>Cancel Pro subscription?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  You'll lose access to unlimited products, analytics, custom domain support, and other Pro features. Your store will revert to the Free plan with a 10-product limit.
+                  You'll lose access to the expanded product limit, analytics, custom domain support, and other Pro features. Your store will revert to the Free plan with a 10-product limit.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -164,3 +166,4 @@ const BillingSection = ({ subscription, storeId, onUpgrade, onCancelled }: Billi
 };
 
 export default BillingSection;
+

@@ -1,137 +1,56 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version", "Access-Control-Allow-Methods": "POST, OPTIONS", "Content-Type": "application/json" };
+const respond = (data: unknown, status=200) => new Response(JSON.stringify(data), { status, headers });
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
-  }
-
+  if (req.method === "OPTIONS") return new Response(null,{headers});
+  if (req.method !== "POST") return respond({error:"Method not allowed"},405);
   try {
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader?.startsWith("Bearer ")) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    const authorization=req.headers.get("Authorization");
+    if (!authorization?.startsWith("Bearer ")) return respond({error:"Sign in required"},401);
+    const url=Deno.env.get("SUPABASE_URL")!;
+    const auth=createClient(url,Deno.env.get("SUPABASE_ANON_KEY")!);
+    const {data:{user},error:authError}=await auth.auth.getUser(authorization.slice(7));
+    if (authError || !user || !user.email_confirmed_at) return respond({error:"Sign in with a verified email"},401);
+    const input=await req.json();
+    const storeId=String(input.store_id??"");
+    const bankCode=String(input.bank_code??"");
+    const accountNumber=String(input.account_number??"");
+    const businessName=String(input.business_name??"").trim();
+    if (!/^[0-9a-f-]{36}$/i.test(storeId)||!/^\d{3,10}$/.test(bankCode)||!/^\d{10}$/.test(accountNumber)||businessName.length<1||businessName.length>100) return respond({error:"Check your business and bank details"},400);
+    const mode=Deno.env.get("STORVO_MERCHANT_CONNECT_MODE");
+    if (mode!=="test" && mode!=="live") return respond({error:"Bank connection is temporarily unavailable"},503);
+    if (mode==="test" && storeId!==Deno.env.get("STORVO_PAYMENT_TEST_STORE_ID")) return respond({error:"Bank connection is temporarily unavailable"},503);
+    const key=mode==="test"?Deno.env.get("PAYSTACK_TEST_SECRET_KEY"):Deno.env.get("PAYSTACK_SECRET_KEY");
+    if (!key || !key.startsWith(mode==="test"?"sk_test_":"sk_live_")) return respond({error:"Payment service not configured"},503);
+    const admin=createClient(url,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const {data:store,error:storeError}=await admin.from("stores").select("id,user_id,is_active,paystack_subaccount_code").eq("id",storeId).maybeSingle();
+    if (storeError||!store||store.user_id!==user.id||!store.is_active) return respond({error:"Store unavailable"},404);
+    const {data:existing,error:existingError}=await admin.from("storvo_merchant_payment_accounts").select("subaccount_code,status").eq("store_id",storeId).eq("mode",mode).maybeSingle();
+    if(existingError) return respond({error:"Payment configuration unavailable"},503);
+    if(existing) return existing.status==="connected"?respond({subaccount_code:existing.subaccount_code,mode,already_connected:true}):respond({error:"Connection is pending review. Do not submit repeatedly."},409);
+    if(mode==="live"&&store.paystack_subaccount_code) return respond({error:"Existing payout account requires Storvo verification before reconnecting"},409);
+    const {data:subscription,error:subscriptionError}=await admin.from("subscriptions").select("plan,is_active,expires_at").eq("store_id",storeId).maybeSingle();
+    if(subscriptionError) return respond({error:"Unable to determine subscription"},503);
+    const isPro=subscription?.plan==="pro"&&subscription.is_active&&!!subscription.expires_at&&new Date(subscription.expires_at).getTime()>Date.now();
+    // The client's percentage_charge is deliberately ignored. Online order
+    // initialization will also compute the current fee for every transaction.
+    const percentageCharge=isPro?0:1;
+    // Reserve the store/mode before the external request, preventing duplicate concurrent connections.
+    const {error:reservationError}=await admin.from("storvo_merchant_payment_accounts").insert({store_id:storeId,mode,created_by:user.id,status:"connecting"});
+    if(reservationError)return respond({error:"Connection already in progress or requires review"},409);
+    const provider=await fetch("https://api.paystack.co/subaccount",{method:"POST",headers:{Authorization:`Bearer ${key}`,"Content-Type":"application/json"},body:JSON.stringify({business_name:businessName,bank_code:bankCode,account_number:accountNumber,percentage_charge:percentageCharge})});
+    const result=await provider.json();
+    const code=result?.data?.subaccount_code;
+    if(!provider.ok||result?.status!==true||typeof code!=="string"||!/^ACCT_[A-Za-z0-9]+$/.test(code))return respond({error:"Unable to connect bank account. Confirm the details with your bank."},400);
+    const {data:saved,error:saveError}=await admin.from("storvo_merchant_payment_accounts").update({subaccount_code:code,status:"connected"}).eq("store_id",storeId).eq("mode",mode).eq("status","connecting").eq("created_by",user.id).select("store_id").maybeSingle();
+    if(saveError||!saved)return respond({error:"Payment account requires support review. Do not submit repeatedly."},409);
+    // Test connections must never update the public/live payout identifier.
+    if(mode==="live"){
+      const {error:syncError}=await admin.from("stores").update({paystack_subaccount_code:code}).eq("id",storeId).eq("user_id",user.id);
+      if(syncError) return respond({error:"Account saved; contact support to finish connection"},503);
     }
-
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_ANON_KEY")!,
-      { global: { headers: { Authorization: authHeader } } }
-    );
-
-    const token = authHeader.replace("Bearer ", "");
-    const { data: claimsData, error: claimsError } = await supabase.auth.getClaims(token);
-    if (claimsError || !claimsData?.claims) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    const userId = claimsData.claims.sub;
-
-    const { store_id, business_name, bank_code, account_number, percentage_charge } = await req.json();
-
-    if (!store_id || !business_name || !bank_code || !account_number) {
-      return new Response(JSON.stringify({ error: "store_id, business_name, bank_code, and account_number are required" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    // Validate account number format (10 digits)
-    if (!/^\d{10}$/.test(account_number)) {
-      return new Response(JSON.stringify({ error: "Account number must be 10 digits" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    // Verify the store belongs to this user
-    const { data: store, error: storeError } = await supabase
-      .from("stores")
-      .select("id, user_id")
-      .eq("id", store_id)
-      .single();
-
-    if (storeError || !store || store.user_id !== userId) {
-      return new Response(JSON.stringify({ error: "Store not found" }), {
-        status: 404,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    const PAYSTACK_SECRET_KEY = Deno.env.get("PAYSTACK_SECRET_KEY");
-    if (!PAYSTACK_SECRET_KEY) {
-      return new Response(JSON.stringify({ error: "Payment not configured" }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    // Create subaccount on Paystack
-    const paystackRes = await fetch("https://api.paystack.co/subaccount", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${PAYSTACK_SECRET_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        business_name,
-        bank_code,
-        account_number,
-        percentage_charge: percentage_charge ?? 1, // Default 1% platform fee
-      }),
-    });
-
-    const paystackData = await paystackRes.json();
-
-    if (!paystackData.status) {
-      return new Response(JSON.stringify({ error: paystackData.message || "Failed to create subaccount" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    const subaccountCode = paystackData.data.subaccount_code;
-
-    // Save subaccount code to the store using service role to bypass RLS
-    const adminSupabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-    );
-
-    const { error: updateError } = await adminSupabase
-      .from("stores")
-      .update({ paystack_subaccount_code: subaccountCode })
-      .eq("id", store_id);
-
-    if (updateError) {
-      return new Response(JSON.stringify({ error: "Subaccount created but failed to save. Code: " + subaccountCode }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    return new Response(
-      JSON.stringify({
-        subaccount_code: subaccountCode,
-        account_name: paystackData.data.account_name,
-        bank: paystackData.data.bank,
-      }),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
-  } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  }
+    return respond({subaccount_code:code,mode,account_name:result.data.account_name,bank:result.data.bank});
+  }catch{ return respond({error:"Payment service temporarily unavailable"},500); }
 });
