@@ -49,6 +49,7 @@ import LinksPage from "./pages/dashboard/LinksPage";
 import CollectionsPage from "./pages/dashboard/CollectionsPage";
 import OrderStatus from "./pages/OrderStatus";
 import NotFound from "./pages/NotFound";
+import { CustomDomainRoutes, isExternalHostname } from "./components/storefront/CustomDomainRoutes";
 
 const queryClient = new QueryClient();
 
@@ -306,7 +307,7 @@ const App = () => (
 
       <BrowserRouter>
         <AuthProvider>
-          <AppRoutes />
+          {isExternalHostname(window.location.hostname) ? <CustomDomainRoutes /> : <AppRoutes />}
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>

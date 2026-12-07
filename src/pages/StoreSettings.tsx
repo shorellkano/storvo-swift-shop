@@ -35,6 +35,8 @@ import DashboardSidebar from "@/components/dashboard/DashboardSidebar";
 import BillingSection from "@/components/dashboard/BillingSection";
 import BankDetailsCard from "@/components/dashboard/BankDetailsCard";
 import CustomDomainCard from "@/components/dashboard/CustomDomainCard";
+import QuickLaunchProfile from "@/components/dashboard/QuickLaunchProfile";
+import type { ProfileValues } from "@/lib/quicklaunchProfile";
 import UpgradeModal from "@/components/dashboard/UpgradeModal";
 import FounderProfileSettings from "@/components/dashboard/FounderProfileSettings";
 import FulfilmentSettings from "@/components/dashboard/FulfilmentSettings";
@@ -1894,6 +1896,37 @@ payment: {
     );
   };
 
+  const applyQuickLaunchProfile = (values: ProfileValues) => {
+    if (!isOwner || !isPro || saving || uploadingLogo || uploadingHero || detectingColors || uploadingGalleryIndex !== null) return;
+    if (values.name !== undefined) setName(values.name);
+    if (values.description !== undefined) setDescription(values.description);
+    if (values.email !== undefined) setBusinessEmail(values.email);
+    if (values.phone !== undefined) setBusinessPhone(values.phone);
+    if (values.whatsapp !== undefined) setWhatsappNumber(values.whatsapp);
+    if (values.address !== undefined) setBusinessAddress(values.address);
+    if (values.hours !== undefined) setBusinessHours(values.hours);
+    if (values.instagram !== undefined) setInstagramHandle(values.instagram);
+    if (values.facebook !== undefined) setFacebook(values.facebook);
+    if (values.tiktok !== undefined) setTiktok(values.tiktok);
+    if (values.linkedin !== undefined) setLinkedin(values.linkedin);
+    if (values.x !== undefined) setXHandle(values.x);
+    if (values.youtube !== undefined) setYoutube(values.youtube);
+    if (values.snapchat !== undefined) setSnapchat(values.snapchat);
+    if (values.color !== undefined) {
+      setBrandColor(values.color);
+      if (homepage.storefrontType === "product") {
+        setRetailAccent(values.color);
+        setRetailColorMode("manual");
+      }
+    }
+    setHomepage(previous => ({
+      ...previous,
+      ...(values.serviceArea !== undefined ? { serviceArea: values.serviceArea } : {}),
+      ...(values.headline !== undefined ? { heroHeadline: values.headline } : {}),
+      ...(values.about !== undefined ? { aboutText: values.about } : {}),
+    }));
+  };
+
   if (!store || loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
@@ -1964,6 +1997,26 @@ payment: {
                     onCancelled={() =>
                       refetchSubscription()
                     }
+                  />
+                )}
+
+                {isOwner && isPro && (
+                  <QuickLaunchProfile
+                    key={store.id}
+                    storeId={store.id}
+                    ownerId={store.user_id}
+                    model={homepage.storefrontType}
+                    existing={{
+                      name, description, email: businessEmail, phone: businessPhone,
+                      whatsapp: whatsappNumber, address: businessAddress, hours: businessHours,
+                      serviceArea: homepage.serviceArea, instagram: instagramHandle, facebook,
+                      tiktok, linkedin, x: xHandle, youtube, snapchat, color: homepage.storefrontType === "product" ? retailAccent : brandColor,
+                      headline: homepage.heroHeadline, about: homepage.aboutText,
+                    }}
+                    onApply={applyQuickLaunchProfile}
+                    onLogo={() => logoInputRef.current?.click()}
+                    onPreview={openStorefront}
+                    disabled={saving || uploadingLogo || uploadingHero || detectingColors || uploadingGalleryIndex !== null}
                   />
                 )}
 
@@ -3417,3 +3470,4 @@ payment: {
 };
 
 export default StoreSettings;
+

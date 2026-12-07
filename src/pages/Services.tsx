@@ -3,6 +3,8 @@ import ServiceCardVisual from "@/components/dashboard/ServiceCardVisual";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useStore } from "@/hooks/useStore";
+import { useSubscription } from "@/hooks/useSubscription";
+import QuickLaunchImport from "@/components/dashboard/QuickLaunchImport";
 import DashboardSidebar from "@/components/dashboard/DashboardSidebar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
@@ -71,6 +73,7 @@ const pricingLabel = (service: ServiceRecord) => {
 const Services = () => {
   const navigate = useNavigate();
   const { store, role, loading: storeLoading } = useStore();
+  const { isPro } = useSubscription(store?.id || null);
 
   const [services, setServices] = useState<ServiceRecord[]>([]);
   const [servicesLoading, setServicesLoading] = useState(true);
@@ -431,6 +434,7 @@ const seedGeneratedServices =
 
           <main className="flex-1 bg-background p-4 md:p-6">
             <div className="mx-auto w-full max-w-6xl space-y-6">
+              {role === "owner" && isPro && <QuickLaunchImport key={store.id} storeId={store.id} kind="services" onImported={() => void fetchServices(store.id)} />}
               <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                 <div>
                   <div className="mb-2 flex items-center gap-2">

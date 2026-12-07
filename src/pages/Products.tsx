@@ -11,6 +11,7 @@ import DashboardSidebar from "@/components/dashboard/DashboardSidebar";
 import ProductCard from "@/components/dashboard/ProductCard";
 import FreePlanBanner from "@/components/dashboard/FreePlanBanner";
 import UpgradeModal from "@/components/dashboard/UpgradeModal";
+import QuickLaunchImport from "@/components/dashboard/QuickLaunchImport";
 
 const Products = () => {
   const navigate = useNavigate();
@@ -81,6 +82,8 @@ const Products = () => {
               </Button>
             </div>
 
+            {role === "owner" && isPro && <QuickLaunchImport key={store.id} storeId={store.id} kind="products" onImported={handleProductDeleted} />}
+
             {/* Free plan banner */}
             {!isPro && productCount >= 8 && (
               <div className="mb-6">
@@ -133,3 +136,4 @@ const Products = () => {
 };
 
 export default Products;
+
