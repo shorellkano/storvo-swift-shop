@@ -33,7 +33,6 @@ import StoreHero from "@/components/storefront/StoreHero";
 import PhysicalStoreHero from "@/components/storefront/PhysicalStoreHero";
 import { extractRetailPalette, buttonColor, safeHex, retailTheme, type RetailPalette } from "@/components/storefront/retailBrand";
 import { useCart } from "@/hooks/useCart";
-import storvoLogo from "@/assets/storvo-logo.png";
 
 const SOCIAL_DOMAINS: Record<string, string> = {
   "instagram.com": "Instagram",
@@ -690,8 +689,20 @@ setIsPro(proStatus === true);
   const publicHours = typeof publicContact.openingHours === "string" ? publicContact.openingHours.trim() : firstString(store.opening_hours, store.storefront_config?.homepage?.openingHours);
   const physical = businessModel === "product";
   const autoPalette = physical && store.storefront_config?.branding?.retailColorMode !== "manual" && logoPalette?.url === store.logo_url ? logoPalette?.palette : undefined;
-  const brandColor = physical ? buttonColor(autoPalette?.primaryColor || safeHex(store.brand_color, serviceContent.brandColor)) : store.brand_color || serviceContent.brandColor || "#6366F1";
-  const accentColor = physical ? safeHex(autoPalette?.accentColor || store.storefront_config?.branding?.accentColor, brandColor) : serviceContent.accentColor || brandColor;
+  const isUpbeatzDigital = isDigitalStore && slug === "upbeatz-marcom-digital";
+  const digitalPrimary = firstString(store.storefront_config?.homepage?.primaryColor, store.storefront_config?.branding?.primaryColor, store.brand_color);
+  const digitalAccent = firstString(store.storefront_config?.homepage?.accentColor, store.storefront_config?.branding?.accentColor, store.storefront_config?.accentColor);
+  const brandColor = physical
+    ? buttonColor(autoPalette?.primaryColor || safeHex(store.brand_color, serviceContent.brandColor))
+    : isDigitalStore ? safeHex(digitalPrimary, isUpbeatzDigital ? "#481B30" : "#312044")
+    : store.brand_color || serviceContent.brandColor || "#6366F1";
+  const accentColor = physical
+    ? safeHex(autoPalette?.accentColor || store.storefront_config?.branding?.accentColor, brandColor)
+    : isDigitalStore ? safeHex(digitalAccent, isUpbeatzDigital ? "#BE966C" : "#D9B888")
+    : serviceContent.accentColor || brandColor;
+  const digitalCtaTextColor = buttonColor(accentColor) === accentColor.toLowerCase()
+    ? "#ffffff"
+    : accentColor.toLowerCase() === "#be966c" ? "#481B30" : "#141414";
 
   const openBusinessWhatsApp = (message?: string) => {
     const phone = String(store.whatsapp_number || "").replace(/\D/g, "");
@@ -870,12 +881,14 @@ const digitalGenerated = asObject(digitalConfig.generatedContent);
 
 const digitalHeadline = firstString(
   digitalHomepage.heroHeadline,
+  isUpbeatzDigital ? "One wedding invitation. Two ceremonies." : "",
   digitalGenerated.headline,
   `Digital resources from ${store.name}`,
 );
 
 const digitalDescription = firstString(
   digitalHomepage.heroDescription,
+  isUpbeatzDigital ? "Share one link on WhatsApp and keep a separate guest count for your traditional and white wedding." : "",
   digitalGenerated.introduction,
   digitalGenerated.shortDescription,
   store.description,
@@ -902,17 +915,9 @@ const digitalSectionSubtitle = firstString(
   "Browse downloadable resources, courses, templates and other digital products.",
 );
 
-const digitalFirstImage =
-  products
-    .flatMap(
-      (product: any) =>
-        product.product_images || [],
-    )
-    .sort(
-      (a: any, b: any) =>
-        (a.display_order || 0) -
-        (b.display_order || 0),
-    )[0]?.image_url || null;
+const featuredDigitalProduct = isDigitalStore ? products[0] : undefined;
+const digitalFirstImage = [...(featuredDigitalProduct?.product_images ?? [])]
+  .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0))[0]?.image_url ?? null;
 const productConfig = asObject(store.storefront_config);
 const productHomepage = asObject(productConfig.homepage);
 const generatedContent = asObject(productConfig.generatedContent);
@@ -1038,7 +1043,7 @@ const filteredProducts = products.filter(
 );
   return (
   <div className="min-h-screen bg-background" style={retail ? { background: `linear-gradient(180deg, ${brandColor}0D, ${accentColor}08 65%, #ffffff)` } : undefined}>
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-card/90 backdrop-blur-xl" style={retail ? {borderTop: `3px solid ${accentColor}`, color: brandColor} : undefined}>
+    <header className="sticky top-0 z-40 border-b border-border/60 bg-card/90 backdrop-blur-xl" style={(retail || isDigitalStore) ? {borderTop: `3px solid ${accentColor}`, color: brandColor} : undefined}>
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-3">
           {isOwner && (
@@ -1101,10 +1106,10 @@ const filteredProducts = products.filter(
             setShowCart(true);
           }}
           className="relative rounded-xl bg-accent p-2.5 transition-colors hover:bg-accent/80"
-          style={retail ? {backgroundColor: brandColor + "15", color: brandColor} : undefined}
+          style={(retail || isDigitalStore) ? {backgroundColor: brandColor + "15", color: brandColor} : undefined}
           aria-label="Open shopping cart"
         >
-          <ShoppingCart className="h-5 w-5 text-foreground" />
+          <ShoppingCart className="h-5 w-5" />
 
           {cartCount > 0 && (
             <span
@@ -1373,7 +1378,40 @@ const filteredProducts = products.filter(
             productCount={products.length}
             ctaLabel={products.length ? productPrimaryCta : hasGallery ? "Explore the lookbook" : hasRetailContact ? "Get in touch" : ""}
             onShop={() => scrollToRetail(shopTarget)}
-          /> : <StoreHero
+          /> : isDigitalStore ? (
+            <section className="overflow-hidden rounded-3xl px-6 py-10 sm:px-10 sm:py-14" style={{
+              backgroundColor: buttonColor(brandColor),
+              color: "#ffffff",
+              borderTop: `4px solid ${accentColor}`,
+            }}>
+              <div className={featuredDigitalProduct && digitalFirstImage
+                ? "grid items-center gap-8 md:grid-cols-[1.1fr_0.9fr]" : "max-w-3xl"}>
+                <div>
+                  <p className="text-sm font-medium text-white/85">{store.name}</p>
+                  <h1 className="mt-3 max-w-2xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
+                    {productHeadline}
+                  </h1>
+                  {productDescription && (
+                    <p className="mt-4 max-w-xl text-base leading-7 text-white/90 sm:text-lg">{productDescription}</p>
+                  )}
+                  {featuredDigitalProduct ? (
+                    <button type="button" className="mt-6 min-h-11 rounded-xl px-5 py-3 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                      style={{ backgroundColor: accentColor, color: digitalCtaTextColor }}
+                      onClick={() => products.length === 1 ? openProduct(featuredDigitalProduct, store.id) : scrollToRetail("store-products")}>
+                      {products.length === 1 ? "Preview product" : productPrimaryCta}
+                    </button>
+                  ) : <p className="mt-6 text-sm font-medium text-white/90">Digital products coming soon.</p>}
+                </div>
+                {featuredDigitalProduct && digitalFirstImage && (
+                  <button type="button" className="block overflow-hidden rounded-2xl border border-white/25 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                    aria-label={`Preview ${featuredDigitalProduct.name}`}
+                    onClick={() => openProduct(featuredDigitalProduct, store.id)}>
+                    <img src={digitalFirstImage} alt={featuredDigitalProduct.name} className="aspect-[4/3] w-full bg-white/10 object-contain" />
+                  </button>
+                )}
+              </div>
+            </section>
+          ) : <StoreHero
             storeName={store.name}
             description={
               productDescription
@@ -1430,7 +1468,7 @@ featuredLabel={
             }
           />}
 
-          {showProductTrust && (!retail || products.length > 0) && (
+          {showProductTrust && (!(retail || isDigitalStore) || products.length > 0) && (
             <section className={retail ? "grid grid-cols-2 gap-2 rounded-xl border border-border/60 bg-card p-2 lg:grid-cols-4" : "grid gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4"}>
               {[
                 {
@@ -1462,10 +1500,10 @@ featuredLabel={
                 {
   icon: isDigitalStore ? Zap : Truck,
   title: isDigitalStore
-    ? "Instant access"
+    ? "Digital product"
     : "Delivery options",
   description: isDigitalStore
-    ? "Access details after purchase"
+    ? "No shipping required"
     : retail ? "Ask the seller for details" : "Confirmed during checkout",
 },
               ].map((item) => {
@@ -1505,7 +1543,7 @@ featuredLabel={
           )}
 
           {retail && shopCollections.length>0 && <section id="store-collections" className="scroll-mt-32 space-y-4"><div><p className="text-xs font-bold uppercase tracking-[0.18em]" style={{color:brandColor}}>Explore the store</p><h2 className="mt-1 font-display text-2xl font-bold">Shop by collection</h2></div><div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{shopCollections.map(c=><button type="button" key={c.id} onClick={()=>navigate(`/store/${slug}/c/${encodeURIComponent(c.slug)}`)} className="group overflow-hidden rounded-xl border border-border/60 bg-card text-left"><div className="aspect-[4/3] overflow-hidden bg-muted">{c.image&&<img src={c.image} alt={c.name} loading="lazy" className="h-full w-full object-cover transition-transform group-hover:scale-105"/>}</div><div className="p-3"><h3 className="font-semibold" style={{color:brandColor}}>{c.name}</h3><p className="text-xs text-muted-foreground">{c.count} {c.count===1?"product":"products"}</p></div></button>)}</div></section>}
-          {(!retail || products.length > 0) && <section
+          {(!(retail || isDigitalStore) || products.length > 0) && <section
             id="store-products"
             className={retail ? "scroll-mt-32" : "scroll-mt-24"}
           >
@@ -1536,7 +1574,7 @@ featuredLabel={
                   )}
                 </div>
 
-                {showProductSearch && (
+                {showProductSearch && (!isDigitalStore || products.length > 4) && (
                   <div className="relative w-full lg:max-w-sm">
                     <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
@@ -2257,19 +2295,7 @@ placeholder={
     }
   />
 </div>
-      {/* Footer */}
-      {!isPro && isDigitalStore ? (
-        <footer className="border-t border-border/60 py-8 text-center bg-card/50">
-          <div className="flex flex-col items-center gap-3">
-            <img src={storvoLogo} alt="Storvo" className="h-8 w-auto rounded-md" />
-            <p className="text-sm font-semibold text-foreground">Sell with Storvo</p>
-            <p className="text-xs text-muted-foreground">Turn your social media into a store - it's free</p>
-            <a href="/" className="mt-1 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white transition-all hover:opacity-90" style={{ background: brandColor }}>
-              Start your free store
-            </a>
-          </div>
-        </footer>
-      ) : null}
+
     </div>
   );
 };
