@@ -251,6 +251,8 @@ const StoreSettings = () => {
     role,
     loading,
     isOwner,
+    loadError,
+    retry,
     setStore,
   } = storeContext;
   const [lookbookProducts, setLookbookProducts] = useState<{id: string; name: string; is_active: boolean}[]>([]);
@@ -1893,6 +1895,15 @@ payment: {
       "noopener,noreferrer",
     );
   };
+
+  if (!store && loadError) {
+    return (
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-center">
+        <p role="alert">Storvo couldn’t load your store settings. Check your connection and try again.</p>
+        <Button type="button" onClick={retry}>Try again</Button>
+      </main>
+    );
+  }
 
   if (!store || loading) {
     return (
