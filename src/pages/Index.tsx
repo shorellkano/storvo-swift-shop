@@ -1,24 +1,123 @@
-import Navbar from "@/components/landing/Navbar";
-import Hero from "@/components/landing/Hero";
-import Features from "@/components/landing/Features";
-import HowItWorks from "@/components/landing/HowItWorks";
+import { ArrowDown, ArrowRight, BriefcaseBusiness, Globe2, Package, Store } from "lucide-react";
+import { Link } from "react-router-dom";
+import storvoLogo from "@/assets/storvo-logo.png";
 import Pricing from "@/components/landing/Pricing";
-import CTA from "@/components/landing/CTA";
 import Footer from "@/components/landing/Footer";
 
-const Index = () => {
+const signup = "/auth?mode=signup";
+const primaryAction = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#512bd4] px-6 font-semibold text-white transition hover:bg-[#3f20ab] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#512bd4]";
+const container = "mx-auto max-w-6xl px-5 sm:px-8";
 
+const steps = [
+  { title: "Create your store", detail: "Add your business name and brand colours." },
+  { title: "Add what you offer", detail: "Set up your products or services and add your contact details." },
+  { title: "Share your store link", detail: "Put it in your bio, send it on WhatsApp, or add it to your posts." },
+];
+
+export default function Index() {
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
-      <Hero />
-      <Features />
-      <HowItWorks />
-      <Pricing />
-      <CTA />
+    <div className="min-h-screen bg-[#faf9fe] text-[#201539]">
+      <header className="border-b border-[#e9e4f2] bg-white">
+        <nav aria-label="Main navigation" className={container + " flex min-h-20 items-center justify-between gap-3"}>
+          <Link to="/" aria-label="Storvo home" className="shrink-0">
+            <img src={storvoLogo} alt="Storvo" className="h-10 w-auto object-contain sm:h-12" />
+          </Link>
+          <div className="hidden items-center gap-7 text-sm font-medium md:flex">
+            <a href="#features" className="hover:underline">Store types</a>
+            <a href="#how-it-works" className="hover:underline">How it works</a>
+            <a href="#pricing" className="hover:underline">Pricing</a>
+          </div>
+          <div className="flex items-center gap-3 sm:gap-5">
+            <Link to="/auth" data-testid="button-login-nav" className="whitespace-nowrap text-sm font-semibold hover:underline">Sign in</Link>
+            <Link to={signup} data-testid="button-create-store-nav" className={primaryAction + " whitespace-nowrap px-4 text-xs sm:text-sm"}>
+              Create your store
+            </Link>
+          </div>
+        </nav>
+      </header>
+
+      <main>
+        <section className={container + " grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1fr_0.92fr] lg:gap-12"}>
+          <div>
+            <h1 className="max-w-2xl text-5xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
+              Give your business <span className="text-[#512bd4]">a store link.</span>
+            </h1>
+            <p className="mt-6 max-w-lg text-lg leading-relaxed text-[#524761]">
+              Build a branded storefront for your products or services. Share it on WhatsApp, Instagram, or TikTok and give customers one place to see what you offer.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+              <Link to={signup} className={primaryAction}>
+                Create your store <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
+              <a href="#features" className="inline-flex min-h-12 items-center gap-2 text-sm font-semibold hover:underline">
+                Explore store types <ArrowDown aria-hidden="true" className="size-4" />
+              </a>
+            </div>
+          </div>
+
+          <div aria-hidden="true" className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#ded1ff] via-[#ebe1ff] to-[#f9dbea] p-5 sm:p-9">
+            <div className="rounded-[1.5rem] border border-white/75 bg-white p-3 shadow-[0_22px_65px_-35px_#412478] sm:p-4">
+              <div className="flex items-center gap-2 px-2 pb-3 text-sm font-bold">
+                <Store className="size-4 text-[#512bd4]" /> Your storefront
+              </div>
+              <div className="rounded-2xl bg-[#301856] px-5 py-7 text-white sm:px-7">
+                <Globe2 className="mb-4 size-5 text-[#d4c0ff]" />
+                <p className="max-w-xs text-3xl font-extrabold tracking-tight sm:text-4xl">Your business.<br />Your brand.</p>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <div className="rounded-xl bg-[#f0eaff] p-4 text-sm font-semibold"><Package className="mb-3 size-5 text-[#512bd4]" /> Products</div>
+                <div className="rounded-xl bg-[#f9edf4] p-4 text-sm font-semibold"><BriefcaseBusiness className="mb-3 size-5 text-[#7d315c]" /> Services</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="features" aria-labelledby="store-types" className="scroll-mt-8 border-y border-[#e9e4f2] bg-white py-14 sm:py-20">
+          <div className={container}>
+            <h2 id="store-types" className="text-3xl font-extrabold tracking-tight sm:text-4xl">Choose a site that fits your business</h2>
+            <div className="mt-7 grid gap-5 md:grid-cols-2">
+              <article className="rounded-3xl bg-[#f1ebff] p-7 sm:p-9">
+                <Package aria-hidden="true" className="mb-5 size-7 text-[#512bd4]" />
+                <h3 className="text-2xl font-bold">Product storefront</h3>
+                <p className="mt-3 max-w-sm leading-relaxed text-[#524761]">Show your catalogue, prices, photos, and product options. Give customers a single link to browse your range.</p>
+              </article>
+              <article className="rounded-3xl bg-[#f9edf4] p-7 sm:p-9">
+                <BriefcaseBusiness aria-hidden="true" className="mb-5 size-7 text-[#7d315c]" />
+                <h3 className="text-2xl font-bold">Service website</h3>
+                <p className="mt-3 max-w-sm leading-relaxed text-[#524761]">Show what you do, share examples of your work, and make it easy for customers to enquire.</p>
+                <a href="/store/upbeatzevents" className="mt-5 inline-flex min-h-11 items-center gap-2 font-semibold text-[#612247] hover:underline">
+                  See Upbeatz Events <ArrowRight aria-hidden="true" className="size-4" />
+                </a>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section id="how-it-works" aria-labelledby="setup" className={container + " scroll-mt-8 py-14 sm:py-20"}>
+          <h2 id="setup" className="text-3xl font-extrabold tracking-tight sm:text-4xl">From setup to shared</h2>
+          <ol className="mt-8 grid list-decimal gap-7 pl-6 marker:font-bold marker:text-[#512bd4] md:grid-cols-3 md:gap-10">
+            {steps.map((step) => (
+              <li key={step.title} className="pl-2">
+                <h3 className="text-lg font-bold">{step.title}</h3>
+                <p className="mt-2 leading-relaxed text-[#524761]">{step.detail}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <Pricing />
+
+        <section aria-labelledby="create-store" className={container + " py-14 sm:py-20"}>
+          <div className="flex flex-col items-start justify-between gap-6 rounded-[2rem] bg-[#301856] px-7 py-9 text-white sm:px-12 lg:flex-row lg:items-center">
+            <h2 id="create-store" className="text-3xl font-extrabold tracking-tight sm:text-4xl">Ready to put your business online?</h2>
+            <Link to={signup} className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-white px-6 font-semibold text-[#301856] hover:bg-[#efe8ff]">
+              Create your store <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
+          </div>
+        </section>
+      </main>
+
       <Footer />
     </div>
   );
-};
-
-export default Index;
+}
