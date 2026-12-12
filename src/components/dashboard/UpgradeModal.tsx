@@ -1,3 +1,4 @@
+import ProPlanPicker from "./ProPlanPicker";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -21,7 +22,7 @@ const PRO_FEATURES = [
   "0% platform transaction fee",
 ];
 
-const UpgradeModal = ({ open, onOpenChange, storeId, reason = "general" }: UpgradeModalProps) => {
+const MonthlyUpgradeModal = ({ open, onOpenChange, storeId, reason = "general" }: UpgradeModalProps) => {
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
@@ -107,4 +108,9 @@ const UpgradeModal = ({ open, onOpenChange, storeId, reason = "general" }: Upgra
   );
 };
 
-export default UpgradeModal;
+export default function UpgradeModal(props: UpgradeModalProps) {
+  const pilotStore = import.meta.env.VITE_STORVO_PRO_PILOT_STORE_ID;
+  return pilotStore && props.storeId === pilotStore
+    ? <ProPlanPicker {...props} />
+    : <MonthlyUpgradeModal {...props} />;
+}
