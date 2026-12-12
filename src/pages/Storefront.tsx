@@ -1,3 +1,4 @@
+import DigitalCheckout from "./DigitalCheckout";
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -594,7 +595,24 @@ setIsPro(proStatus === true);
     setMeta("og:description", product.description || `Buy ${product.name} from ${store?.name} on Storvo`);
   };
 
+  const pilotStore = import.meta.env.VITE_STORVO_LIVE_DIGITAL_SLUG;
+  const digitalCheckout = (product: { id: string; product_type?: string }) => {
+       if (
+      !pilotStore ||
+      slug !== pilotStore ||
+      product.product_type !== "digital" ||
+      !["paystack", "both"].includes(store?.storefront_config?.payment?.mode ?? "")
+    ) {
+      return false;
+    }
+    const checkoutPath = "/store/" + slug + "?digital-checkout=" + encodeURIComponent(product.id);
+    if (window.location.origin === "https://app.storvo.co") navigate(checkoutPath);
+    else window.location.assign("https://app.storvo.co" + checkoutPath);
+    return true;
+  };
+
   const addToCart = (product: any) => {
+    if (digitalCheckout(product)) return;
     if (product.has_variants) { if(product.slug) navigate(`/store/${slug}/p/${product.slug}`); return; }
     hookAddToCart(product);
     const id = product.id;
@@ -676,6 +694,17 @@ setIsPro(proStatus === true);
         <Link to="/"><Button variant="hero" className="mt-6">Go to Storvo</Button></Link>
       </div>
     );
+  }
+
+  const digitalParams = new URLSearchParams(location.search);
+  const digitalProductId = digitalParams.get("digital-checkout");
+  const digitalReference = digitalParams.get("reference") || digitalParams.get("trxref");
+  if (window.location.origin === "https://app.storvo.co" && slug && digitalProductId &&
+      (slug === pilotStore || digitalReference?.startsWith("storvo-digital-live-"))) {
+    return <DigitalCheckout key={digitalProductId + (digitalReference || "")}
+      storeId={store.id} storeSlug={slug} productId={digitalProductId}
+      product={products.find(product => product.id === digitalProductId && product.product_type === "digital")}
+      reference={digitalReference} />;
   }
 
   const businessModel = resolveBusinessModel(store);
@@ -1984,6 +2013,7 @@ placeholder={
                           disabled={outOfStock}
                           onClick={() => {
                             if (selectedProduct.has_variants) { if(selectedProduct.slug) navigate(`/store/${slug}/p/${selectedProduct.slug}`); return; }
+                            if (digitalCheckout(selectedProduct)) return;
                             const existing = cart.find(i => i.product.id === selectedProduct.id);
                             const newCart = existing
                               ? cart.map(i => i.product.id === selectedProduct.id ? { ...i, quantity: i.quantity + 1 } : i)
