@@ -1,3 +1,4 @@
+import {digitalReference,finalizeDigitalPayment} from "../_shared/storvo-digital-payment.ts";
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
 import {liveApiKey,liveReference,verifySignature,finalizeVerified} from "../_shared/storvo-live-payment.ts";
 import {subscriptionReference,finalizeSubscription} from "../_shared/storvo-subscription-payment.ts";
@@ -13,6 +14,12 @@ Deno.serve(async(req)=>{
     if(event.event!=="charge.success")return new Response("OK",{status:200});
     const reference=event.data?.reference;
     const admin=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    if(digitalReference(reference)){
+      const {data:row,error}=await admin.from("storvo_digital_payment_intents").select("*").eq("reference",reference).maybeSingle();
+      if(error||!row)return new Response("Retry",{status:503});
+      const order=await finalizeDigitalPayment(admin,key,row);
+      return new Response(order?"OK":"Retry",{status:order?200:503});
+    }
     if(liveReference(reference)){
       const {data:row,error}=await admin.from("storvo_live_payment_intents").select("*").eq("reference",reference).maybeSingle();
       if(error||!row)return new Response("Retry",{status:503});
