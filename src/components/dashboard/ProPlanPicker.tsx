@@ -59,15 +59,24 @@ export default function ProPlanPicker({ open, onOpenChange, storeId, reason = "g
   const link = safeUrl(payment?.checkout_url ?? null);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[85dvh] flex-col gap-4 overflow-hidden sm:max-w-lg">
+        <DialogHeader className="shrink-0 pr-6">
           <DialogTitle className="flex items-center gap-2"><Crown className="h-5 w-5 text-primary" />{reason === "limit" ? "Unlock more with Pro" : "Choose your Pro plan"}</DialogTitle>
           <DialogDescription>Prepaid access. No automatic renewal for these offers.</DialogDescription>
         </DialogHeader>
+        <div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain pr-1">
+        {pending && payment && <div className="space-y-3 rounded-xl border p-4 text-sm">
+          <p className="font-semibold">Pending: {plans.find(p => p.offer === payment.offer)?.name} • ₦{(payment.amount_kobo / 100).toLocaleString("en-NG")}</p>
+          <p className="text-muted-foreground">Resume this checkout to complete your selected plan.</p>
+          {link ? <a className="block text-primary underline" href={link} target="_blank" rel="noopener noreferrer">Open Paystack checkout in a new tab</a> : <p>Checkout requires review; do not start another payment.</p>}
+          <Button disabled={busy} onClick={() => run("verify")}>Verify payment</Button>
+        </div>}
+        {!pending && <>
         {test && <p className="rounded-lg bg-muted p-3 text-sm font-medium">Owner-only sandbox. No actual subscription or Launch Circle slot will change.</p>}
         <div className="space-y-2">
           {plans.map(plan => <button type="button" key={plan.offer}
-            disabled={busy || pending || (test && verified) || (plan.offer === "launch_circle" && !billing?.launch_available)}
+            aria-pressed={selected === plan.offer}
+            disabled={busy || (test && verified) || (plan.offer === "launch_circle" && !billing?.launch_available)}
             onClick={() => setSelected(plan.offer)}
             className={`w-full rounded-xl border p-3 text-left disabled:opacity-60 ${selected === plan.offer ? "border-primary bg-primary/5" : "border-border"}`}>
             <span className="flex justify-between gap-2 font-semibold"><span>{plan.name}</span><span>{plan.price}</span></span>
@@ -77,17 +86,15 @@ export default function ProPlanPicker({ open, onOpenChange, storeId, reason = "g
         <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
           {["Up to 500 products", "Custom domains", "Sales analytics", "Priority support", "Remove Storvo branding", "0% platform fee"].map(feature => <span className="flex gap-1" key={feature}><Check className="h-4 w-4 text-primary shrink-0" />{feature}</span>)}
         </div>
+        </>}
         <Button variant="outline" disabled={busy} onClick={() => run("status")}>Refresh billing status</Button>
         {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
-        {pending && payment && <div className="space-y-2 rounded-lg border p-3 text-sm">
-          <p>Pending: {plans.find(p => p.offer === payment.offer)?.name} • ₦{(payment.amount_kobo / 100).toLocaleString("en-NG")}</p>
-          {link ? <a className="block text-primary underline" href={link} target="_blank" rel="noopener noreferrer">Open Paystack checkout in a new tab</a> : <p>Checkout requires review; do not start another payment.</p>}
-          <Button disabled={busy} onClick={() => run("verify")}>Verify payment</Button>
-        </div>}
+
         {verified && <p className="text-sm text-green-700">{test ? "Verified sandbox subscription. Actual Pro access unchanged." : "Payment verified. Refresh your settings to see updated access."}</p>}
         {!pending && !(test && verified) && <Button variant="hero" disabled={busy || !billing?.enabled || (selected === "launch_circle" && !billing.launch_available)} onClick={() => run("initialize")}>{busy ? "Please wait…" : "Continue to Paystack"}</Button>}
         {billing && !billing.enabled && <p className="text-xs text-muted-foreground">Online subscription checkout is not enabled yet.</p>}
-        <p className="text-xs text-muted-foreground">Launch Circle is a first-year discount; future renewals use the then-current price. {test ? "Use only official test payment options." : ""}</p>
+        {!pending && <p className="text-xs text-muted-foreground">Launch Circle is a first-year discount; future renewals use the then-current price. {test ? "Use only official test payment options." : ""}</p>}
+        </div>
       </DialogContent>
     </Dialog>
   );
