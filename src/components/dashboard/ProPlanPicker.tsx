@@ -51,9 +51,9 @@ export default function ProPlanPicker({ open, onOpenChange, storeId, reason = "g
   const verified = payment?.status === "verified";
   const link = safeUrl(payment?.checkout_url ?? null);
   const defaultOffer = billing ? (billing.enabled && billing.launch_available ? "launch_circle" : "monthly") : undefined;
-  const selected = pending ? payment?.offer : choice === "launch_circle" && !billing?.launch_available
-    ? defaultOffer
-    : choice ?? defaultOffer;
+  const launchSelectable = billing?.launch_available || (pending && payment?.offer === "launch_circle");
+  const priorOffer = pending ? payment?.offer : defaultOffer;
+  const selected = choice === "launch_circle" && !launchSelectable ? priorOffer : choice ?? priorOffer;
   const run = async (action: string) => {
     if (busy || !storeId) return;
     setBusy(true); setMessage("");
@@ -73,23 +73,28 @@ export default function ProPlanPicker({ open, onOpenChange, storeId, reason = "g
           <DialogDescription>Prepaid access. No automatic renewal for these offers.</DialogDescription>
         </DialogHeader>
         <div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain pr-1">
-        {pending && payment && <div className="space-y-3 rounded-xl border p-4 text-sm">
-          <p className="font-semibold">Pending: {plans.find(p => p.offer === payment.offer)?.name} • ₦{(payment.amount_kobo / 100).toLocaleString("en-NG")}</p>
-          <p className="text-muted-foreground">Resume your pending payment below. Plan switching is paused while this checkout is pending.</p>
-          {link ? <a className="block text-primary underline" href={link} target="_blank" rel="noopener noreferrer">Open Paystack checkout in a new tab</a> : <p>Checkout requires review; do not start another payment.</p>}
-          <Button disabled={busy} onClick={() => run("verify")}>Verify payment</Button>
-        </div>}
+
         {test && <p className="rounded-lg bg-muted p-3 text-sm font-medium">Owner-only sandbox. No actual subscription or Launch Circle slot will change.</p>}
         <div className="space-y-2">
           {plans.map(plan => <button type="button" key={plan.offer}
             aria-pressed={selected === plan.offer}
-            disabled={busy || !billing || pending || (test && verified) || (plan.offer === "launch_circle" && !billing?.launch_available)}
+            disabled={busy || !billing || (test && verified) || (plan.offer === "launch_circle" && !launchSelectable)}
             onClick={() => setChoice(plan.offer)}
             className={`w-full rounded-xl border p-3 text-left ${selected === plan.offer ? "border-primary bg-primary/5" : "border-border disabled:opacity-60"}`}>
             <span className="flex justify-between gap-2 font-semibold"><span>{plan.name}</span><span>{plan.price}</span></span>
             <span className="text-xs text-muted-foreground">{plan.detail}</span>
           </button>)}
         </div>
+        {pending && payment && <div className="space-y-3 rounded-xl border p-4 text-sm">
+          <p className="font-semibold">Pending: {plans.find(p => p.offer === payment.offer)?.name} • ₦{(payment.amount_kobo / 100).toLocaleString("en-NG")}</p>
+          <p className="text-muted-foreground">
+            {selected === payment.offer
+              ? "Resume this payment using the link below."
+              : "This link still pays for the pending plan. Resolve that payment before starting checkout for another plan."}
+          </p>
+          {link ? <a className="block text-primary underline" href={link} target="_blank" rel="noopener noreferrer">Open Paystack checkout in a new tab</a> : <p>Checkout requires review; do not start another payment.</p>}
+          <Button disabled={busy} onClick={() => run("verify")}>Verify payment</Button>
+        </div>}
         <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
           {["Up to 500 products", "Custom domains", "Sales analytics", "Priority support", "Remove Storvo branding", "0% platform fee"].map(feature => <span className="flex gap-1" key={feature}><Check className="h-4 w-4 text-primary shrink-0" />{feature}</span>)}
         </div>
