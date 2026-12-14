@@ -19,18 +19,17 @@ Deno.serve(async (req) => {
     const accountNumber=String(input.account_number??"");
     const businessName=String(input.business_name??"").trim();
     if (!/^[0-9a-f-]{36}$/i.test(storeId)||!/^\d{3,10}$/.test(bankCode)||!/^\d{10}$/.test(accountNumber)||businessName.length<1||businessName.length>100) return respond({error:"Check your business and bank details"},400);
-    const mode=Deno.env.get("STORVO_MERCHANT_CONNECT_MODE");
-    if (mode!=="test" && mode!=="live") return respond({error:"Bank connection is temporarily unavailable"},503);
-    if (mode==="test" && storeId!==Deno.env.get("STORVO_PAYMENT_TEST_STORE_ID")) return respond({error:"Bank connection is temporarily unavailable"},503);
-    const key=mode==="test"?Deno.env.get("PAYSTACK_TEST_SECRET_KEY"):Deno.env.get("PAYSTACK_SECRET_KEY");
-    if (!key || !key.startsWith(mode==="test"?"sk_test_":"sk_live_")) return respond({error:"Payment service not configured"},503);
+    const mode="test";
+    if(Deno.env.get("STORVO_MERCHANT_CONNECT_MODE")!=="test" || storeId!=="4e21f336-61e1-4baa-98ac-46800fb6956b") return respond({error:"Sandbox unavailable"},503);
+    if (storeId!==Deno.env.get("STORVO_PAYMENT_TEST_STORE_ID")) return respond({error:"Bank connection is temporarily unavailable"},503);
+    const key=Deno.env.get("PAYSTACK_TEST_SECRET_KEY");
+    if (!key || !key.startsWith("sk_test_")) return respond({error:"Payment service not configured"},503);
     const admin=createClient(url,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const {data:store,error:storeError}=await admin.from("stores").select("id,user_id,is_active,paystack_subaccount_code").eq("id",storeId).maybeSingle();
     if (storeError||!store||store.user_id!==user.id||!store.is_active) return respond({error:"Store unavailable"},404);
     const {data:existing,error:existingError}=await admin.from("storvo_merchant_payment_accounts").select("subaccount_code,status").eq("store_id",storeId).eq("mode",mode).maybeSingle();
     if(existingError) return respond({error:"Payment configuration unavailable"},503);
     if(existing) return existing.status==="connected"?respond({subaccount_code:existing.subaccount_code,mode,already_connected:true}):respond({error:"Connection is pending review. Do not submit repeatedly."},409);
-    if(mode==="live"&&store.paystack_subaccount_code) return respond({error:"Existing payout account requires Storvo verification before reconnecting"},409);
     const {data:subscription,error:subscriptionError}=await admin.from("subscriptions").select("plan,is_active,expires_at").eq("store_id",storeId).maybeSingle();
     if(subscriptionError) return respond({error:"Unable to determine subscription"},503);
     const isPro=subscription?.plan==="pro"&&subscription.is_active&&!!subscription.expires_at&&new Date(subscription.expires_at).getTime()>Date.now();
@@ -46,11 +45,8 @@ Deno.serve(async (req) => {
     if(!provider.ok||result?.status!==true||typeof code!=="string"||!/^ACCT_[A-Za-z0-9]+$/.test(code))return respond({error:"Unable to connect bank account. Confirm the details with your bank."},400);
     const {data:saved,error:saveError}=await admin.from("storvo_merchant_payment_accounts").update({subaccount_code:code,status:"connected"}).eq("store_id",storeId).eq("mode",mode).eq("status","connecting").eq("created_by",user.id).select("store_id").maybeSingle();
     if(saveError||!saved)return respond({error:"Payment account requires support review. Do not submit repeatedly."},409);
-    // Test connections must never update the public/live payout identifier.
-    if(mode==="live"){
-      const {error:syncError}=await admin.from("stores").update({paystack_subaccount_code:code}).eq("id",storeId).eq("user_id",user.id);
-      if(syncError) return respond({error:"Account saved; contact support to finish connection"},503);
-    }
+    // Test connections never update the public/live payout identifier.
     return respond({subaccount_code:code,mode,account_name:result.data.account_name,bank:result.data.bank});
   }catch{ return respond({error:"Payment service temporarily unavailable"},500); }
 });
+

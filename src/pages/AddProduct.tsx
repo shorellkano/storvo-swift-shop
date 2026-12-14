@@ -822,8 +822,9 @@ const AddProduct = () => {
                   : false,
 
               // Variant checkout is introduced in the next stage. Save as a draft.
-              ...(finalProductType === "physical" && hasVariants ? {is_active:false} : {}),
-
+...(finalProductType === "digital" || (finalProductType === "physical" && hasVariants)
+  ? { is_active: false }
+  : {}),
               variant_options:
                 finalProductType ===
                   "physical" &&

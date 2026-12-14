@@ -1,3 +1,4 @@
+import PrivateDigitalAsset from "@/components/product/PrivateDigitalAsset";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -279,7 +280,7 @@ const EditProduct = () => {
             <div className="mx-auto max-w-2xl rounded-2xl border border-border/60 bg-card p-6 sm:p-8 shadow-card">
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="isActive">{variantDraft && !variantCheckoutReady ? "Draft — variant checkout pending" : "Product Active"}</Label>
+                  <Label htmlFor="isActive">{variantDraft && !variantCheckoutReady ? "Draft — variant checkout pending" : form.productType === "digital" ? "Published on storefront" : "Product Active"}</Label>
                   <Switch
                     id="isActive"
                     checked={form.isActive}
@@ -373,6 +374,8 @@ const EditProduct = () => {
                     />
                   </div>
                 )}
+
+                {form.productType === "digital" && id && <PrivateDigitalAsset key={id} productId={id} />}
 
                 <DraggableImageUpload
                   images={allImages}
@@ -483,4 +486,5 @@ const EditProduct = () => {
 };
 
 export default EditProduct;
+
 

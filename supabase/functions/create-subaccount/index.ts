@@ -19,10 +19,23 @@ Deno.serve(async (req) => {
     const accountNumber=String(input.account_number??"");
     const businessName=String(input.business_name??"").trim();
     if (!/^[0-9a-f-]{36}$/i.test(storeId)||!/^\d{3,10}$/.test(bankCode)||!/^\d{10}$/.test(accountNumber)||businessName.length<1||businessName.length>100) return respond({error:"Check your business and bank details"},400);
-    const mode=Deno.env.get("STORVO_MERCHANT_CONNECT_MODE");
+    const pilotPayoutEnabled =
+  Deno.env.get("STORVO_DIGITAL_PILOT_PAYOUT_ENABLED") === "true" &&
+  storeId === "e9022d0b-eda4-4f12-beca-5b79050b8118";
+
+const mode = pilotPayoutEnabled
+  ? "live"
+  : Deno.env.get("STORVO_MERCHANT_CONNECT_MODE");
+        if (
+      mode === "live" &&
+      !pilotPayoutEnabled &&
+      Deno.env.get("STORVO_MERCHANT_LIVE_ENABLED") !== "true"
+    ) {
+      return respond({ error: "Live bank connection unavailable" }, 503);
+    }
     if (mode!=="test" && mode!=="live") return respond({error:"Bank connection is temporarily unavailable"},503);
     if (mode==="test" && storeId!==Deno.env.get("STORVO_PAYMENT_TEST_STORE_ID")) return respond({error:"Bank connection is temporarily unavailable"},503);
-    const key=mode==="test"?Deno.env.get("PAYSTACK_TEST_SECRET_KEY"):Deno.env.get("PAYSTACK_SECRET_KEY");
+    const key=mode==="test"?Deno.env.get("PAYSTACK_TEST_SECRET_KEY"):Deno.env.get("PAYSTACK_LIVE_SECRET_KEY");
     if (!key || !key.startsWith(mode==="test"?"sk_test_":"sk_live_")) return respond({error:"Payment service not configured"},503);
     const admin=createClient(url,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const {data:store,error:storeError}=await admin.from("stores").select("id,user_id,is_active,paystack_subaccount_code").eq("id",storeId).maybeSingle();
@@ -54,3 +67,4 @@ Deno.serve(async (req) => {
     return respond({subaccount_code:code,mode,account_name:result.data.account_name,bank:result.data.bank});
   }catch{ return respond({error:"Payment service temporarily unavailable"},500); }
 });
+

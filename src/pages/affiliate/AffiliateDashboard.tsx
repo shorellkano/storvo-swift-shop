@@ -23,7 +23,7 @@ const AffiliateDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<AffiliateSummary | null>(null);
   const [copied, setCopied] = useState(false);
-  const [requestingPayout, setRequestingPayout] = useState(false);
+  
 
   useEffect(() => {
     const load = async () => {
@@ -79,10 +79,10 @@ const AffiliateDashboard = () => {
       const totalEarnings = commissions.reduce((sum: number, c: any) => sum + Number(c.commission_amount), 0);
 
       const paidOut = payouts
-        .filter((p: any) => p.status === "paid")
+        .filter((p: any) => ["pending","processing","paid"].includes(p.status))
         .reduce((sum: number, p: any) => sum + Number(p.amount), 0);
 
-      const pendingPayout = totalEarnings - paidOut;
+      const pendingPayout = Math.max(0, totalEarnings - paidOut);
 
       setData({
         affiliate,
@@ -111,32 +111,8 @@ const AffiliateDashboard = () => {
     });
   };
 
-  const requestPayout = async () => {
-    if (!data) return;
-    const MIN_PAYOUT = 50000;
-    if (data.pendingPayout < MIN_PAYOUT) {
-      toast.error(`Minimum payout is ${formatCurrency(MIN_PAYOUT)}. You currently have ${formatCurrency(data.pendingPayout)} available.`);
-      return;
-    }
-    setRequestingPayout(true);
-    try {
-      const { error } = await supabase.from("affiliate_payouts").insert({
-        affiliate_id: data.affiliate.id,
-        amount: data.pendingPayout,
-        status: "pending",
-      } as any);
-      if (error) throw error;
-      toast.success("Payout request submitted! We'll process it within 3-5 business days.");
-      setData((prev) => prev ? {
-        ...prev,
-        pendingPayout: 0,
-        payouts: [{ id: "new", amount: prev.pendingPayout, status: "pending", requested_at: new Date().toISOString() }, ...prev.payouts],
-      } : prev);
-    } catch (err: any) {
-      toast.error(err.message || "Failed to request payout");
-    } finally {
-      setRequestingPayout(false);
-    }
+  const requestPayout = () => {
+    toast.info("Payout requests are temporarily paused while payment reconciliation is completed.");
   };
 
   const formatCurrency = (n: number) =>
@@ -211,7 +187,7 @@ const AffiliateDashboard = () => {
             </Button>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            Share this link. Sellers who sign up get a free 7-day Pro trial. You earn 30% commission for 12 months.
+            Share this link. Earn 30% on eligible verified Pro payments within the first 12 months.
           </p>
         </div>
 
@@ -239,20 +215,20 @@ const AffiliateDashboard = () => {
         <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-card">
           <h2 className="font-display text-base font-bold text-foreground mb-1">Request Payout</h2>
           <p className="text-sm text-muted-foreground mb-4">
-            Minimum payout: {formatCurrency(MIN_PAYOUT)}. Payouts are processed within 3-5 business days.
+            Payout requests are temporarily paused while payment reconciliation is completed.
           </p>
           <div className="flex items-center gap-4">
             <div>
               <p className="text-2xl font-bold text-foreground">{formatCurrency(data.pendingPayout)}</p>
-              <p className="text-xs text-muted-foreground">Available for payout</p>
+              <p className="text-xs text-muted-foreground">Recorded balance • payout review required</p>
             </div>
             <Button
               onClick={requestPayout}
-              disabled={requestingPayout || data.pendingPayout < MIN_PAYOUT}
+              disabled
               className="ml-auto"
               data-testid="button-request-payout"
             >
-              {requestingPayout ? "Requesting..." : "Request Payout"}
+              Payouts paused
             </Button>
           </div>
           {data.pendingPayout < MIN_PAYOUT && data.pendingPayout > 0 && (
@@ -326,3 +302,4 @@ const AffiliateDashboard = () => {
 };
 
 export default AffiliateDashboard;
+

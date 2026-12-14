@@ -47,7 +47,7 @@ begin
   join public.storvo_merchant_payment_accounts m on m.store_id = s.id and m.mode = 'live'
   where p.id = p_product and s.id = p_store and p.is_active and s.is_active
     and p.product_type::text = 'digital' and p.price between 1 and 21474836
-    and coalesce(s.storefront_config->'payment'->>'mode','manual') = 'both'
+        and coalesce(s.storefront_config->'payment'->>'mode', 'manual') in ('paystack', 'both')
     and m.status = 'connected' and m.subaccount_code = p_subaccount
   for share of p, s, a, m;
 

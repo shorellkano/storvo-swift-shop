@@ -117,7 +117,7 @@ const AgencyApply = () => {
               Grow your business by growing your clients
             </h1>
             <p className="mb-8 text-muted-foreground">
-              Join the Storvo Agency Partner Program and earn recurring commissions for every business you onboard.
+              Join the Storvo Agency Partner Program and earn a commission for eligible referred businesses.
               Perfect for marketing agencies, freelancers, and digital consultants across Africa.
             </p>
 
@@ -127,9 +127,9 @@ const AgencyApply = () => {
                   <TrendingUp className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-foreground">20% recurring commission</h3>
+                  <h3 className="font-semibold text-foreground">20% first-payment commission</h3>
                   <p className="text-sm text-muted-foreground">
-                    Earn 20% of every Pro subscription your referred clients pay - every month, automatically.
+                    Earn 20% of the first verified Pro subscription payment from eligible referred clients, subject to review.
                   </p>
                 </div>
               </div>
@@ -162,7 +162,7 @@ const AgencyApply = () => {
             <div className="mt-8 rounded-xl border border-border bg-card p-5">
               <p className="text-sm text-muted-foreground">
                 <span className="font-semibold text-foreground">Example:</span> You onboard 10 clients on the Pro plan
-                (5,000 NGN/month). Your monthly commission: <span className="font-bold text-primary">50,000 NGN</span> - paid automatically.
+                (₦3,500/month). Your total first-payment commission for 10 eligible clients: <span className="font-bold text-primary">₦7,000</span>, subject to review.
               </p>
             </div>
           </div>
@@ -283,3 +283,4 @@ const AgencyApply = () => {
 };
 
 export default AgencyApply;
+

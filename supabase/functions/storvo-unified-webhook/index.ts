@@ -1,7 +1,7 @@
 import {digitalReference,finalizeDigitalPayment} from "../_shared/storvo-digital-payment.ts";
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
-import {liveApiKey,liveReference,verifySignature,finalizeVerified} from "../_shared/storvo-live-payment.ts";
-import {subscriptionReference,finalizeSubscription} from "../_shared/storvo-subscription-payment.ts";
+import {liveApiKey,liveReference,verifySignature,finalizeVerified,provider} from "../_shared/storvo-live-payment.ts";
+import {subscriptionReference,finalizeSubscription,validPaidAt} from "../_shared/storvo-subscription-payment.ts";
 // Staged live dispatcher. The old legacy subscription webhook remains intact
 // until outstanding legacy references are reconciled and cutover is approved.
 Deno.serve(async(req)=>{
@@ -33,7 +33,18 @@ Deno.serve(async(req)=>{
       return new Response(result.status==="verified"?"OK":"Retry",{status:result.status==="verified"?200:503});
     }
     // Do not acknowledge old Pro payments as processed by the new handler.
-    if(typeof reference==="string"&&reference.startsWith("pro_"))return new Response("Legacy subscription requires reconciliation",{status:503});
+    if(typeof reference==="string"&&reference.startsWith("pro_")){
+      const match=/^pro_([0-9a-f-]{36})_[0-9]+$/.exec(reference);
+      if(!match)return new Response("Review required",{status:503});
+      const payment=await provider(key,"/transaction/verify/"+encodeURIComponent(reference));
+      if(!payment||payment.domain!=="live"||payment.status!=="success"||payment.reference!==reference||payment.amount!==350000||payment.currency!=="NGN"||!/^\d+$/.test(String(payment.id??""))||!validPaidAt(payment.paid_at))return new Response("Review required",{status:503});
+      let meta=payment.metadata;
+      if(typeof meta==="string")meta=JSON.parse(meta);
+      if(meta?.type!=="subscription"||meta.plan!=="pro"||meta.store_id!==match[1])return new Response("Review required",{status:503});
+      const {error}=await admin.from("storvo_legacy_payment_review").upsert({reference,provider_transaction_id:String(payment.id),store_id:match[1],amount_kobo:payment.amount,provider_paid_at:payment.paid_at},{onConflict:"reference",ignoreDuplicates:true});
+      return new Response(error?"Retry":"Queued for reconciliation",{status:error?503:200});
+    }
     return new Response("OK",{status:200});
   }catch{return new Response("Retry",{status:503});}
 });
+

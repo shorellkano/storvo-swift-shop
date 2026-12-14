@@ -70,8 +70,13 @@ const BankDetailsCard = ({ storeId, storeName, hasSubaccount, onSubaccountCreate
 
     setSaving(true);
 
-    try {
-      const { data, error } = await supabase.functions.invoke("create-subaccount-test", {
+        try {
+      const payoutFunction =
+        storeId === "e9022d0b-eda4-4f12-beca-5b79050b8118"
+          ? "create-subaccount"
+          : "create-subaccount-test";
+
+      const { data, error } = await supabase.functions.invoke(payoutFunction, {
         body: {
           store_id: storeId,
           business_name: businessName,

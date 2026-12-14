@@ -118,8 +118,8 @@ const Partners = () => {
           <div className="mt-6 rounded-xl border border-border/60 bg-muted/30 p-4 text-left space-y-2">
             <p className="text-sm font-semibold text-foreground">What happens next?</p>
             <p className="text-sm text-muted-foreground">1. Share your link with your audience</p>
-            <p className="text-sm text-muted-foreground">2. Sellers who sign up get a free 7-day Pro trial</p>
-            <p className="text-sm text-muted-foreground">3. You earn <strong>30% (₦1,050)</strong> monthly for every Pro seller - for up to 12 months</p>
+            <p className="text-sm text-muted-foreground">2. Sellers sign up using your referral link</p>
+            <p className="text-sm text-muted-foreground">3. You earn <strong>30%</strong> of each eligible verified Pro payment within the first 12 months</p>
           </div>
 
           <Button
@@ -153,7 +153,7 @@ const Partners = () => {
           Earn recurring income<br />promoting Storvo
         </h1>
         <p className="text-lg text-muted-foreground max-w-xl mx-auto">
-          Refer sellers to Storvo and earn <strong>30% (₦1,050)</strong> every month for each seller who upgrades to Pro - for up to 12 months.
+          Refer sellers to Storvo and earn <strong>30%</strong> of eligible verified Pro payments within the first 12 months.
         </p>
 
         {/* Stats */}
@@ -179,8 +179,8 @@ const Partners = () => {
           <div className="grid md:grid-cols-3 gap-6">
             {[
               { step: "1", icon: Link2, title: "Get your link", desc: "Sign up and receive your unique referral link - storvo.co/ref/yourname" },
-              { step: "2", icon: Users, title: "Share with your audience", desc: "Share your link on social media, WhatsApp, or anywhere. Referred sellers get a free 7-day Pro trial." },
-              { step: "3", icon: DollarSign, title: "Earn every month", desc: "Get 30% of every Pro subscription from your referred sellers - up to 12 months each." },
+              { step: "2", icon: Users, title: "Share with your audience", desc: "Share your link on social media, WhatsApp, or anywhere. Referred sellers can explore Storvo." },
+              { step: "3", icon: DollarSign, title: "Earn commission", desc: "Get 30% of eligible verified Pro payments within the first 12 months, subject to review." },
             ].map(({ step, icon: Icon, title, desc }) => (
               <div key={step} className="text-center">
                 <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white font-bold text-sm">{step}</div>
@@ -283,3 +283,4 @@ const Partners = () => {
 };
 
 export default Partners;
+

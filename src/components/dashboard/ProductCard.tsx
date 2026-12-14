@@ -32,6 +32,32 @@ const ProductCard = ({ product, storeSlug, onDeleted }: ProductCardProps) => {
   const [showDelete, setShowDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
+  const [updatingVisibility, setUpdatingVisibility] = useState(false);
+  const isDigital = product.product_type === "digital";
+
+  const updateVisibility = async () => {
+    const publish = !product.is_active;
+    setUpdatingVisibility(true);
+    try {
+      const { error } = await supabase
+        .from("products")
+        .update({ is_active: publish })
+        .eq("id", product.id)
+        .eq("store_id", product.store_id)
+        .eq("product_type", "digital")
+        .eq("is_active", !publish)
+        .select("id")
+        .single();
+      if (error) throw error;
+      toast.success(publish ? "Product published" : "Product unpublished");
+      onDeleted();
+    } catch {
+      toast.error("Could not change visibility. Refresh the product list and try again.");
+    } finally {
+      setUpdatingVisibility(false);
+    }
+  };
+
   const mainImage = product.product_images?.[0]?.image_url;
 
   const formatCurrency = (amount: number) =>
@@ -81,7 +107,7 @@ const ProductCard = ({ product, storeSlug, onDeleted }: ProductCardProps) => {
                 ? "bg-emerald-500/90 text-primary-foreground" 
                 : "bg-muted/90 text-muted-foreground"
             }`}>
-              {product.is_active ? "Active" : product.has_variants ? "Draft" : "Inactive"}
+              {product.is_active ? (isDigital ? "Published" : "Active") : isDigital || product.has_variants ? "Draft" : "Inactive"}
             </span>
           </div>
           {/* Actions menu */}
@@ -124,6 +150,19 @@ const ProductCard = ({ product, storeSlug, onDeleted }: ProductCardProps) => {
               </span>
             )}
           </div>
+
+          {isDigital && (
+            <Button
+              type="button"
+              variant={product.is_active ? "outline" : "default"}
+              size="sm"
+              className="w-full"
+              disabled={updatingVisibility || deleting}
+              onClick={updateVisibility}
+            >
+              {updatingVisibility ? "Updating…" : product.is_active ? "Unpublish" : "Publish"}
+            </Button>
+          )}
 
           {/* Action buttons */}
           <div className="flex gap-2 pt-2">

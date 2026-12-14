@@ -1,0 +1,13 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { checkSubscriptionPayment, validPaidAt } from "../supabase/functions/_shared/storvo-subscription-payment.ts";
+const ref = "storvo-sub-live-" + "a".repeat(32);
+const row = { reference: ref, mode: "live", amount_kobo: 2450000, offer: "launch_circle", email:"owner@example.invalid", store_id:"fixture" };
+const p = { domain:"live", reference: ref, amount:2450000, currency:"NGN", status:"success", id:123, paid_at:"2026-12-07T20:00:00Z", customer:{email:row.email},metadata:{type:"storvo_subscription_v2",offer:row.offer,store_id:row.store_id,reference:ref},subaccount:{},split:{} };
+test("verified live offer matches", () => assert.equal(checkSubscriptionPayment(p,row), true));
+test("sandbox cannot match live offer", () => assert.equal(checkSubscriptionPayment({...p,domain:"test"},row), false));
+test("incorrect paid amount cannot match", () => assert.equal(checkSubscriptionPayment({...p,amount:350000},row), false));
+test("wrong store cannot match", () => assert.equal(checkSubscriptionPayment({...p,metadata:{...p.metadata,store_id:"other"}},row), false));
+test("valid provider timestamp", () => assert.equal(validPaidAt(p.paid_at),true));
+test("missing timestamp rejected", () => assert.equal(validPaidAt(null),false));
+test("invalid timestamp rejected", () => assert.equal(validPaidAt("unknown"),false));

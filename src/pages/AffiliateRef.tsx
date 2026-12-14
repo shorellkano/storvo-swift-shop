@@ -14,12 +14,8 @@ const AffiliateRef = () => {
     const handleRef = async () => {
       const slug = username.toLowerCase().trim();
 
-      const { data: affiliate } = await supabase
-        .from("affiliates")
-        .select("id, username, status")
-        .eq("username", slug)
-        .eq("status", "active")
-        .maybeSingle();
+      const { data } = await (supabase.rpc as any)("storvo_lookup_affiliate", { p_username: slug });
+      const affiliate = data?.[0];
 
       if (!affiliate) {
         setStatus("not_found");
@@ -63,3 +59,4 @@ const AffiliateRef = () => {
 };
 
 export default AffiliateRef;
+

@@ -49,7 +49,11 @@ export const useStore = (): UseStoreResult => {
           if (teamStore) { sessionStorage.setItem(key, membership.store_id); setStore(teamStore); setRole(membership.role as TeamRole); return; }
         }
         setStore(null); navigate("/setup");
-      } catch { if (alive) { setStore(null); navigate("/auth"); } }
+      } catch (error) {
+  if (alive) {
+    console.warn("Store refresh failed. The app will retry.", error);
+  }
+}
       finally { running = false; if (alive) setLoading(false); }
     };
     void fetchStore();

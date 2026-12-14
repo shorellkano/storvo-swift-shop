@@ -382,9 +382,9 @@ const AgencyDashboard = () => {
                 <div className="rounded-xl border border-border bg-card p-5">
                   <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Commission Rate</p>
                   <p className="mt-1 text-3xl font-bold text-primary" data-testid="stat-commission-rate">
-                    {agency.commission_rate}%
+                    20%
                   </p>
-                  <p className="mt-1 text-xs text-muted-foreground">Per Pro subscription</p>
+                  <p className="mt-1 text-xs text-muted-foreground">First eligible Pro payment</p>
                 </div>
               </div>
 
@@ -408,10 +408,8 @@ const AgencyDashboard = () => {
                 <div className="rounded-xl border border-border bg-card p-5">
                   <h3 className="mb-1 font-semibold text-foreground">How Commissions Work</h3>
                   <p className="text-sm text-muted-foreground">
-                    Every time a client store you referred upgrades to the Pro plan ({formatNGN(5000)}/month),
-                    you automatically earn {agency.commission_rate}% - that's{" "}
-                    {formatNGN(5000 * (agency.commission_rate / 100))} per client per month. Payouts are made
-                    via bank transfer after verification.
+                    Earn 20% of the first verified Pro payment from each eligible referred store,
+                    subject to attribution and payment review. Payouts are handled after verification.
                   </p>
                 </div>
               </div>
@@ -535,7 +533,7 @@ const AgencyDashboard = () => {
             <div>
               <h2 className="mb-2 text-xl font-bold text-foreground">Commission Earnings</h2>
               <p className="mb-6 text-sm text-muted-foreground">
-                Commissions are automatically tracked when your referred clients upgrade to Pro.
+                Eligible first payments are recorded for commission review.
                 Payouts are made via bank transfer after verification.
               </p>
 
@@ -629,7 +627,7 @@ const AgencyDashboard = () => {
               <h2 className="mb-2 text-xl font-bold text-foreground">Referral Links</h2>
               <p className="mb-8 text-sm text-muted-foreground">
                 When a business signs up using your referral link and creates a store, they are automatically
-                linked to your agency and any Pro plan purchases generate commissions for you.
+                linked to your agency and the first eligible verified Pro payment may generate a commission for you.
               </p>
 
               <div className="grid gap-6 lg:grid-cols-2">
@@ -693,7 +691,7 @@ const AgencyDashboard = () => {
                       {
                         step: "4",
                         title: "Earn commission",
-                        desc: `When they upgrade to Pro, you earn ${agency.commission_rate}% (${formatNGN(5000 * (agency.commission_rate / 100))} per month) automatically.`,
+                        desc: "Earn 20% of the first eligible verified Pro payment, after review.",
                       },
                     ].map(({ step, title, desc }) => (
                       <li key={step} className="flex gap-3">
@@ -727,3 +725,4 @@ const AgencyDashboard = () => {
 };
 
 export default AgencyDashboard;
+
