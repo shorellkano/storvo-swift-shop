@@ -40,10 +40,10 @@ export default function Index() {
         <section className={container + " grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1fr_0.92fr] lg:gap-12"}>
           <div>
             <h1 className="max-w-2xl text-5xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
-              Give your business <span className="text-[#512bd4]">a store link.</span>
+              Give your work <span className="text-[#512bd4]">a home online.</span>
             </h1>
             <p className="mt-6 max-w-lg text-lg leading-relaxed text-[#524761]">
-              Build a branded storefront for your products or services. Share it on WhatsApp, Instagram, or TikTok and give customers one place to see what you offer.
+              Build a website for your products, digital downloads, services, or personal brand. Share one link wherever people find you.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
               <Link to={signup} className={primaryAction}>
@@ -74,11 +74,11 @@ export default function Index() {
 
         <section id="features" aria-labelledby="store-types" className="scroll-mt-8 border-y border-[#e9e4f2] bg-white py-14 sm:py-20">
           <div className={container}>
-            <h2 id="store-types" className="text-3xl font-extrabold tracking-tight sm:text-4xl">Choose a site that fits your business</h2>
+            <h2 id="store-types" className="text-3xl font-extrabold tracking-tight sm:text-4xl">Choose a site that fits what you do</h2>
             <div className="mt-7 grid gap-5 md:grid-cols-2">
               <article className="rounded-3xl bg-[#f1ebff] p-7 sm:p-9">
                 <Package aria-hidden="true" className="mb-5 size-7 text-[#512bd4]" />
-                <h3 className="text-2xl font-bold">Product storefront</h3>
+                <h3 className="text-2xl font-bold">Physical products</h3>
                 <p className="mt-3 max-w-sm leading-relaxed text-[#524761]">Show your catalogue, prices, photos, and product options. Give customers a single link to browse your range.</p>
               </article>
               <article className="rounded-3xl bg-[#f9edf4] p-7 sm:p-9">
@@ -88,6 +88,14 @@ export default function Index() {
                 <a href="/store/upbeatzevents" className="mt-5 inline-flex min-h-11 items-center gap-2 font-semibold text-[#612247] hover:underline">
                   See Upbeatz Events <ArrowRight aria-hidden="true" className="size-4" />
                 </a>
+              </article>
+              <article className="rounded-3xl bg-[#edf5f3] p-7 sm:p-9">
+                <h3 className="text-2xl font-bold">Digital products</h3>
+                <p className="mt-3 max-w-sm leading-relaxed text-[#524761]">Give templates, guides, and other digital products a storefront with room to show what buyers get.</p>
+              </article>
+              <article className="rounded-3xl bg-[#f5f0e8] p-7 sm:p-9">
+                <h3 className="text-2xl font-bold">Personal website</h3>
+                <p className="mt-3 max-w-sm leading-relaxed text-[#524761]">Introduce yourself, highlight your work, and give people one place to find your links and contact details.</p>
               </article>
             </div>
           </div>
