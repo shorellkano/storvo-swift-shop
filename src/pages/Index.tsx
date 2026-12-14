@@ -41,6 +41,8 @@ const siteTypes = [
     id: "personal",
     title: "Personal websites",
     description: "Introduce yourself, highlight your work, and share your links and contact details from one site.",
+    example: "Olusola Akano",
+    href: "https://olusola-akano.com.ng/",
     icon: UserRound,
     panel: "bg-[#f4eee4] text-[#59402d]",
   },
@@ -94,7 +96,7 @@ export default function Index() {
         </section>
 
         <section id="examples" aria-labelledby="examples-title" className={container + " scroll-mt-8 py-20 sm:py-28"}>
-          <h2 id="examples-title" className="max-w-3xl text-balance text-4xl font-semibold leading-[1.04] tracking-[-0.055em] sm:text-6xl">See what people build with Storvo.</h2>
+          <h2 id="examples-title" className="max-w-3xl text-balance text-4xl font-semibold leading-[1.04] tracking-[-0.055em] sm:text-6xl">Explore website examples.</h2>
           <div className="mt-9 grid gap-4 sm:grid-cols-2 sm:gap-5">
             {siteTypes.map(({ id, title, description, icon: Icon, panel, ...sample }) => (
               <article id={id} key={id} className={"flex min-h-64 scroll-mt-8 flex-col items-start rounded-3xl p-7 sm:p-9 " + panel}>
