@@ -252,7 +252,7 @@ const Pricing = () => {
             <div className="flex items-center gap-3 border-t border-primary/15 pt-4 text-sm">
               <img src="/storvo-founder.webp" alt="" width={52} height={52} loading="lazy" className="size-[52px] shrink-0 rounded-full object-cover" />
               <div>
-                <p className="font-semibold text-foreground">Seun Akano, Founder of Storvo</p>
+                <p className="font-semibold text-foreground">Sola Akano, Founder of Storvo</p>
                 <a className="font-medium text-primary underline" href="mailto:hello@storvo.co">Questions about Launch Circle? Email me</a>
               </div>
             </div>
