@@ -1,3 +1,4 @@
+import ProPlanPicker from "./ProPlanPicker";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -21,7 +22,7 @@ const PRO_FEATURES = [
   "0% platform transaction fee",
 ];
 
-const UpgradeModal = ({ open, onOpenChange, storeId, reason = "general" }: UpgradeModalProps) => {
+const MonthlyUpgradeModal = ({ open, onOpenChange, storeId, reason = "general" }: UpgradeModalProps) => {
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
@@ -91,6 +92,12 @@ const UpgradeModal = ({ open, onOpenChange, storeId, reason = "general" }: Upgra
           </ul>
         </div>
 
+        <div className="rounded-xl border border-primary/25 bg-primary/5 p-4">
+          <p className="font-semibold text-foreground">Launch Circle · 30% off annual Pro</p>
+          <p className="mt-1 text-lg font-bold text-foreground"><span className="mr-2 text-sm font-medium text-muted-foreground line-through">₦35,000</span>₦24,500 <span className="text-sm font-normal">for the first year</span></p>
+          <p className="mt-1 text-sm text-muted-foreground">First-year offer for the first 100 eligible Storvo merchants.</p>
+        </div>
+
         <Button variant="hero" size="lg" className="w-full mt-2" onClick={handleUpgrade} disabled={loading}>
           {loading ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -107,4 +114,10 @@ const UpgradeModal = ({ open, onOpenChange, storeId, reason = "general" }: Upgra
   );
 };
 
-export default UpgradeModal;
+export default function UpgradeModal(props: UpgradeModalProps) {
+  const pilotStore = import.meta.env.VITE_STORVO_PRO_PILOT_STORE_ID;
+  const publicRollout = import.meta.env.VITE_STORVO_PRO_PUBLIC_ROLLOUT === "true";
+  return (publicRollout || (pilotStore && props.storeId === pilotStore))
+    ? <ProPlanPicker {...props} />
+    : <MonthlyUpgradeModal {...props} />;
+}

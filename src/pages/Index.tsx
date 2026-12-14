@@ -122,8 +122,8 @@ function WebsiteShowcase() {
             </motion.div>
             <div className="flex flex-col gap-3 px-6 py-6 sm:flex-row sm:items-center sm:justify-between sm:gap-7 sm:px-8">
               <p className="max-w-md text-sm leading-relaxed text-[#524761] sm:text-base">{example.description}</p>
-              <a href={example.href} className="inline-flex min-h-11 shrink-0 items-center gap-2 self-start text-sm font-semibold text-[#512bd4] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-offset-4 focus-visible:outline-[#512bd4] sm:self-center">
-                Visit {example.name} <ArrowRight aria-hidden="true" className="size-4" />
+              <a href={example.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 shrink-0 items-center gap-2 self-start text-sm font-semibold text-[#512bd4] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-offset-4 focus-visible:outline-[#512bd4] sm:self-center">
+                Visit {example.name}<span className="sr-only"> (opens in a new tab)</span> <ArrowRight aria-hidden="true" className="size-4" />
               </a>
             </div>
           </div>

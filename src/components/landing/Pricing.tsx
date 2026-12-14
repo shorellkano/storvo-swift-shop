@@ -236,6 +236,13 @@ const Pricing = () => {
             </div>
           </motion.div>
         </div>
+        {import.meta.env.VITE_STORVO_PRO_PUBLIC_ROLLOUT === "true" && <div className="mx-auto mt-8 max-w-3xl">
+          <div className="rounded-xl border border-primary/25 bg-primary/5 p-4">
+          <p className="font-semibold text-foreground">Launch Circle · 30% off annual Pro</p>
+          <p className="mt-1 text-lg font-bold text-foreground"><span className="mr-2 text-sm font-medium text-muted-foreground line-through">₦35,000</span>₦24,500 <span className="text-sm font-normal">for the first year</span></p>
+          <p className="mt-1 text-sm text-muted-foreground">First-year offer for the first 100 eligible Storvo merchants. Choose Launch Circle from your dashboard.</p>
+        </div>
+        </div>}
       </div>
     </section>
   );
