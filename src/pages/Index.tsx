@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowDown, ArrowRight, BriefcaseBusiness, FileDown, Globe2, Package, Store, UserRound } from "lucide-react";
 import { Link } from "react-router-dom";
 import storvoLogo from "@/assets/storvo-logo.png";
@@ -13,6 +15,123 @@ const steps = [
   { title: "Add what you offer", detail: "Add your catalogue, services, work, or contact details." },
   { title: "Share your site link", detail: "Put it in your bio, send it on WhatsApp, or add it to your posts." },
 ];
+
+const websiteExamples = [
+  {
+    id: "physical", title: "Physical products", icon: Package, tint: "#ece5fc", ink: "#39256a",
+    description: "Give shoppers one place to browse your catalogue, compare options, and see what’s available.",
+    name: "Deal Flow Systems", href: "https://deal-flow-systems.storvo.co/",
+  },
+  {
+    id: "digital", title: "Digital products", icon: FileDown, tint: "#e0eeea", ink: "#215047",
+    description: "Give your templates, guides, and digital kits a dedicated storefront.",
+    name: "Upbeatz Marcom Digital", href: "https://upbeatz-marcom-digital.storvo.co/",
+  },
+  {
+    id: "services", title: "Service websites", icon: BriefcaseBusiness, tint: "#f4e2ed", ink: "#672f55",
+    description: "Show your services and past work, with a clear way for customers to enquire.",
+    name: "Upbeatz Events", href: "https://upbeatzevents.storvo.co/",
+  },
+  {
+    id: "personal", title: "Personal websites", icon: UserRound, tint: "#f2e9dc", ink: "#62472e",
+    description: "Create a portfolio for your work or a personal brand website that explains what you do and how to reach you.",
+    name: "Olusola Akano", href: "https://olusola-akano.com.ng/",
+  },
+] as const;
+
+function WebsiteShowcase() {
+  const [selected, setSelected] = useState(0);
+  const reduceMotion = useReducedMotion();
+  const example = websiteExamples[selected];
+  const Icon = example.icon;
+
+  return (
+    <section id="features" aria-labelledby="store-types" className="scroll-mt-8 border-y border-[#e9e4f2] bg-[#fbfaff] py-16 sm:py-24">
+      <div className={container}>
+        <h2 id="store-types" className="max-w-2xl text-balance text-4xl font-semibold leading-[1.06] tracking-[-0.05em] sm:text-5xl">
+          Choose a site that fits what you do
+        </h2>
+        <div className="mt-9 grid gap-7 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-10">
+          <div role="group" aria-label="Choose a website type" className="flex flex-wrap content-start gap-x-4 gap-y-1 lg:flex-col lg:gap-0">
+            {websiteExamples.map((item, index) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={selected === index}
+                aria-controls="website-example"
+                onClick={() => setSelected(index)}
+                className="relative flex min-h-12 items-center gap-3 border-b border-[#e9e4f2] py-3 pr-2 text-left text-sm font-semibold text-[#524761] transition-colors hover:text-[#512bd4] focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-[#512bd4] aria-pressed:text-[#512bd4] lg:min-h-16 lg:text-base"
+              >
+                <item.icon aria-hidden="true" className="size-4 shrink-0 lg:size-5" />
+                {item.title}
+                {selected === index && (
+                  <motion.span
+                    layoutId={reduceMotion ? undefined : "website-type-underline"}
+                    transition={{ duration: reduceMotion ? 0 : 0.25 }}
+                    className="absolute inset-x-0 -bottom-px h-0.5 bg-[#512bd4]"
+                  />
+                )}
+              </button>
+            ))}
+          </div>
+          <div id="website-example" aria-live="polite" className="min-w-0 overflow-hidden rounded-[1.75rem] border border-[#e9e4f2] bg-white shadow-[0_22px_48px_-36px_#301856]">
+            <motion.div
+              aria-hidden="true"
+              initial={false}
+              animate={{ backgroundColor: example.tint }}
+              transition={{ duration: reduceMotion ? 0 : 0.55 }}
+              className="relative isolate flex h-56 items-center justify-center overflow-hidden px-8 sm:h-80"
+            >
+              <span className="absolute -right-24 top-[-55%] aspect-square w-[65%] rounded-full border border-white/60" />
+              <span className="absolute -left-20 bottom-[-65%] aspect-square w-[65%] rounded-full border border-white/60" />
+              <AnimatePresence initial={false}>
+                <motion.div
+                  key={example.id}
+                  initial={reduceMotion ? false : { opacity: 0, y: 22, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -14, scale: 0.98 }}
+                  transition={{ duration: reduceMotion ? 0 : 0.38, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute grid h-40 w-[76%] max-w-[24rem] grid-rows-[auto_1fr] overflow-hidden rounded-2xl border border-white/90 bg-white shadow-[0_20px_48px_-20px_#30185677] sm:h-56"
+                  style={{ color: example.ink }}
+                >
+                  <div className="flex items-center gap-1.5 border-b border-black/5 px-4 py-3">
+                    <span className="size-1.5 rounded-full bg-current opacity-30" />
+                    <span className="size-1.5 rounded-full bg-current opacity-20" />
+                    <span className="size-1.5 rounded-full bg-current opacity-10" />
+                    <span className="ml-2 text-[10px] font-semibold sm:text-xs">{example.title}</span>
+                  </div>
+                  <div className="flex min-h-0 gap-3 p-3 sm:gap-4 sm:p-5">
+                    <motion.div
+                      initial={reduceMotion ? false : { opacity: 0, scale: 0.88 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: reduceMotion ? 0 : 0.35, delay: reduceMotion ? 0 : 0.08 }}
+                      className={"grid min-h-0 shrink-0 place-items-center self-stretch rounded-xl " + (example.id === "personal" ? "w-1/3" : "w-1/2")}
+                      style={{ backgroundColor: example.tint }}
+                    >
+                      <Icon className="size-7 sm:size-10" strokeWidth={1.4} />
+                    </motion.div>
+                    <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 sm:gap-3">
+                      <span className="h-2 w-4/5 rounded-full bg-current opacity-75 sm:h-2.5" />
+                      <span className="h-1.5 w-full rounded-full bg-current opacity-15" />
+                      <span className="h-1.5 w-2/3 rounded-full bg-current opacity-15" />
+                      <span className="mt-2 h-5 w-1/2 rounded-full bg-current opacity-80 sm:h-6" />
+                    </div>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </motion.div>
+            <div className="flex flex-col gap-3 px-6 py-6 sm:flex-row sm:items-center sm:justify-between sm:gap-7 sm:px-8">
+              <p className="max-w-md text-sm leading-relaxed text-[#524761] sm:text-base">{example.description}</p>
+              <a href={example.href} className="inline-flex min-h-11 shrink-0 items-center gap-2 self-start text-sm font-semibold text-[#512bd4] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-offset-4 focus-visible:outline-[#512bd4] sm:self-center">
+                Visit {example.name} <ArrowRight aria-hidden="true" className="size-4" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default function Index() {
   return (
@@ -79,45 +198,7 @@ export default function Index() {
           </div>
         </section>
 
-        <section id="features" aria-labelledby="store-types" className="scroll-mt-8 border-y border-[#e9e4f2] bg-white py-14 sm:py-20">
-          <div className={container}>
-            <h2 id="store-types" className="text-3xl font-extrabold tracking-tight sm:text-4xl">Choose a site that fits what you do</h2>
-            <div className="mt-7 grid gap-5 md:grid-cols-2">
-              <article className="rounded-3xl bg-[#f1ebff] p-7 sm:p-9">
-                <Package aria-hidden="true" className="mb-5 size-7 text-[#512bd4]" />
-                <h3 className="text-2xl font-bold">Physical products</h3>
-                <p className="mt-3 max-w-sm leading-relaxed text-[#524761]">Show your catalogue, prices, photos, and product options. Give customers a single link to browse your range.</p>
-                <a href="https://deal-flow-systems.storvo.co/" className="mt-5 inline-flex min-h-11 items-center gap-2 font-semibold underline-offset-4 hover:underline">
-                  Visit Deal Flow Systems <ArrowRight aria-hidden="true" className="size-4" />
-                </a>
-              </article>
-              <article className="rounded-3xl bg-[#f9edf4] p-7 sm:p-9">
-                <BriefcaseBusiness aria-hidden="true" className="mb-5 size-7 text-[#7d315c]" />
-                <h3 className="text-2xl font-bold">Service website</h3>
-                <p className="mt-3 max-w-sm leading-relaxed text-[#524761]">Show what you do, share examples of your work, and make it easy for customers to enquire.</p>
-                <a href="https://upbeatzevents.storvo.co/" className="mt-5 inline-flex min-h-11 items-center gap-2 font-semibold text-[#612247] hover:underline">
-                  See Upbeatz Events <ArrowRight aria-hidden="true" className="size-4" />
-                </a>
-              </article>
-              <article className="rounded-3xl bg-[#edf5f3] p-7 sm:p-9">
-                <FileDown aria-hidden="true" className="mb-5 size-7 text-[#246253]" />
-                <h3 className="text-2xl font-bold">Digital products</h3>
-                <p className="mt-3 max-w-sm leading-relaxed text-[#524761]">Give templates, guides, and other digital products a storefront with room to show what buyers get.</p>
-                <a href="https://upbeatz-marcom-digital.storvo.co/" className="mt-5 inline-flex min-h-11 items-center gap-2 font-semibold underline-offset-4 hover:underline">
-                  Visit Upbeatz Marcom Digital <ArrowRight aria-hidden="true" className="size-4" />
-                </a>
-              </article>
-              <article className="rounded-3xl bg-[#f5f0e8] p-7 sm:p-9">
-                <UserRound aria-hidden="true" className="mb-5 size-7 text-[#78552e]" />
-                <h3 className="text-2xl font-bold">Personal website</h3>
-                <p className="mt-3 max-w-sm leading-relaxed text-[#524761]">Introduce yourself, highlight your work, and give people one place to find your links and contact details.</p>
-                <a href="https://olusola-akano.com.ng/" className="mt-5 inline-flex min-h-11 items-center gap-2 font-semibold underline-offset-4 hover:underline">
-                  View Olusola Akano’s website <ArrowRight aria-hidden="true" className="size-4" />
-                </a>
-              </article>
-            </div>
-          </div>
-        </section>
+        <WebsiteShowcase />
 
         <section id="how-it-works" aria-labelledby="setup" className={container + " scroll-mt-8 py-14 sm:py-20"}>
           <h2 id="setup" className="text-3xl font-extrabold tracking-tight sm:text-4xl">From setup to shared</h2>
