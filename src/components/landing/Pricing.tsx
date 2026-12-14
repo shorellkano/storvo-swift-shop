@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Check, Zap, Tag } from "lucide-react";
 
 const MONTHLY_PRICE = 3500;
-const YEARLY_PRICE = 30000;
+const YEARLY_PRICE = 35000;
+const annualCheckoutAvailable = import.meta.env.VITE_STORVO_PRO_PUBLIC_ROLLOUT === "true";
 const MONTHLY_EQUIV = Math.round(YEARLY_PRICE / 12);
 const YEARLY_SAVING = MONTHLY_PRICE * 12 - YEARLY_PRICE;
 const SAVING_PCT = Math.round((YEARLY_SAVING / (MONTHLY_PRICE * 12)) * 100);
@@ -110,13 +111,14 @@ const Pricing = () => {
               </div>
 
               {/* Sliding pill toggle */}
-              <div
+              {annualCheckoutAvailable && <button
+                type="button"
                 className="relative flex h-9 w-[100px] shrink-0 cursor-pointer items-center rounded-full border border-border/60 bg-muted p-1 transition-colors"
                 onClick={() => setYearly((v) => !v)}
                 role="switch"
                 aria-checked={yearly}
                 data-testid="toggle-yearly-billing"
-                title={yearly ? "Switch to monthly" : "Switch to yearly - save 29%"}
+                title={yearly ? "Switch to monthly" : "Switch to yearly"}
               >
                 <motion.div
                   layout
@@ -130,7 +132,7 @@ const Pricing = () => {
                 <span className={`relative z-10 flex-1 text-center text-[10px] font-bold transition-colors ${yearly ? "text-white" : "text-muted-foreground"}`}>
                   Yr
                 </span>
-              </div>
+              </button>}
             </div>
 
             {/* Price */}
@@ -209,7 +211,7 @@ const Pricing = () => {
                 {yearly ? "Go Pro Yearly" : "Go Pro"}
               </Button>
               <AnimatePresence mode="wait">
-                {!yearly ? (
+                {annualCheckoutAvailable && !yearly ? (
                   <motion.p
                     key="monthly-hint"
                     initial={{ opacity: 0 }}
@@ -219,7 +221,7 @@ const Pricing = () => {
                   >
                     Slide to Yr above to save {SAVING_PCT}%
                   </motion.p>
-                ) : (
+                ) : yearly ? (
                   <motion.p
                     key="yearly-hint"
                     initial={{ opacity: 0 }}
@@ -229,7 +231,7 @@ const Pricing = () => {
                   >
                     Yearly plan - {fmt(YEARLY_SAVING)} saved vs monthly
                   </motion.p>
-                )}
+                ) : null}
               </AnimatePresence>
             </div>
           </motion.div>
