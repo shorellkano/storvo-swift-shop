@@ -22,8 +22,10 @@ Deno.serve(async(req)=>{
     if(storeError||!store||store.user_id!==user.id||!store.is_active)return reply({error:"Store unavailable"},404);
     const key=subscriptionKey(mode);
     const pilotStore = Deno.env.get("STORVO_LIVE_SUBSCRIPTION_PILOT_STORE_ID");
+    const publicRollout = Deno.env.get("STORVO_LIVE_SUBSCRIPTIONS_PUBLIC_ROLLOUT") === "true";
     const enabled = !!key && (mode === "test" ||
-      (storeId === pilotStore && Deno.env.get("STORVO_LIVE_SUBSCRIPTIONS_ENABLED") === "true"));
+      ((publicRollout || storeId === pilotStore) &&
+        Deno.env.get("STORVO_LIVE_SUBSCRIPTIONS_ENABLED") === "true"));
     const {data:latest,error:readError}=await admin.from("storvo_subscription_intents").select("*").eq("store_id",storeId).eq("owner_id",user.id).eq("mode",mode).order("created_at",{ascending:false}).limit(1).maybeSingle();
     if(readError)return reply({error:"Billing unavailable"},503);
     if(action==="status"){
