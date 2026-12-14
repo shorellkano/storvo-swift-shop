@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import MerchantPageTracking from "@/components/storefront/MerchantPageTracking";
 import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 const db = supabase as any;
@@ -725,6 +726,7 @@ setIsPro(proStatus === true);
   if (isServiceStore) {
     return (
       <div className="min-h-screen bg-background">
+        {!isOwner && slug && <MerchantPageTracking storeId={store.id} slug={slug} config={store.storefront_config?.marketingTracking} />}
         {isOwner && (
           <div className="sticky top-0 z-50 border-b border-border/60 bg-card/95 backdrop-blur-xl">
             <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -1043,6 +1045,7 @@ const filteredProducts = products.filter(
 );
   return (
   <div className="min-h-screen bg-background" style={retail ? { background: `linear-gradient(180deg, ${brandColor}0D, ${accentColor}08 65%, #ffffff)` } : undefined}>
+        {!isOwner && slug && <MerchantPageTracking storeId={store.id} slug={slug} config={store.storefront_config?.marketingTracking} />}
     <header className="sticky top-0 z-40 border-b border-border/60 bg-card/90 backdrop-blur-xl" style={(retail || isDigitalStore) ? {borderTop: `3px solid ${accentColor}`, color: brandColor} : undefined}>
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-3">
