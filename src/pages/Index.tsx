@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, BriefcaseBusiness, Globe2, Package, Store } from "lucide-react";
+import { ArrowDown, ArrowRight, BriefcaseBusiness, FileDown, Globe2, Package, Store, UserRound } from "lucide-react";
 import { Link } from "react-router-dom";
 import storvoLogo from "@/assets/storvo-logo.png";
 import Pricing from "@/components/landing/Pricing";
@@ -9,9 +9,9 @@ const primaryAction = "inline-flex min-h-12 items-center justify-center gap-2 ro
 const container = "mx-auto max-w-6xl px-5 sm:px-8";
 
 const steps = [
-  { title: "Create your store", detail: "Add your business name and brand colours." },
-  { title: "Add what you offer", detail: "Set up your products or services and add your contact details." },
-  { title: "Share your store link", detail: "Put it in your bio, send it on WhatsApp, or add it to your posts." },
+  { title: "Start free", detail: "Choose a name and make the site yours." },
+  { title: "Add what you offer", detail: "Add your catalogue, services, work, or contact details." },
+  { title: "Share your site link", detail: "Put it in your bio, send it on WhatsApp, or add it to your posts." },
 ];
 
 export default function Index() {
@@ -23,17 +23,22 @@ export default function Index() {
             <img src={storvoLogo} alt="Storvo" className="h-10 w-auto object-contain sm:h-12" />
           </Link>
           <div className="hidden items-center gap-7 text-sm font-medium md:flex">
-            <a href="#features" className="hover:underline">Store types</a>
+            <a href="#features" className="hover:underline">Website types</a>
             <a href="#how-it-works" className="hover:underline">How it works</a>
             <a href="#pricing" className="hover:underline">Pricing</a>
           </div>
           <div className="flex items-center gap-3 sm:gap-5">
             <Link to="/auth" data-testid="button-login-nav" className="whitespace-nowrap text-sm font-semibold hover:underline">Sign in</Link>
             <Link to={signup} data-testid="button-create-store-nav" className={primaryAction + " whitespace-nowrap px-4 text-xs sm:text-sm"}>
-              Create your store
+              Start free
             </Link>
           </div>
         </nav>
+        <div className={container + " flex flex-wrap gap-x-5 gap-y-2 border-t border-[#e9e4f2] py-3 text-sm font-medium md:hidden"}>
+          <a href="#features">Website types</a>
+          <a href="#how-it-works">How it works</a>
+          <a href="#pricing">Pricing</a>
+        </div>
       </header>
 
       <main>
@@ -47,26 +52,28 @@ export default function Index() {
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
               <Link to={signup} className={primaryAction}>
-                Create your store <ArrowRight aria-hidden="true" className="size-4" />
+                Start free <ArrowRight aria-hidden="true" className="size-4" />
               </Link>
               <a href="#features" className="inline-flex min-h-12 items-center gap-2 text-sm font-semibold hover:underline">
-                Explore store types <ArrowDown aria-hidden="true" className="size-4" />
+                Explore website types <ArrowDown aria-hidden="true" className="size-4" />
               </a>
             </div>
           </div>
 
-          <div aria-hidden="true" className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#ded1ff] via-[#ebe1ff] to-[#f9dbea] p-5 sm:p-9">
+          <div aria-hidden="true" className="relative overflow-hidden rounded-[2rem] bg-[#211337] p-5 sm:p-9">
             <div className="rounded-[1.5rem] border border-white/75 bg-white p-3 shadow-[0_22px_65px_-35px_#412478] sm:p-4">
               <div className="flex items-center gap-2 px-2 pb-3 text-sm font-bold">
-                <Store className="size-4 text-[#512bd4]" /> Your storefront
+                <Store className="size-4 text-[#512bd4]" /> Your Storvo website
               </div>
               <div className="rounded-2xl bg-[#301856] px-5 py-7 text-white sm:px-7">
                 <Globe2 className="mb-4 size-5 text-[#d4c0ff]" />
-                <p className="max-w-xs text-3xl font-extrabold tracking-tight sm:text-4xl">Your business.<br />Your brand.</p>
+                <p className="max-w-xs text-3xl font-extrabold tracking-tight sm:text-4xl">Make it yours.</p>
               </div>
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <div className="rounded-xl bg-[#f0eaff] p-4 text-sm font-semibold"><Package className="mb-3 size-5 text-[#512bd4]" /> Products</div>
+                <div className="rounded-xl bg-[#edf5f3] p-4 text-sm font-semibold"><FileDown className="mb-3 size-5 text-[#246253]" /> Downloads</div>
                 <div className="rounded-xl bg-[#f9edf4] p-4 text-sm font-semibold"><BriefcaseBusiness className="mb-3 size-5 text-[#7d315c]" /> Services</div>
+                <div className="rounded-xl bg-[#f5f0e8] p-4 text-sm font-semibold"><UserRound className="mb-3 size-5 text-[#78552e]" /> Personal sites</div>
               </div>
             </div>
           </div>
@@ -90,10 +97,12 @@ export default function Index() {
                 </a>
               </article>
               <article className="rounded-3xl bg-[#edf5f3] p-7 sm:p-9">
+                <FileDown aria-hidden="true" className="mb-5 size-7 text-[#246253]" />
                 <h3 className="text-2xl font-bold">Digital products</h3>
                 <p className="mt-3 max-w-sm leading-relaxed text-[#524761]">Give templates, guides, and other digital products a storefront with room to show what buyers get.</p>
               </article>
               <article className="rounded-3xl bg-[#f5f0e8] p-7 sm:p-9">
+                <UserRound aria-hidden="true" className="mb-5 size-7 text-[#78552e]" />
                 <h3 className="text-2xl font-bold">Personal website</h3>
                 <p className="mt-3 max-w-sm leading-relaxed text-[#524761]">Introduce yourself, highlight your work, and give people one place to find your links and contact details.</p>
               </article>
@@ -117,9 +126,9 @@ export default function Index() {
 
         <section aria-labelledby="create-store" className={container + " py-14 sm:py-20"}>
           <div className="flex flex-col items-start justify-between gap-6 rounded-[2rem] bg-[#301856] px-7 py-9 text-white sm:px-12 lg:flex-row lg:items-center">
-            <h2 id="create-store" className="text-3xl font-extrabold tracking-tight sm:text-4xl">Ready to put your business online?</h2>
+            <h2 id="create-store" className="text-3xl font-extrabold tracking-tight sm:text-4xl">Ready to build your site?</h2>
             <Link to={signup} className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-white px-6 font-semibold text-[#301856] hover:bg-[#efe8ff]">
-              Create your store <ArrowRight aria-hidden="true" className="size-4" />
+              Start free <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
           </div>
         </section>
