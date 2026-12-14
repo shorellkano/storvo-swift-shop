@@ -92,6 +92,12 @@ const MonthlyUpgradeModal = ({ open, onOpenChange, storeId, reason = "general" }
           </ul>
         </div>
 
+        <div className="rounded-xl border border-primary/25 bg-primary/5 p-4">
+          <p className="font-semibold text-foreground">Launch Circle · 30% off annual Pro</p>
+          <p className="mt-1 text-lg font-bold text-foreground"><span className="mr-2 text-sm font-medium text-muted-foreground line-through">₦35,000</span>₦24,500 <span className="text-sm font-normal">for the first year</span></p>
+          <p className="mt-1 text-sm text-muted-foreground">Coming soon for the first 100 eligible Storvo merchants.</p>
+        </div>
+
         <Button variant="hero" size="lg" className="w-full mt-2" onClick={handleUpgrade} disabled={loading}>
           {loading ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
