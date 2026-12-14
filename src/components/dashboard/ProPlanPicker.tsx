@@ -1,3 +1,4 @@
+import LaunchCircleRefund from "@/components/billing/LaunchCircleRefund";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -92,6 +93,7 @@ export default function ProPlanPicker({ open, onOpenChange, storeId, reason = "g
               ? "Resume this payment using the link below."
               : "This link still pays for the pending plan. Resolve that payment before starting checkout for another plan."}
           </p>
+          {!test && link && payment.offer === "launch_circle" && <LaunchCircleRefund />}
           {link ? <a className="block text-primary underline" href={link} target="_blank" rel="noopener noreferrer">Open Paystack checkout in a new tab</a> : <p>Checkout requires review; do not start another payment.</p>}
           <Button disabled={busy} onClick={() => run("verify")}>Verify payment</Button>
         </div>}
@@ -102,6 +104,7 @@ export default function ProPlanPicker({ open, onOpenChange, storeId, reason = "g
         {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
 
         {verified && <p className="text-sm text-green-700">{test ? "Verified sandbox subscription. Actual Pro access unchanged." : "Payment verified. Refresh your settings to see updated access."}</p>}
+        {!test && !pending && selected === "launch_circle" && billing?.enabled && <LaunchCircleRefund />}
         {!pending && !(test && verified) && <Button variant="hero" disabled={busy || !billing?.enabled || (selected === "launch_circle" && !billing.launch_available)} onClick={() => run("initialize")}>{busy ? "Please wait…" : "Continue to Paystack"}</Button>}
         {billing && !billing.enabled && <p className="text-xs text-muted-foreground">Online subscription checkout is not enabled yet.</p>}
         {!pending && <p className="text-xs text-muted-foreground">Launch Circle is a first-year discount; future renewals use the then-current price. {test ? "Use only official test payment options." : ""}</p>}

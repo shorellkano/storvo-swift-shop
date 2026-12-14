@@ -50,11 +50,11 @@ const Footer = () => {
                 +234 707 104 2782
               </a>
               <a
-                href="mailto:help@storvo.co"
+                href="mailto:hello@storvo.co"
                 className="flex items-center gap-2.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
               >
                 <Mail className="h-4 w-4 shrink-0 text-primary" />
-                help@storvo.co
+                hello@storvo.co
               </a>
               <a
                 href="https://instagram.com/storvo.co"

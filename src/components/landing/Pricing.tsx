@@ -1,3 +1,4 @@
+import LaunchCircleRefund from "@/components/billing/LaunchCircleRefund";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -236,13 +237,27 @@ const Pricing = () => {
             </div>
           </motion.div>
         </div>
-        {import.meta.env.VITE_STORVO_PRO_PUBLIC_ROLLOUT === "true" && <div className="mx-auto mt-8 max-w-3xl">
-          <div className="rounded-xl border border-primary/25 bg-primary/5 p-4">
-          <p className="font-semibold text-foreground">Launch Circle · 30% off annual Pro</p>
-          <p className="mt-1 text-lg font-bold text-foreground"><span className="mr-2 text-sm font-medium text-muted-foreground line-through">₦35,000</span>₦24,500 <span className="text-sm font-normal">for the first year</span></p>
-          <p className="mt-1 text-sm text-muted-foreground">First-year offer for the first 100 eligible Storvo merchants. Choose Launch Circle from your dashboard.</p>
-        </div>
-        </div>}
+        {annualCheckoutAvailable && (
+          <div className="mx-auto mt-8 max-w-3xl space-y-5 rounded-xl border border-primary/25 bg-primary/5 p-5 sm:p-6">
+            <div>
+              <h3 className="font-semibold text-foreground">Launch Circle · 30% off annual Pro</h3>
+              <p className="mt-1 text-lg font-bold text-foreground">
+                <span className="mr-2 text-sm font-medium text-muted-foreground line-through">₦35,000</span>
+                ₦24,500 <span className="text-sm font-normal">for the first year</span>
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">For the first 100 eligible Storvo merchants. Choose Launch Circle from your dashboard.</p>
+              <Button variant="hero" className="mt-4" onClick={() => navigate("/auth")}>Get started with Launch Circle</Button>
+            </div>
+            <LaunchCircleRefund />
+            <div className="flex items-center gap-3 border-t border-primary/15 pt-4 text-sm">
+              <img src="/storvo-founder.webp" alt="" width={52} height={52} loading="lazy" className="size-[52px] shrink-0 rounded-full object-cover" />
+              <div>
+                <p className="font-semibold text-foreground">Seun Akano, Founder of Storvo</p>
+                <a className="font-medium text-primary underline" href="mailto:hello@storvo.co">Questions about Launch Circle? Email me</a>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );
