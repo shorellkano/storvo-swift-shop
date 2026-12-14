@@ -82,6 +82,16 @@ const BankDetailsCard = ({ storeId, storeName, hasSubaccount, onSubaccountCreate
 
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
+      if (data?.mode === "test") {
+        toast({
+          title: "Test bank account connected",
+          description: "This connection is for Paystack testing. Live customer payments are still unavailable.",
+        });
+        return;
+      }
+      if (data?.mode !== "live" || !/^ACCT_[A-Za-z0-9]+$/.test(data.subaccount_code ?? "")) {
+        throw new Error("Live connection could not be confirmed. Refresh Store Settings to check its status.");
+      }
 
       const bankName = NIGERIAN_BANKS.find(b => b.code === bankCode)?.name || "Bank";
       setConnectedBank(bankName);
@@ -89,7 +99,7 @@ const BankDetailsCard = ({ storeId, storeName, hasSubaccount, onSubaccountCreate
 
       toast({
         title: "Bank account connected! ✅",
-        description: `${data.account_name || businessName} - ${bankName}. You'll now receive payments directly.`,
+        description: `${data.account_name || businessName} - ${bankName}. Live settlement account connected.`,
       });
     } catch (err: any) {
       toast({
