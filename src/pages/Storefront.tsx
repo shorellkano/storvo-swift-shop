@@ -759,6 +759,9 @@ setIsPro(proStatus === true);
           {personalLayout === "portfolio" || personalLayout === "personal-brand" ? (
             <PersonalWebsite layout={personalLayout} name={(serviceContent.founderEnabled && serviceContent.founderName) || store.name}
               template={store.storefront_config?.personalTemplate}
+              extraImages={Array.isArray(store.storefront_config?.personalPortraits) ? store.storefront_config.personalPortraits.filter((url: unknown): url is string => typeof url === "string" && /^https?:\/\//i.test(url)).slice(0, 3) : []}
+              rotatePortraits={store.storefront_config?.rotatePortraits === true}
+              showStorvoBranding={!isPro}
               role={serviceContent.founderEnabled ? serviceContent.founderRole : undefined}
               quote={serviceContent.founderEnabled ? serviceContent.founderQuote : undefined}
               profileUrl={serviceContent.founderEnabled ? serviceContent.founderProfileUrl : undefined}

@@ -1,3 +1,6 @@
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+
 function websiteLink(value?: string) {
   const input = value?.trim();
   if (!input || !/^(?:https?:\/\/|(?:[a-z0-9-]+\.)+[a-z]{2,}(?:[/?#]|$))/i.test(input) || /\s/.test(input)) return undefined;
@@ -21,6 +24,9 @@ type PersonalWebsiteProps = {
   introduction: string;
   bio: string;
   image?: string | null;
+  extraImages?: string[];
+  rotatePortraits?: boolean;
+  showStorvoBranding?: boolean;
   background?: string;
   accent?: string;
   work: { title: string; description?: string; imageUrl: string }[];
@@ -40,12 +46,27 @@ export default function PersonalWebsite({
   introduction,
   bio,
   image,
+  extraImages = [],
+  rotatePortraits = false,
+  showStorvoBranding = false,
   background,
   accent,
   work,
   email,
   whatsapp,
 }: PersonalWebsiteProps) {
+  const portraits = [...new Set([image, ...extraImages].filter((url): url is string => Boolean(url)))];
+  const count = portraits.length;
+  const [portraitIndex, setPortraitIndex] = useState(0);
+  const [playing, setPlaying] = useState(rotatePortraits);
+  const reducedMotion = useReducedMotion();
+  const activePortrait = portraits[portraitIndex % count];
+  useEffect(() => {
+    if (count < 2 || !playing || reducedMotion) return;
+    const timer = window.setInterval(() => setPortraitIndex((index) => (index + 1) % count), 4200);
+    return () => window.clearInterval(timer);
+  }, [count, playing, reducedMotion]);
+
   const portfolio = layout === "portfolio";
   const studio = !portfolio && template === "studio";
   const archive = portfolio && template === "archive";
@@ -64,7 +85,7 @@ export default function PersonalWebsite({
   const projects = hasWork && (
     <section id="personal-work" className="scroll-mt-24 border-t border-current/20 px-6 py-16 sm:px-12 lg:px-16">
       <h2 className="font-serif text-4xl tracking-tight sm:text-5xl">{portfolio ? "Selected work" : "Projects and ventures"}</h2>
-      <div className={archive ? "mt-10 grid gap-10" : "mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3"}>
+      <div className={archive ? "mt-10 grid gap-10" : "mt-10 grid gap-x-8 gap-y-12 grid-cols-2 lg:grid-cols-3"}>
         {work.map((item, index) => {
           const link = websiteLink(item.description);
           return (
@@ -72,7 +93,7 @@ export default function PersonalWebsite({
               <img src={item.imageUrl} alt="" loading="lazy"
                 className="aspect-[4/3] w-full bg-white object-contain" />
               <figcaption className="py-4">
-                <h3 className="font-serif text-3xl">{item.title}</h3>
+                <h3 className="break-words font-serif text-xl sm:text-3xl">{item.title}</h3>
                 {link ? (
                   <a href={link} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block underline underline-offset-4">Visit {item.title} <span aria-hidden="true">↗</span></a>
                 ) : item.description && <p className="mt-2 max-w-prose leading-relaxed">{item.description}</p>}
@@ -95,10 +116,10 @@ export default function PersonalWebsite({
             {contact && <a href="#personal-contact" className="hover:underline">Contact</a>}
           </div>
         </nav>
-        <header id="personal-home" className={studio ? "grid justify-items-center px-6 py-12 text-center sm:px-12 lg:py-20" : image
+        <header id="personal-home" className={studio ? "grid justify-items-center px-6 py-12 text-center sm:px-12 lg:py-20" : activePortrait
           ? "grid md:min-h-[40rem] " + (portfolio ? "md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]" : "md:grid-cols-2")
           : "px-6 py-16 sm:px-12 lg:px-16 lg:py-24"}>
-          <div className={studio ? "min-w-0 pt-8" : image ? "min-w-0 self-center px-6 py-12 sm:px-12 lg:px-16" : "min-w-0"}>
+          <div className={studio ? "min-w-0 pt-8" : activePortrait ? "min-w-0 self-center px-6 py-12 sm:px-12 lg:px-16" : "min-w-0"}>
             <span aria-hidden="true" className={"mb-6 block h-1 w-16 " + (studio ? "mx-auto" : "")} style={{ backgroundColor: accent || "#D93446" }} />
             <h1 className="break-words font-serif text-6xl leading-[0.98] tracking-[-0.055em] sm:text-8xl xl:text-9xl">{name}</h1>
             {role && <p className="mt-4 text-lg font-semibold">{role}</p>}
@@ -111,9 +132,32 @@ export default function PersonalWebsite({
               {hasWork && <a href="#personal-work" className="font-medium underline underline-offset-4">Explore my work</a>}
             </div>}
           </div>
-          {image && (
+          {activePortrait && (
             <figure className={studio ? "relative order-first m-0 aspect-square w-full max-w-[22rem] overflow-hidden rounded-full" : "relative order-first m-0 aspect-[4/5] overflow-hidden md:aspect-auto " + (portfolio ? "" : "md:order-last")}>
-              <img src={image} alt={name} fetchPriority="high" className="absolute inset-0 size-full object-cover object-[center_32%]" />
+              <AnimatePresence initial={false}>
+                <motion.img key={activePortrait} src={activePortrait} alt={name}
+                  initial={reducedMotion ? false : { opacity: 0, scale: 1.1 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: reducedMotion ? 0 : 0.85, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 size-full object-cover object-[center_32%]" />
+              </AnimatePresence>
+              {count > 1 && (
+                <div className="absolute inset-x-3 bottom-4 z-10 flex flex-wrap items-center justify-center gap-1">
+                  {portraits.map((url, index) => (
+                    <button key={url} type="button" aria-label={"Show portrait " + (index + 1)}
+                      aria-pressed={activePortrait === url}
+                      onClick={() => { setPlaying(false); setPortraitIndex(index); }}
+                      className={"grid size-10 place-items-center rounded-full bg-black/80 text-sm text-white " + (activePortrait === url ? "ring-2 ring-white" : "")}>
+                      {index + 1}
+                    </button>
+                  ))}
+                  {!reducedMotion && <button type="button" onClick={() => setPlaying((value) => !value)}
+                    className="ml-1 min-h-10 rounded-full bg-black/80 px-4 text-sm text-white">
+                    {playing ? "Pause" : "Play"}
+                  </button>}
+                </div>
+              )}
             </figure>
           )}
         </header>
@@ -130,11 +174,19 @@ export default function PersonalWebsite({
         )}
         {!portfolio && projects}
         {contact && (
-          <footer id="personal-contact" className="flex scroll-mt-24 flex-wrap items-center justify-between gap-6 border-t border-current/20 px-6 py-12 sm:px-12 lg:px-16">
+          <section id="personal-contact" className="flex scroll-mt-24 flex-wrap items-center justify-between gap-6 border-t border-current/20 px-6 py-12 sm:px-12 lg:px-16">
             <h2 className="font-serif text-4xl tracking-tight">Get in touch</h2>
             <a href={contact} className="break-all font-medium underline underline-offset-4">{email || "Message me on WhatsApp"}</a>
-          </footer>
+          </section>
         )}
+        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-current/20 px-6 py-8 text-sm sm:px-12 lg:px-16">
+          <a href="#personal-home" className="font-semibold hover:underline">{name}</a>
+          <div className="flex flex-wrap gap-4">
+            {profileLink && <a href={profileLink} target="_blank" rel="noopener noreferrer" className="hover:underline">{profileLabel || "Professional profile"}</a>}
+            {phone && <a href={"https://wa.me/" + phone} className="hover:underline">WhatsApp</a>}
+            {showStorvoBranding && <a href="https://app.storvo.co/" className="hover:underline">Built with Storvo</a>}
+          </div>
+        </footer>
       </div>
     </article>
   );
