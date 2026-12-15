@@ -140,7 +140,7 @@ export default function MerchantPageTracking({ storeId, slug, config }: {
   const { hostname, pathname, search, hash } = window.location;
   const isStoreHome = hostname === slug + ".storvo.co" && pathname === "/";
   const isPreviewHome = hostname.endsWith(".vercel.app") &&
-    import.meta.env.VITE_STORVO_TRACKING_PREVIEW_SLUG === slug &&
+    import.meta.env.VITE_STORVO_TRACKING_PREVIEW_SLUG?.trim() === slug &&
     pathname === "/store/" + slug;
   if ((!isStoreHome && !isPreviewHome) || search || hash) return null;
 
