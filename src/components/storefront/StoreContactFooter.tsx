@@ -95,7 +95,7 @@ const cleanSocialHandle = (
     .trim()
     .replace(/^@/, "")
     .replace(/^\/+|\/+$/g, "");
-const createSocialUrl = (
+export const createSocialUrl = (
   platform: SocialPlatform,
   rawValue: string,
 ) => {

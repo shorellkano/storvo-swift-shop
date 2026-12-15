@@ -1,3 +1,4 @@
+import { createSocialUrl } from "@/components/storefront/StoreContactFooter";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
@@ -12,7 +13,13 @@ function websiteLink(value?: string) {
   }
 }
 
+const socialPlatforms = [
+  ["instagram", "Instagram"], ["facebook", "Facebook"], ["tiktok", "TikTok"],
+  ["linkedin", "LinkedIn"], ["x", "X"], ["youtube", "YouTube"], ["snapchat", "Snapchat"],
+] as const;
+
 type PersonalWebsiteProps = {
+  socials?: Partial<Record<(typeof socialPlatforms)[number][0], string>>;
   layout: "portfolio" | "personal-brand";
   name: string;
   template?: string;
@@ -36,6 +43,7 @@ type PersonalWebsiteProps = {
 
 export default function PersonalWebsite({
   layout,
+  socials,
   name,
   template,
   role,
@@ -181,11 +189,17 @@ export default function PersonalWebsite({
         )}
         <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-current/20 px-6 py-8 text-sm sm:px-12 lg:px-16">
           <a href="#personal-home" className="font-semibold hover:underline">{name}</a>
-          <div className="flex flex-wrap gap-4">
+          <nav aria-label="Social and contact links" className="flex flex-wrap gap-4">
+            {socialPlatforms.map(([platform, label]) => {
+              const value = socials?.[platform];
+              if (!value) return null;
+              const url = websiteLink(createSocialUrl(platform, value));
+              return url && <a key={platform} href={url} target="_blank" rel="noopener noreferrer" className="hover:underline">{label}</a>;
+            })}
             {profileLink && <a href={profileLink} target="_blank" rel="noopener noreferrer" className="hover:underline">{profileLabel || "Professional profile"}</a>}
             {phone && <a href={"https://wa.me/" + phone} className="hover:underline">WhatsApp</a>}
             {showStorvoBranding && <a href="https://app.storvo.co/" className="hover:underline">Built with Storvo</a>}
-          </div>
+          </nav>
         </footer>
       </div>
     </article>

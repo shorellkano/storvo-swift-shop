@@ -304,7 +304,7 @@ const resolveServiceContent = (store: any) => {
       homepage.founderPhotoUrl,
       homepage.founderImageUrl,
     ) || null,
-    founderBio: firstString(founder.bio, homepage.founderBio),
+    founderBio: firstString(founder.biography, founder.bio, homepage.founderBio),
     founderQuote: firstString(founder.quote, homepage.founderQuote),
     founderProfileUrl: firstString(
       founder.profileUrl,
@@ -758,6 +758,15 @@ setIsPro(proStatus === true);
         <main className={personalLayout === "portfolio" || personalLayout === "personal-brand" ? undefined : "mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8"}>
           {personalLayout === "portfolio" || personalLayout === "personal-brand" ? (
             <PersonalWebsite layout={personalLayout} name={(serviceContent.founderEnabled && serviceContent.founderName) || store.name}
+              socials={{
+                instagram: firstString(store.instagram_handle, store.storefront_config?.identity?.instagram),
+                facebook: firstString(store.storefront_config?.identity?.facebook, store.storefront_config?.homepage?.facebook, store.facebook_handle),
+                tiktok: firstString(store.storefront_config?.identity?.tiktok, store.storefront_config?.homepage?.tiktok, store.tiktok_handle),
+                linkedin: firstString(store.storefront_config?.identity?.linkedin, store.storefront_config?.homepage?.linkedin, store.linkedin_handle),
+                x: firstString(store.storefront_config?.identity?.x, store.storefront_config?.homepage?.x, store.x_handle, store.twitter_handle),
+                youtube: firstString(store.storefront_config?.identity?.youtube, store.storefront_config?.homepage?.youtube, store.youtube_handle),
+                snapchat: firstString(store.storefront_config?.identity?.snapchat, store.storefront_config?.homepage?.snapchat, store.snapchat_handle),
+              }}
               template={store.storefront_config?.personalTemplate}
               extraImages={Array.isArray(store.storefront_config?.personalPortraits) ? store.storefront_config.personalPortraits.filter((url: unknown): url is string => typeof url === "string" && /^https?:\/\//i.test(url)).slice(0, 3) : []}
               rotatePortraits={store.storefront_config?.rotatePortraits === true}
