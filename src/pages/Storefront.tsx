@@ -756,8 +756,9 @@ setIsPro(proStatus === true);
         <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
           {personalLayout === "portfolio" || personalLayout === "personal-brand" ? (
             <PersonalWebsite layout={personalLayout} name={store.name}
-              headline={serviceContent.headline} introduction={serviceContent.introduction}
-              bio={serviceContent.aboutText} image={store.storefront_config?.homepage?.heroImageUrl}
+              introduction={firstString(store.storefront_config?.homepage?.heroDescription, store.storefront_config?.offering, store.description)}
+              bio={firstString(store.storefront_config?.homepage?.aboutText, store.storefront_config?.uniqueSellingPoint)}
+              image={firstString(store.storefront_config?.homepage?.heroImageUrl, serviceContent.founderPhotoUrl)}
               work={serviceContent.galleryItems} email={publicEmail} whatsapp={store.whatsapp_number} />
           ) : (
           <ServiceWebsite
