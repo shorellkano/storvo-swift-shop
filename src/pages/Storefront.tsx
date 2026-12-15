@@ -725,9 +725,11 @@ setIsPro(proStatus === true);
   };
 
   const personalLayout = store.storefront_config?.personalLayout;
+  const savedBackground = store.storefront_config?.websiteBackground;
+  const websiteBackground = typeof savedBackground === "string" && /^#[0-9a-f]{6}$/i.test(savedBackground) ? savedBackground : undefined;
   if (isServiceStore || personalLayout === "portfolio" || personalLayout === "personal-brand") {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-background" style={{ backgroundColor: websiteBackground }}>
         {!isOwner && slug && <MerchantPageTracking storeId={store.id} slug={slug} config={store.storefront_config?.marketingTracking} />}
         {isOwner && (
           <div className="sticky top-0 z-50 border-b border-border/60 bg-card/95 backdrop-blur-xl">
@@ -753,9 +755,10 @@ setIsPro(proStatus === true);
           </div>
         )}
 
-        <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+        <main className={personalLayout === "portfolio" || personalLayout === "personal-brand" ? undefined : "mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8"}>
           {personalLayout === "portfolio" || personalLayout === "personal-brand" ? (
             <PersonalWebsite layout={personalLayout} name={store.name}
+              background={websiteBackground} accent={accentColor}
               introduction={firstString(store.storefront_config?.homepage?.heroDescription, store.storefront_config?.offering, store.description)}
               bio={firstString(store.storefront_config?.homepage?.aboutText, store.storefront_config?.uniqueSellingPoint)}
               image={firstString(store.storefront_config?.homepage?.heroImageUrl, serviceContent.founderPhotoUrl)}
@@ -1054,7 +1057,7 @@ const filteredProducts = products.filter(
   },
 );
   return (
-  <div className="min-h-screen bg-background" style={retail ? { background: `linear-gradient(180deg, ${brandColor}0D, ${accentColor}08 65%, #ffffff)` } : undefined}>
+  <div className="min-h-screen bg-background" style={websiteBackground ? { backgroundColor: websiteBackground } : retail ? { background: `linear-gradient(180deg, ${brandColor}0D, ${accentColor}08 65%, #ffffff)` } : undefined}>
         {!isOwner && slug && <MerchantPageTracking storeId={store.id} slug={slug} config={store.storefront_config?.marketingTracking} />}
     <header className="sticky top-0 z-40 border-b border-border/60 bg-card/90 backdrop-blur-xl" style={(retail || isDigitalStore) ? {borderTop: `3px solid ${accentColor}`, color: brandColor} : undefined}>
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">

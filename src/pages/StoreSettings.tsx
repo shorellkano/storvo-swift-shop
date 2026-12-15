@@ -329,6 +329,7 @@ const StoreSettings = () => {
 
   const [facebook, setFacebook] =
     useState("");
+  const [websiteBackground, setWebsiteBackground] = useState("");
   const [personalLayout, setPersonalLayout] = useState<"portfolio" | "personal-brand" | null>(null);
   const [tracking, setTracking] = useState<TrackingSettings>({
     metaPixelId: "", ga4MeasurementId: "", googleAdsConversionId: "", googleAdsConversionLabel: "",
@@ -378,6 +379,7 @@ const [logoUrl, setLogoUrl] =
         ? store.storefront_config
         : {};
 
+    setWebsiteBackground(typeof config.websiteBackground === "string" && /^#[0-9a-f]{6}$/i.test(config.websiteBackground) ? config.websiteBackground : "");
     setPersonalLayout(config.personalLayout === "portfolio" || config.personalLayout === "personal-brand" ? config.personalLayout : null);
     const savedTracking = config.marketingTracking;
     setTracking(Object.fromEntries(trackingFields.map(({ key }) => [
@@ -1699,6 +1701,7 @@ setPaymentMode(
       const nextStorefrontConfig = {
         ...previousConfig,
         marketingTracking: cleanTracking,
+        websiteBackground: websiteBackground || null,
         ...(personalLayout ? { personalLayout } : {}),
         ...(homepage.storefrontType==="product"?{fulfilment:serializeFulfilment(fulfilment)}:{}),
         publicContact: {
@@ -2180,11 +2183,12 @@ payment: {
                   <CardContent className="space-y-5">
                     {(homepage.storefrontType === "service" || homepage.storefrontType === "product") && (
                       <div className="space-y-3 rounded-xl border border-border p-4">
-                        <Label htmlFor="websiteHeroImage">{homepage.storefrontType === "product" ? "Store banner (optional)" : "Website hero image"}</Label>
+                        <Label htmlFor="websiteHeroImage">{personalLayout ? "Featured portrait" : homepage.storefrontType === "product" ? "Store banner (optional)" : "Website hero image"}</Label>
                         <p className="text-sm text-muted-foreground">{homepage.storefrontType === "product" ? "Upload one image for all devices. JPG, PNG or WebP, up to 8 MB. Keep the subject near the centre." : "Choose a photo that represents your business. Recommended 1600 × 1200 pixels, JPG, PNG or WebP, up to 8 MB."}</p>
                         {(homepage.heroImageUrl || (homepage.storefrontType === "product" && homepage.mobileHeroImageUrl)) && (
                           <img src={homepage.heroImageUrl || homepage.mobileHeroImageUrl} alt="Website hero preview" className="aspect-[4/3] w-full max-w-lg rounded-xl border object-cover" />
                         )}
+                        {personalLayout && <p className="text-sm text-muted-foreground">Use a vertical portrait with your face near the centre. It fills the first screen on mobile.</p>}
                         <Input id="websiteHeroImage" type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingHero || saving} onChange={(event) => handleHeroUpload(event)} />
                         {uploadingHero && <p className="text-sm text-muted-foreground">Uploading image…</p>}
                         {(homepage.heroImageUrl || (homepage.storefrontType === "product" && homepage.mobileHeroImageUrl)) && (
@@ -3392,6 +3396,16 @@ payment: {
     </button>
   </CardContent>
 </Card>
+                <Card className="shadow-card">
+                  <CardHeader><CardTitle>Website background</CardTitle></CardHeader>
+                  <CardContent className="flex flex-wrap items-center gap-4">
+                    <Label htmlFor="website-background">Page colour</Label>
+                    <input id="website-background" type="color" className="h-10 w-14"
+                      value={websiteBackground || (personalLayout === "personal-brand" ? "#102653" : personalLayout === "portfolio" ? "#e8edf7" : "#ffffff")}
+                      onChange={(event) => setWebsiteBackground(event.target.value)} />
+                    <Button type="button" variant="outline" onClick={() => setWebsiteBackground("")}>Use template colour</Button>
+                  </CardContent>
+                </Card>
                 {personalLayout && (
                   <Card className="shadow-card">
                     <CardHeader>

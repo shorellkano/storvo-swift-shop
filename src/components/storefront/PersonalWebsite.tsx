@@ -4,6 +4,8 @@ type PersonalWebsiteProps = {
   introduction: string;
   bio: string;
   image?: string | null;
+  background?: string;
+  accent?: string;
   work: { title: string; description?: string; imageUrl: string }[];
   email?: string | null;
   whatsapp?: string | null;
@@ -15,11 +17,20 @@ export default function PersonalWebsite({
   introduction,
   bio,
   image,
+  background,
+  accent,
   work,
   email,
   whatsapp,
 }: PersonalWebsiteProps) {
   const portfolio = layout === "portfolio";
+  const surface = background || (portfolio ? "#E8EDF7" : "#102653");
+  const channels = [1, 3, 5].map((index) => {
+    const channel = Number.parseInt(surface.slice(index, index + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+  const ink = luminance > 0.179 ? "#000000" : "#FFFFFF";
   const phone = whatsapp?.replace(/\D/g, "");
   const contact = email ? "mailto:" + email : phone ? "https://wa.me/" + phone : undefined;
   const paragraphs = introduction.split(/\n+/).map((line) => line.trim()).filter(Boolean);
@@ -43,7 +54,7 @@ export default function PersonalWebsite({
   );
 
   return (
-    <article className={portfolio ? "bg-[#f7f4ee] text-[#24211f]" : "bg-[#151619] text-[#f9f3e9]"}>
+    <article style={{ backgroundColor: surface, color: ink }}>
       <div className="mx-auto max-w-[90rem]">
         <nav aria-label="Personal website" className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-b border-current/20 px-6 py-5 sm:px-12 lg:px-16">
           <a href="#personal-home" className="font-semibold tracking-tight hover:underline">{name}</a>
@@ -54,19 +65,24 @@ export default function PersonalWebsite({
           </div>
         </nav>
         <header id="personal-home" className={image
-          ? "grid items-end gap-10 px-6 py-14 sm:px-12 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:px-16 lg:py-20"
+          ? "grid md:min-h-[40rem] " + (portfolio ? "md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]" : "md:grid-cols-2")
           : "px-6 py-16 sm:px-12 lg:px-16 lg:py-24"}>
-          <div className="min-w-0">
+          <div className={image ? "min-w-0 self-center px-6 py-12 sm:px-12 lg:px-16" : "min-w-0"}>
+            <span aria-hidden="true" className="mb-6 block h-1 w-16" style={{ backgroundColor: accent || "#D93446" }} />
             <h1 className="break-words font-serif text-6xl leading-[0.98] tracking-[-0.055em] sm:text-8xl xl:text-9xl">{name}</h1>
             {paragraphs.map((paragraph, index) => (
               <p key={index} className="mt-5 max-w-[58ch] text-base leading-relaxed sm:text-lg">{paragraph}</p>
             ))}
             {(hasWork || contact) && <div className="mt-8 flex flex-wrap items-center gap-6">
-              {contact && <a href="#personal-contact" className="inline-flex min-h-12 items-center bg-[#dfbea0] px-6 font-semibold text-[#201911] hover:bg-[#efd3b8]">Get in touch <span aria-hidden="true" className="ml-3">↗</span></a>}
+              {contact && <a href="#personal-contact" className="inline-flex min-h-12 items-center border border-current px-6 font-semibold hover:underline">Get in touch <span aria-hidden="true" className="ml-3">↗</span></a>}
               {hasWork && <a href="#personal-work" className="font-medium underline underline-offset-4">Explore my work</a>}
             </div>}
           </div>
-          {image && <img src={image} alt="" className="aspect-[4/5] w-full max-w-xl object-cover" />}
+          {image && (
+            <figure className={"relative order-first m-0 aspect-[4/5] overflow-hidden md:aspect-auto " + (portfolio ? "" : "md:order-last")}>
+              <img src={image} alt={name} fetchPriority="high" className="absolute inset-0 size-full object-cover object-[center_32%]" />
+            </figure>
+          )}
         </header>
         {portfolio && projects}
         {bio && (
