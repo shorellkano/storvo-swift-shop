@@ -229,6 +229,15 @@ const cleanText = (value: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
+const trackingFields = [
+  { key: "metaPixelId", label: "Meta Pixel ID", placeholder: "123456789012345", pattern: /^\d{5,25}$/ },
+  { key: "ga4MeasurementId", label: "GA4 Measurement ID", placeholder: "G-XXXXXXXXXX", pattern: /^G-[A-Z0-9]{4,20}$/ },
+  { key: "googleAdsConversionId", label: "Google Ads conversion ID", placeholder: "AW-123456789", pattern: /^AW-\d{5,20}$/ },
+  { key: "googleAdsConversionLabel", label: "Google Ads conversion label", placeholder: "Your conversion label", pattern: /^[A-Za-z0-9_-]{1,100}$/ },
+] as const;
+
+type TrackingSettings = Record<(typeof trackingFields)[number]["key"], string>;
+
 const StoreSettings = () => {
   const { toast } = useToast();
 
@@ -320,6 +329,9 @@ const StoreSettings = () => {
 
   const [facebook, setFacebook] =
     useState("");
+  const [tracking, setTracking] = useState<TrackingSettings>({
+    metaPixelId: "", ga4MeasurementId: "", googleAdsConversionId: "", googleAdsConversionLabel: "",
+  });
   const [businessEmail, setBusinessEmail] = useState("");
   const [businessPhone, setBusinessPhone] = useState("");
   const [businessAddress, setBusinessAddress] = useState("");
@@ -364,6 +376,11 @@ const [logoUrl, setLogoUrl] =
         "object"
         ? store.storefront_config
         : {};
+
+    const savedTracking = config.marketingTracking;
+    setTracking(Object.fromEntries(trackingFields.map(({ key }) => [
+      key, typeof savedTracking?.[key] === "string" ? savedTracking[key] : "",
+    ])) as TrackingSettings);
 
     const configuredType = [config.businessModel, config.business_model, config.storefrontType, config.homepage?.storefrontType, config.storefront?.type, config.storefront?.mode, config.fulfilmentType].find((value) => value === "product" || value === "digital" || value === "service");
     const inferredType: StorefrontType = configuredType || (config.industryKey === "services" ? "service" : "product");
@@ -1477,6 +1494,17 @@ setPaymentMode(
       if(error){toast({title:"Check fulfilment settings",description:error,variant:"destructive"});return;}
     }
 
+    const cleanTracking = Object.fromEntries(trackingFields.map(({ key }) => [key, tracking[key].trim()])) as TrackingSettings;
+    const invalidTracking = trackingFields.find(({ key, pattern }) => cleanTracking[key] && !pattern.test(cleanTracking[key]));
+    if (invalidTracking || Boolean(cleanTracking.googleAdsConversionId) !== Boolean(cleanTracking.googleAdsConversionLabel)) {
+      toast({
+        title: "Check marketing tracking settings",
+        description: invalidTracking ? `Check the format of ${invalidTracking.label}.` : "Enter both the Google Ads conversion ID and label.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     if (businessEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(businessEmail.trim())) {
       toast({ title: "Invalid business email", description: "Please enter a valid public business email address.", variant: "destructive" });
       return;
@@ -1668,6 +1696,7 @@ setPaymentMode(
 
       const nextStorefrontConfig = {
         ...previousConfig,
+        marketingTracking: cleanTracking,
         ...(homepage.storefrontType==="product"?{fulfilment:serializeFulfilment(fulfilment)}:{}),
         publicContact: {
           ...(previousConfig.publicContact || {}),
@@ -3360,6 +3389,27 @@ payment: {
     </button>
   </CardContent>
 </Card>
+                <Card className="shadow-card">
+                  <CardHeader>
+                    <CardTitle>Marketing &amp; Tracking</CardTitle>
+                    <CardDescription>Enter IDs from your own analytics and ad accounts. Leave unused fields blank.</CardDescription>
+                  </CardHeader>
+                  <CardContent className="grid gap-4 sm:grid-cols-2">
+                    {trackingFields.map(({ key, label, placeholder }) => (
+                      <div className="space-y-2" key={key}>
+                        <label htmlFor={key} className="text-sm font-medium">{label}</label>
+                        <Input
+                          id={key}
+                          value={tracking[key]}
+                          onChange={(event) => setTracking((current) => ({ ...current, [key]: event.target.value }))}
+                          placeholder={placeholder}
+                          autoComplete="off"
+                          maxLength={100}
+                        />
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
                 <BankDetailsCard
                   storeId={store.id}
                   storeName={store.name}
