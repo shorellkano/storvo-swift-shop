@@ -757,10 +757,15 @@ setIsPro(proStatus === true);
 
         <main className={personalLayout === "portfolio" || personalLayout === "personal-brand" ? undefined : "mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8"}>
           {personalLayout === "portfolio" || personalLayout === "personal-brand" ? (
-            <PersonalWebsite layout={personalLayout} name={store.name}
+            <PersonalWebsite layout={personalLayout} name={(serviceContent.founderEnabled && serviceContent.founderName) || store.name}
+              template={store.storefront_config?.personalTemplate}
+              role={serviceContent.founderEnabled ? serviceContent.founderRole : undefined}
+              quote={serviceContent.founderEnabled ? serviceContent.founderQuote : undefined}
+              profileUrl={serviceContent.founderEnabled ? serviceContent.founderProfileUrl : undefined}
+              headline={firstString(store.storefront_config?.homepage?.heroHeadline)}
               background={websiteBackground} accent={accentColor}
               introduction={firstString(store.storefront_config?.homepage?.heroDescription, store.storefront_config?.offering, store.description)}
-              bio={firstString(store.storefront_config?.homepage?.aboutText, store.storefront_config?.uniqueSellingPoint)}
+              bio={firstString(serviceContent.founderEnabled ? serviceContent.founderBio : "", store.storefront_config?.homepage?.aboutText, store.storefront_config?.uniqueSellingPoint)}
               image={firstString(store.storefront_config?.homepage?.heroImageUrl, serviceContent.founderPhotoUrl)}
               work={serviceContent.galleryItems} email={publicEmail} whatsapp={store.whatsapp_number} />
           ) : (

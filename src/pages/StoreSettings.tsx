@@ -330,6 +330,7 @@ const StoreSettings = () => {
   const [facebook, setFacebook] =
     useState("");
   const [websiteBackground, setWebsiteBackground] = useState("");
+  const [personalTemplate, setPersonalTemplate] = useState("classic");
   const [personalLayout, setPersonalLayout] = useState<"portfolio" | "personal-brand" | null>(null);
   const [tracking, setTracking] = useState<TrackingSettings>({
     metaPixelId: "", ga4MeasurementId: "", googleAdsConversionId: "", googleAdsConversionLabel: "",
@@ -380,6 +381,7 @@ const [logoUrl, setLogoUrl] =
         : {};
 
     setWebsiteBackground(typeof config.websiteBackground === "string" && /^#[0-9a-f]{6}$/i.test(config.websiteBackground) ? config.websiteBackground : "");
+    setPersonalTemplate(config.personalTemplate === "studio" || config.personalTemplate === "archive" ? config.personalTemplate : "classic");
     setPersonalLayout(config.personalLayout === "portfolio" || config.personalLayout === "personal-brand" ? config.personalLayout : null);
     const savedTracking = config.marketingTracking;
     setTracking(Object.fromEntries(trackingFields.map(({ key }) => [
@@ -1702,7 +1704,7 @@ setPaymentMode(
         ...previousConfig,
         marketingTracking: cleanTracking,
         websiteBackground: websiteBackground || null,
-        ...(personalLayout ? { personalLayout } : {}),
+        ...(personalLayout ? { personalLayout, personalTemplate } : {}),
         ...(homepage.storefrontType==="product"?{fulfilment:serializeFulfilment(fulfilment)}:{}),
         publicContact: {
           ...(previousConfig.publicContact || {}),
@@ -2162,7 +2164,7 @@ payment: {
                   <CardContent>
                     <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/30 p-4">
                       <BriefcaseBusiness className="h-5 w-5 shrink-0 text-primary" />
-                      <div><p className="font-semibold">{homepage.storefrontType === "service" ? "Service business" : homepage.storefrontType === "digital" ? "Digital products" : "Physical products"}</p><p className="text-sm text-muted-foreground">Your dashboard and website are configured for this business model.</p></div>
+                      <div><p className="font-semibold">{personalLayout ? "Personal website" : homepage.storefrontType === "service" ? "Service business" : homepage.storefrontType === "digital" ? "Digital products" : "Physical products"}</p><p className="text-sm text-muted-foreground">Your dashboard and website are configured for this business model.</p></div>
                     </div>
                   </CardContent>
                 </Card>
@@ -3295,6 +3297,7 @@ payment: {
                     setShowUpgrade(true)
                   }
                 />
+{!personalLayout && (
 <Card className="shadow-card">
   <CardHeader>
     <CardTitle className="text-lg">
@@ -3396,6 +3399,7 @@ payment: {
     </button>
   </CardContent>
 </Card>
+)}
                 <Card className="shadow-card">
                   <CardHeader><CardTitle>Website background</CardTitle></CardHeader>
                   <CardContent className="flex flex-wrap items-center gap-4">
@@ -3415,10 +3419,27 @@ payment: {
                     <CardContent className="space-y-2">
                       <Label htmlFor="personal-layout">Layout</Label>
                       <select id="personal-layout" className="block rounded-md border bg-background p-2" value={personalLayout}
-                        onChange={(event) => setPersonalLayout(event.target.value === "portfolio" ? "portfolio" : "personal-brand")}>
+                        onChange={(event) => { setPersonalLayout(event.target.value === "portfolio" ? "portfolio" : "personal-brand"); setPersonalTemplate("classic"); }}>
                         <option value="portfolio">Portfolio</option>
                         <option value="personal-brand">Personal Brand</option>
                       </select>
+                      <fieldset className="pt-3">
+                        <legend className="text-sm font-semibold">Template</legend>
+                        <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                          {(personalLayout === "portfolio"
+                            ? [{ value: "classic", title: "Gallery", detail: "Portrait and a grid of selected projects.", colour: "#E8EDF7" }, { value: "archive", title: "Archive", detail: "A dark, wide-format list with room for project stories.", colour: "#262B28" }]
+                            : [{ value: "classic", title: "Editorial", detail: "A full-height portrait alongside your introduction.", colour: "#102653" }, { value: "studio", title: "Studio", detail: "A centred portrait and warm, colourful composition.", colour: "#E6A472" }]
+                          ).map((option) => (
+                            <button key={option.value} type="button" aria-pressed={personalTemplate === option.value}
+                              className={"rounded-xl border p-4 text-left " + (personalTemplate === option.value ? "border-primary bg-primary/5" : "border-border")}
+                              onClick={() => setPersonalTemplate(option.value)}>
+                              <span aria-hidden="true" className="mb-3 block h-2 w-10 rounded-full" style={{ backgroundColor: option.colour }} />
+                              <span className="block font-semibold">{option.title}</span>
+                              <span className="mt-1 block text-sm text-muted-foreground">{option.detail}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </fieldset>
                     </CardContent>
                   </Card>
                 )}
@@ -3443,6 +3464,7 @@ payment: {
                     ))}
                   </CardContent>
                 </Card>
+                {!personalLayout && (
                 <BankDetailsCard
                   storeId={store.id}
                   storeName={store.name}
@@ -3465,6 +3487,7 @@ payment: {
                     )
                   }
                 />
+                )}
 
                 <div className="flex flex-col-reverse gap-3 pb-8 sm:flex-row sm:justify-end">
                   <Button
