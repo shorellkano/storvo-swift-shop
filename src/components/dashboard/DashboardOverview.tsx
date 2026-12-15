@@ -150,6 +150,9 @@ const DashboardOverview = ({
         null,
     );
 
+  const personalLayout = store?.storefront_config?.personalLayout;
+  const isPersonal = personalLayout === "personal-brand" || personalLayout === "portfolio";
+
   const businessModel =
     resolveBusinessModel(
       store,
@@ -164,6 +167,7 @@ const DashboardOverview = ({
     "service";
 const storefrontUrl = (() => {
   if (
+    (isPersonal && window.location.hostname.endsWith(".vercel.app")) ||
     window.location.hostname ===
       "localhost" ||
     window.location.hostname ===
@@ -208,7 +212,7 @@ const storefrontUrl = (() => {
       : "Customers";
 
   const businessTypeLabel =
-    isService
+    isPersonal ? (personalLayout === "portfolio" ? "Portfolio" : "Personal Brand") : isService
       ? "Service Business"
       : isDigital
         ? "Digital Business"
@@ -718,6 +722,10 @@ const fetchStats =
 
   const handleAddItem =
   () => {
+    if (isPersonal) {
+      navigate("/dashboard/settings");
+      return;
+    }
     if (isService) {
       navigate(
         "/dashboard/services",
@@ -933,7 +941,7 @@ const fetchStats =
           >
             <BriefcaseBusiness className="mr-2 h-4 w-4" />
 
-{isService
+{isPersonal ? "Edit website" : isService
   ? "Manage Services"
   : `Add ${itemSingular}`}
           </Button>
@@ -977,7 +985,7 @@ const fetchStats =
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {statCards.map(
+          {(isPersonal ? statCards.filter((stat) => stat.label === "Visitors") : statCards).map(
             (
               stat,
             ) => (
@@ -1012,6 +1020,7 @@ const fetchStats =
         </div>
       </div>
 
+      {!isPersonal && (<>
       {/*
        * 7 DAY ACTIVITY
        */}
@@ -1139,6 +1148,7 @@ const fetchStats =
         )}
       </div>
 
+      </>)}
       {/*
        * RECENT ACTIVITY
        */}
