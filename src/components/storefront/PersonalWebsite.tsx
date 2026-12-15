@@ -72,7 +72,7 @@ export default function PersonalWebsite({
   const [portraitIndex, setPortraitIndex] = useState(0);
   const [playing, setPlaying] = useState(rotatePortraits);
   const reducedMotion = useReducedMotion();
-  const activePortrait = portraits[portraitIndex % count];
+  const activePortrait = count ? portraits[portraitIndex % count] : undefined;
   useEffect(() => {
     if (count < 2 || !playing || reducedMotion) return;
     const timer = window.setInterval(() => setPortraitIndex((index) => (index + 1) % count), 4200);
@@ -120,9 +120,9 @@ export default function PersonalWebsite({
   );
 
   return (
-    <article style={{ backgroundColor: surface, color: ink }}>
+    <article style={{ backgroundColor: surface, color: ink, backgroundImage: "radial-gradient(ellipse at top right, color-mix(in srgb, " + ink + " 11%, transparent), transparent 55%)" }}>
       <div className="mx-auto max-w-[90rem]">
-        <nav aria-label="Personal website" className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-b border-current/20 px-6 py-5 sm:px-12 lg:px-16">
+        <nav aria-label="Personal website" className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 px-6 py-5 sm:px-12 lg:px-16">
           <a href="#personal-home" className="font-semibold tracking-tight hover:underline">{name}</a>
           <div className="flex flex-wrap gap-5 text-sm">
             {showProfile && <a href="#personal-about" className="hover:underline">About</a>}
@@ -131,11 +131,11 @@ export default function PersonalWebsite({
           </div>
         </nav>
         <header id="personal-home" className={studio ? "grid justify-items-center px-6 py-12 text-center sm:px-12 lg:py-20" : activePortrait
-          ? "grid md:min-h-[40rem] " + (portfolio ? "md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]" : "md:grid-cols-2")
+          ? "grid items-center gap-7 px-6 pb-12 pt-4 sm:px-12 md:min-h-[36rem] lg:px-16 lg:pb-20 lg:pt-10 " + (portfolio ? "md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]" : "md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]")
           : "px-6 py-16 sm:px-12 lg:px-16 lg:py-24"}>
-          <div className={studio ? "min-w-0 pt-8" : activePortrait ? "min-w-0 self-center px-6 py-12 sm:px-12 lg:px-16" : "min-w-0"}>
+          <div className={studio ? "min-w-0 pt-8" : activePortrait ? "min-w-0 self-center md:py-8 md:pr-7" : "min-w-0"}>
             <span aria-hidden="true" className={"mb-6 block h-1 w-16 " + (studio ? "mx-auto" : "")} style={{ backgroundColor: accent || "#D93446" }} />
-            <h1 className="break-words font-serif text-6xl leading-[0.98] tracking-[-0.055em] sm:text-8xl xl:text-9xl">{name}</h1>
+            <h1 className="break-words font-serif text-[clamp(3.1rem,7vw,7.5rem)] leading-[0.94] tracking-[-0.065em]">{name}</h1>
             {role && <p className="mt-4 text-lg font-semibold">{role}</p>}
             {headline && headline !== name && headline !== role && <p className="mt-4 text-xl font-medium">{headline}</p>}
             {paragraphs.map((paragraph, index) => (
@@ -147,14 +147,14 @@ export default function PersonalWebsite({
             </div>}
           </div>
           {activePortrait && (
-            <figure className={studio ? "relative order-first m-0 aspect-square w-full max-w-[22rem] overflow-hidden rounded-full" : "relative order-first m-0 aspect-[4/5] overflow-hidden md:aspect-auto " + (portfolio ? "" : "md:order-last")}>
-              <AnimatePresence initial={false}>
+            <figure className={studio ? "relative order-first m-0 aspect-square w-full max-w-[22rem] overflow-hidden rounded-full" : "isolate relative order-first m-0 aspect-[5/4] w-full overflow-hidden rounded-t-[32%] rounded-b-lg bg-black/15 md:aspect-[4/5] " + (portfolio ? "" : "md:order-last")}>
+              <AnimatePresence initial={!reducedMotion}>
                 <motion.img key={activePortrait} src={activePortrait} alt={name}
-                  initial={reducedMotion ? false : { opacity: 0, scale: 1.1 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: reducedMotion ? 0 : 0.85, ease: [0.22, 1, 0.36, 1] }}
-                  className="absolute inset-0 size-full object-cover object-[center_32%]" />
+                  initial={reducedMotion ? false : { opacity: count === 1 ? 1 : 0, scale: 1.075, y: "2%" }}
+                  animate={{ opacity: 1, scale: 1, y: "0%" }}
+                  exit={{ opacity: 0, zIndex: 0 }}
+                  transition={{ opacity: { duration: reducedMotion ? 0 : 0.75 }, scale: { duration: reducedMotion ? 0 : count === 1 ? 2.2 : 1.2 }, y: { duration: reducedMotion ? 0 : 1 }, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 z-[1] size-full object-cover object-top" />
               </AnimatePresence>
               {count > 1 && (
                 <div className="absolute inset-x-3 bottom-4 z-10 flex flex-wrap items-center justify-center gap-1">
