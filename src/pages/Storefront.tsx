@@ -1,3 +1,4 @@
+import PersonalWebsite from "@/components/storefront/PersonalWebsite";
 import { useEffect, useState } from "react";
 import MerchantPageTracking from "@/components/storefront/MerchantPageTracking";
 import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
@@ -723,7 +724,8 @@ setIsPro(proStatus === true);
     );
   };
 
-  if (isServiceStore) {
+  const personalLayout = store.storefront_config?.personalLayout;
+  if (isServiceStore || personalLayout === "portfolio" || personalLayout === "personal-brand") {
     return (
       <div className="min-h-screen bg-background">
         {!isOwner && slug && <MerchantPageTracking storeId={store.id} slug={slug} config={store.storefront_config?.marketingTracking} />}
@@ -752,6 +754,12 @@ setIsPro(proStatus === true);
         )}
 
         <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+          {personalLayout === "portfolio" || personalLayout === "personal-brand" ? (
+            <PersonalWebsite layout={personalLayout} name={store.name}
+              headline={serviceContent.headline} introduction={serviceContent.introduction}
+              bio={serviceContent.aboutText} image={store.storefront_config?.homepage?.heroImageUrl}
+              work={serviceContent.galleryItems} email={publicEmail} whatsapp={store.whatsapp_number} />
+          ) : (
           <ServiceWebsite
             storeName={store.name}
             storeSlug={store.slug}
@@ -819,6 +827,7 @@ setIsPro(proStatus === true);
             }
             onGalleryImageClick={(item) => setSelectedGalleryItem(item)}
           />
+          )}
         </main>
 
         {selectedGalleryItem && (

@@ -329,6 +329,7 @@ const StoreSettings = () => {
 
   const [facebook, setFacebook] =
     useState("");
+  const [personalLayout, setPersonalLayout] = useState<"portfolio" | "personal-brand" | null>(null);
   const [tracking, setTracking] = useState<TrackingSettings>({
     metaPixelId: "", ga4MeasurementId: "", googleAdsConversionId: "", googleAdsConversionLabel: "",
   });
@@ -377,6 +378,7 @@ const [logoUrl, setLogoUrl] =
         ? store.storefront_config
         : {};
 
+    setPersonalLayout(config.personalLayout === "portfolio" || config.personalLayout === "personal-brand" ? config.personalLayout : null);
     const savedTracking = config.marketingTracking;
     setTracking(Object.fromEntries(trackingFields.map(({ key }) => [
       key, typeof savedTracking?.[key] === "string" ? savedTracking[key] : "",
@@ -1697,6 +1699,7 @@ setPaymentMode(
       const nextStorefrontConfig = {
         ...previousConfig,
         marketingTracking: cleanTracking,
+        ...(personalLayout ? { personalLayout } : {}),
         ...(homepage.storefrontType==="product"?{fulfilment:serializeFulfilment(fulfilment)}:{}),
         publicContact: {
           ...(previousConfig.publicContact || {}),
@@ -3389,6 +3392,22 @@ payment: {
     </button>
   </CardContent>
 </Card>
+                {personalLayout && (
+                  <Card className="shadow-card">
+                    <CardHeader>
+                      <CardTitle>Personal website</CardTitle>
+                      <CardDescription>Use Homepage Content to edit your introduction and Gallery to add examples of your work.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-2">
+                      <Label htmlFor="personal-layout">Layout</Label>
+                      <select id="personal-layout" className="block rounded-md border bg-background p-2" value={personalLayout}
+                        onChange={(event) => setPersonalLayout(event.target.value === "portfolio" ? "portfolio" : "personal-brand")}>
+                        <option value="portfolio">Portfolio</option>
+                        <option value="personal-brand">Personal Brand</option>
+                      </select>
+                    </CardContent>
+                  </Card>
+                )}
                 <Card className="shadow-card">
                   <CardHeader>
                     <CardTitle>Marketing &amp; Tracking</CardTitle>

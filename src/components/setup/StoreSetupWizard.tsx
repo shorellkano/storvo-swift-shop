@@ -79,6 +79,7 @@ type StoreIdentity = {
 
 type SetupAnswers = {
   businessModel: BusinessModel;
+  personalLayout?: "portfolio" | "personal-brand";
   category: string;
   offering: string;
   targetAudience: string;
@@ -2495,6 +2496,7 @@ const StoreSetupWizard = () => {
         const storedAnswers: SetupAnswers =
           {
             businessModel,
+            personalLayout: config.personalLayout === "portfolio" || config.personalLayout === "personal-brand" ? config.personalLayout : undefined,
             category,
             offering:
               cleanText(
@@ -3336,6 +3338,7 @@ if (!cleanText(identity.slug)) {
       finalContent: GeneratedContent,
     ) => ({
       ...(existingStore?.storefront_config || {}),
+      personalLayout: answers.personalLayout ?? null,
       homepage: {
         ...(existingStore?.storefront_config?.homepage || {}),
         storefrontType: answers.businessModel,
@@ -4224,7 +4227,7 @@ setExistingStore(
             key={model.value}
             selected={
               answers.businessModel ===
-              model.value
+              model.value && !answers.personalLayout
             }
             title={model.title}
             description={
@@ -4241,6 +4244,7 @@ setExistingStore(
                 ...current,
                 businessModel:
                   model.value,
+                      personalLayout: undefined,
                 category:
                   firstCategory,
                 primaryAction:
@@ -4260,9 +4264,27 @@ setExistingStore(
           />
         ))}
       </div>
+        <div className="mt-5">
+          <p className="mb-3 font-semibold">Personal website</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <SelectionCard title="Portfolio" description="Show selected work and invite enquiries." icon={BriefcaseBusiness} selected={answers.personalLayout === "portfolio"} onClick={() => selectPersonalLayout("portfolio")} />
+            <SelectionCard title="Personal Brand" description="Introduce yourself and show what you do." icon={BriefcaseBusiness} selected={answers.personalLayout === "personal-brand"} onClick={() => selectPersonalLayout("personal-brand")} />
+          </div>
+        </div>
     </div>
   </div>
 );
+
+  const selectPersonalLayout = (personalLayout: NonNullable<SetupAnswers["personalLayout"]>) => {
+    setAnswers((current) => ({
+      ...current,
+      businessModel: "service",
+      personalLayout,
+      category: categoryOptions.service[0].value,
+      primaryAction: "Get in touch",
+      secondaryAction: "View my work",
+    }));
+  };
 
   const renderBusinessModel =
     () => (
@@ -4282,7 +4304,7 @@ setExistingStore(
                 }
                 selected={
                   answers.businessModel ===
-                  model.value
+                  model.value && !answers.personalLayout
                 }
                 title={
                   model.title
@@ -4306,6 +4328,7 @@ setExistingStore(
                       ...current,
                       businessModel:
                         model.value,
+                      personalLayout: undefined,
                       category:
                         firstCategory,
                       primaryAction:
@@ -4327,6 +4350,13 @@ setExistingStore(
               />
             ),
           )}
+        </div>
+        <div className="mt-5">
+          <p className="mb-3 font-semibold">Personal website</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <SelectionCard title="Portfolio" description="Show selected work and invite enquiries." icon={BriefcaseBusiness} selected={answers.personalLayout === "portfolio"} onClick={() => selectPersonalLayout("portfolio")} />
+            <SelectionCard title="Personal Brand" description="Introduce yourself and show what you do." icon={BriefcaseBusiness} selected={answers.personalLayout === "personal-brand"} onClick={() => selectPersonalLayout("personal-brand")} />
+          </div>
         </div>
       </div>
     );
