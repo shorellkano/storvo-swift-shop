@@ -332,6 +332,9 @@ const DashboardSidebar = ({
   const visibleMenuItems =
     menuItems.filter(
       (item) => {
+        if (isPersonal && ["/dashboard/services", "/dashboard/enquiries", "/dashboard/customers", "/dashboard/offers"].includes(item.url)) {
+          return false;
+        }
         if (
           item.ownerOnly &&
           role !== "owner"
