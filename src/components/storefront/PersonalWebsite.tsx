@@ -30,6 +30,8 @@ type PersonalWebsiteProps = {
   headline?: string;
   introduction: string;
   bio: string;
+  profileHeading?: string;
+  profileImage?: string | null;
   image?: string | null;
   extraImages?: string[];
   rotatePortraits?: boolean;
@@ -53,6 +55,8 @@ export default function PersonalWebsite({
   headline,
   introduction,
   bio,
+  profileHeading,
+  profileImage,
   image,
   extraImages = [],
   rotatePortraits = false,
@@ -80,6 +84,8 @@ export default function PersonalWebsite({
   const archive = portfolio && template === "archive";
   const surface = background || (studio ? "#E6A472" : archive ? "#262B28" : portfolio ? "#E8EDF7" : "#102653");
   const profileLink = websiteLink(profileUrl);
+  const showProfile = Boolean(bio || profileImage || profileHeading || quote || profileLink);
+  const profileDestination = profileLink ? new URL(profileLink) : undefined;
   const channels = [1, 3, 5].map((index) => {
     const channel = Number.parseInt(surface.slice(index, index + 2), 16) / 255;
     return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
@@ -119,7 +125,7 @@ export default function PersonalWebsite({
         <nav aria-label="Personal website" className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-b border-current/20 px-6 py-5 sm:px-12 lg:px-16">
           <a href="#personal-home" className="font-semibold tracking-tight hover:underline">{name}</a>
           <div className="flex flex-wrap gap-5 text-sm">
-            {bio && <a href="#personal-about" className="hover:underline">About</a>}
+            {showProfile && <a href="#personal-about" className="hover:underline">About</a>}
             {hasWork && <a href="#personal-work" className="hover:underline">Work</a>}
             {contact && <a href="#personal-contact" className="hover:underline">Contact</a>}
           </div>
@@ -170,11 +176,12 @@ export default function PersonalWebsite({
           )}
         </header>
         {portfolio && projects}
-        {bio && (
-          <section id="personal-about" className="grid scroll-mt-24 gap-6 border-t border-current/20 px-6 py-16 sm:px-12 md:grid-cols-[1fr_2fr] lg:px-16">
-            <h2 className="font-serif text-4xl tracking-tight sm:text-5xl">About</h2>
-            <div>
-              <p className="max-w-prose whitespace-pre-line text-lg leading-relaxed">{bio}</p>
+        {showProfile && (
+          <section id="personal-about" className="grid scroll-mt-24 gap-8 border-t border-current/20 px-6 py-16 sm:px-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] md:items-center lg:px-16">
+            {profileImage && <img src={profileImage} alt={name} loading="lazy" className="aspect-[4/5] w-full max-w-sm object-cover object-top" />}
+            <div className={profileImage ? undefined : "md:col-span-2"}>
+              <h2 className="font-serif text-4xl tracking-tight sm:text-5xl">{profileHeading || "About"}</h2>
+              {bio && <p className="mt-6 max-w-prose whitespace-pre-line text-lg leading-relaxed">{bio}</p>}
               {quote && <blockquote className="mt-8 border-l-2 pl-5 font-serif text-2xl">{quote}</blockquote>}
               {profileLink && <a href={profileLink} target="_blank" rel="noopener noreferrer" className="mt-6 inline-block underline underline-offset-4">{profileLabel || "Professional profile"}</a>}
             </div>
@@ -194,9 +201,13 @@ export default function PersonalWebsite({
               const value = socials?.[platform];
               if (!value) return null;
               const url = websiteLink(createSocialUrl(platform, value));
-              return url && <a key={platform} href={url} target="_blank" rel="noopener noreferrer" className="hover:underline">{label}</a>;
+              if (!url) return null;
+              const destination = new URL(url);
+              if (profileDestination &&
+                destination.hostname.replace(/^www\./, "") === profileDestination.hostname.replace(/^www\./, "") &&
+                destination.pathname.replace(/\/$/, "") === profileDestination.pathname.replace(/\/$/, "")) return null;
+              return <a key={platform} href={url} target="_blank" rel="noopener noreferrer" className="hover:underline">{label}</a>;
             })}
-            {profileLink && <a href={profileLink} target="_blank" rel="noopener noreferrer" className="hover:underline">{profileLabel || "Professional profile"}</a>}
             {phone && <a href={"https://wa.me/" + phone} className="hover:underline">WhatsApp</a>}
             {showStorvoBranding && <a href="https://app.storvo.co/" className="hover:underline">Built with Storvo</a>}
           </nav>

@@ -292,6 +292,7 @@ const resolveServiceContent = (store: any) => {
         false,
     ),
     founderSectionTitle: firstString(
+      founder.sectionLabel,
       founder.sectionTitle,
       homepage.founderSectionTitle,
       "Meet the founder",
@@ -774,11 +775,14 @@ setIsPro(proStatus === true);
               role={serviceContent.founderEnabled ? serviceContent.founderRole : undefined}
               quote={serviceContent.founderEnabled ? serviceContent.founderQuote : undefined}
               profileUrl={serviceContent.founderEnabled ? serviceContent.founderProfileUrl : undefined}
+              profileLabel={serviceContent.founderButtonText}
+              profileHeading={serviceContent.founderEnabled ? serviceContent.founderSectionTitle : undefined}
+              profileImage={serviceContent.founderEnabled ? serviceContent.founderPhotoUrl : undefined}
               headline={firstString(store.storefront_config?.homepage?.heroHeadline)}
               background={websiteBackground} accent={accentColor}
               introduction={firstString(store.storefront_config?.homepage?.heroDescription, store.storefront_config?.offering, store.description)}
               bio={firstString(serviceContent.founderEnabled ? serviceContent.founderBio : "", store.storefront_config?.homepage?.aboutText, store.storefront_config?.uniqueSellingPoint)}
-              image={firstString(store.storefront_config?.homepage?.heroImageUrl, serviceContent.founderPhotoUrl)}
+              image={firstString(store.storefront_config?.homepage?.heroImageUrl)}
               work={serviceContent.galleryItems} email={publicEmail} whatsapp={store.whatsapp_number} />
           ) : (
           <ServiceWebsite
