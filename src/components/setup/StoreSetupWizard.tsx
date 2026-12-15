@@ -5492,7 +5492,7 @@ setExistingStore(
               }
 
               window.open(
-                `/${slug}`,
+                `/store/${slug}`,
                 "_blank",
                 "noopener,noreferrer",
               );
