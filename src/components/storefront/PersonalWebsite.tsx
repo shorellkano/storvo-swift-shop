@@ -1,6 +1,6 @@
 import { createSocialUrl } from "@/components/storefront/StoreContactFooter";
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 function websiteLink(value?: string) {
   const input = value?.trim();
@@ -73,6 +73,13 @@ export default function PersonalWebsite({
   const [playing, setPlaying] = useState(rotatePortraits);
   const reducedMotion = useReducedMotion();
   const activePortrait = count ? portraits[portraitIndex % count] : undefined;
+  const nextPortrait = count > 1 ? portraits[(portraitIndex + 1) % count] : undefined;
+  useEffect(() => {
+    if (!nextPortrait || !playing || reducedMotion) return;
+    const preload = new Image();
+    preload.src = nextPortrait;
+  }, [nextPortrait, playing, reducedMotion]);
+
   useEffect(() => {
     if (count < 2 || !playing || reducedMotion) return;
     const timer = window.setInterval(() => setPortraitIndex((index) => (index + 1) % count), 4200);
@@ -131,7 +138,7 @@ export default function PersonalWebsite({
           </div>
         </nav>
         <header id="personal-home" className={studio ? "grid justify-items-center px-6 py-12 text-center sm:px-12 lg:py-20" : activePortrait
-          ? "grid items-center gap-7 px-6 pb-12 pt-4 sm:px-12 md:min-h-[36rem] lg:px-16 lg:pb-20 lg:pt-10 " + (portfolio ? "md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]" : "md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]")
+          ? "grid items-center gap-5 px-6 pb-12 pt-4 sm:gap-7 sm:px-12 md:min-h-[36rem] lg:px-16 lg:pb-20 lg:pt-10 " + (portfolio ? "md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]" : "md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]")
           : "px-6 py-16 sm:px-12 lg:px-16 lg:py-24"}>
           <div className={studio ? "min-w-0 pt-8" : activePortrait ? "min-w-0 self-center md:py-8 md:pr-7" : "min-w-0"}>
             <span aria-hidden="true" className={"mb-6 block h-1 w-16 " + (studio ? "mx-auto" : "")} style={{ backgroundColor: accent || "#D93446" }} />
@@ -148,16 +155,16 @@ export default function PersonalWebsite({
           </div>
           {activePortrait && (
             <figure className={studio ? "relative order-first m-0 aspect-square w-full max-w-[22rem] overflow-hidden rounded-full" : "isolate relative order-first m-0 aspect-[5/4] w-full overflow-hidden rounded-t-[32%] rounded-b-lg bg-black/15 md:aspect-[4/5] " + (portfolio ? "" : "md:order-last")}>
-              <AnimatePresence initial={!reducedMotion}>
-                <motion.img key={activePortrait} src={activePortrait} alt={name}
-                  initial={reducedMotion ? false : { opacity: count === 1 ? 1 : 0, scale: 1.075, y: "2%" }}
-                  animate={{ opacity: 1, scale: 1, y: "0%" }}
-                  exit={{ opacity: 0, zIndex: 0 }}
-                  transition={{ opacity: { duration: reducedMotion ? 0 : 0.75 }, scale: { duration: reducedMotion ? 0 : count === 1 ? 2.2 : 1.2 }, y: { duration: reducedMotion ? 0 : 1 }, ease: [0.22, 1, 0.36, 1] }}
-                  className="absolute inset-0 z-[1] size-full object-cover object-top" />
-              </AnimatePresence>
+              <motion.img key={activePortrait} src={activePortrait} alt={name}
+                initial={reducedMotion ? false : { opacity: 0.85, scale: 1.065 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{
+                  opacity: { duration: reducedMotion ? 0 : 0.35 },
+                  scale: { duration: reducedMotion ? 0 : count === 1 ? 2.2 : 1.2, ease: [0.22, 1, 0.36, 1] },
+                }}
+                className="absolute inset-0 size-full object-cover object-top" />
               {count > 1 && (
-                <div className="absolute inset-x-3 bottom-4 z-10 flex flex-wrap items-center justify-center gap-1">
+                <div className="absolute inset-x-3 bottom-3 z-10 flex flex-wrap items-center justify-center gap-1 sm:bottom-4">
                   {portraits.map((url, index) => (
                     <button key={url} type="button" aria-label={"Show portrait " + (index + 1)}
                       aria-pressed={activePortrait === url}
