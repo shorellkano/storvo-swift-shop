@@ -123,6 +123,9 @@ const DashboardSidebar = ({
       store?.id || null,
     );
 
+  const personalLayout = store?.storefront_config?.personalLayout;
+  const isPersonal = personalLayout === "personal-brand" || personalLayout === "portfolio";
+
   const businessModel =
     resolveBusinessModel(
       store,
@@ -329,6 +332,9 @@ const DashboardSidebar = ({
   const visibleMenuItems =
     menuItems.filter(
       (item) => {
+        if (isPersonal && ["/dashboard/services", "/dashboard/enquiries", "/dashboard/customers", "/dashboard/offers"].includes(item.url)) {
+          return false;
+        }
         if (
           item.ownerOnly &&
           role !== "owner"
@@ -390,7 +396,7 @@ const DashboardSidebar = ({
             store && (
               <div className="mx-4 mb-2 rounded-xl bg-accent p-3">
                 <p className="text-xs font-medium text-muted-foreground">
-                  Your store
+                  {isPersonal ? "Your website" : "Your store"}
                 </p>
 
                 <p className="text-sm font-semibold text-foreground truncate">
@@ -411,7 +417,7 @@ const DashboardSidebar = ({
                     variant="outline"
                     className="text-[10px] capitalize"
                   >
-                    {isService
+                    {isPersonal ? (personalLayout === "portfolio" ? "Portfolio" : "Personal Brand") : isService
                       ? "Service business"
                       : isDigital
                         ? "Digital business"

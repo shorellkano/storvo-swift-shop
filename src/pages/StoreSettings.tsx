@@ -329,6 +329,13 @@ const StoreSettings = () => {
 
   const [facebook, setFacebook] =
     useState("");
+  const [websiteBackground, setWebsiteBackground] = useState("");
+  const [personalAbout, setPersonalAbout] = useState("");
+  const [personalMilestones, setPersonalMilestones] = useState("");
+  const [personalPortraits, setPersonalPortraits] = useState<string[]>([]);
+  const [rotatePortraits, setRotatePortraits] = useState(false);
+  const [personalTemplate, setPersonalTemplate] = useState("classic");
+  const [personalLayout, setPersonalLayout] = useState<"portfolio" | "personal-brand" | null>(null);
   const [tracking, setTracking] = useState<TrackingSettings>({
     metaPixelId: "", ga4MeasurementId: "", googleAdsConversionId: "", googleAdsConversionLabel: "",
   });
@@ -377,6 +384,13 @@ const [logoUrl, setLogoUrl] =
         ? store.storefront_config
         : {};
 
+    setWebsiteBackground(typeof config.websiteBackground === "string" && /^#[0-9a-f]{6}$/i.test(config.websiteBackground) ? config.websiteBackground : "");
+    setPersonalPortraits(Array.isArray(config.personalPortraits) ? config.personalPortraits.filter((url: unknown): url is string => typeof url === "string" && /^https?:\/\//i.test(url)).slice(0, 3) : []);
+    setRotatePortraits(config.rotatePortraits === true);
+    setPersonalAbout(typeof config.personalAbout === "string" ? config.personalAbout : "");
+    setPersonalMilestones(Array.isArray(config.personalMilestones) ? config.personalMilestones.filter((entry: unknown) => typeof entry === "string").slice(0, 12).join("\n") : "");
+    setPersonalTemplate(config.personalTemplate === "studio" || config.personalTemplate === "archive" ? config.personalTemplate : "classic");
+    setPersonalLayout(config.personalLayout === "portfolio" || config.personalLayout === "personal-brand" ? config.personalLayout : null);
     const savedTracking = config.marketingTracking;
     setTracking(Object.fromEntries(trackingFields.map(({ key }) => [
       key, typeof savedTracking?.[key] === "string" ? savedTracking[key] : "",
@@ -970,10 +984,10 @@ setPaymentMode(
     galleryInputRef.current?.click();
   };
 
-  const handleHeroUpload = async (event: ChangeEvent<HTMLInputElement>, field: "heroImageUrl" | "mobileHeroImageUrl" = "heroImageUrl") => {
+  const handleHeroUpload = async (event: ChangeEvent<HTMLInputElement>, field: "heroImageUrl" | "mobileHeroImageUrl" | "personalPortrait" = "heroImageUrl") => {
     const file = event.target.files?.[0];
     event.target.value = "";
-    if (!file || !store || saving || uploadingHero) return;
+    if (!file || !store || saving || uploadingHero || (field === "personalPortrait" && personalPortraits.length >= 3)) return;
     const extension = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" } as Record<string, string>)[file.type];
     if (!extension || file.size > MAX_GALLERY_FILE_SIZE) {
       toast({ title: "Invalid hero image", description: "Choose a JPG, PNG or WebP image up to 8 MB.", variant: "destructive" });
@@ -988,7 +1002,8 @@ setPaymentMode(
       const { error } = await bucket.upload(storagePath, file, { upsert: false, contentType: file.type, cacheControl: "3600" });
       if (error) throw error;
       const { data: { publicUrl } } = bucket.getPublicUrl(storagePath);
-      updateHomepage(field, publicUrl);
+      if (field === "personalPortrait") setPersonalPortraits((current) => [...current, publicUrl].slice(0, 3));
+      else updateHomepage(field, publicUrl);
       if (homepage.storefrontType === "product" && field === "heroImageUrl") updateHomepage("mobileHeroImageUrl", "");
       toast({ title: "Hero image uploaded", description: "Save your settings to publish the new image." });
     } catch (error: any) {
@@ -1697,6 +1712,12 @@ setPaymentMode(
       const nextStorefrontConfig = {
         ...previousConfig,
         marketingTracking: cleanTracking,
+        websiteBackground: websiteBackground || null,
+        ...(personalLayout ? {
+          personalLayout, personalTemplate, personalPortraits, rotatePortraits,
+          personalAbout: personalAbout.trim().slice(0, 6000),
+          personalMilestones: personalMilestones.split(/\r?\n/).map((entry) => entry.trim()).filter(Boolean).slice(0, 12),
+        } : {}),
         ...(homepage.storefrontType==="product"?{fulfilment:serializeFulfilment(fulfilment)}:{}),
         publicContact: {
           ...(previousConfig.publicContact || {}),
@@ -2156,11 +2177,56 @@ payment: {
                   <CardContent>
                     <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/30 p-4">
                       <BriefcaseBusiness className="h-5 w-5 shrink-0 text-primary" />
-                      <div><p className="font-semibold">{homepage.storefrontType === "service" ? "Service business" : homepage.storefrontType === "digital" ? "Digital products" : "Physical products"}</p><p className="text-sm text-muted-foreground">Your dashboard and website are configured for this business model.</p></div>
+                      <div><p className="font-semibold">{personalLayout ? "Personal website" : homepage.storefrontType === "service" ? "Service business" : homepage.storefrontType === "digital" ? "Digital products" : "Physical products"}</p><p className="text-sm text-muted-foreground">Your dashboard and website are configured for this business model.</p></div>
                     </div>
                   </CardContent>
                 </Card>
 
+                {personalLayout && (
+                  <Card className="shadow-card">
+                    <CardHeader>
+                      <CardTitle>Website templates</CardTitle>
+                      <CardDescription>Choose a layout and template, then save settings to apply it to your website.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-2">
+                      <Label htmlFor="personal-layout">Layout</Label>
+                      <select id="personal-layout" className="block rounded-md border bg-background p-2" value={personalLayout}
+                        onChange={(event) => { setPersonalLayout(event.target.value === "portfolio" ? "portfolio" : "personal-brand"); setPersonalTemplate("classic"); }}>
+                        <option value="portfolio">Portfolio</option>
+                        <option value="personal-brand">Personal Brand</option>
+                      </select>
+                      <fieldset className="pt-3">
+                        <legend className="text-sm font-semibold">Template</legend>
+                        <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                          {(personalLayout === "portfolio"
+                            ? [{ value: "classic", title: "Gallery", detail: "Portrait and a grid of selected projects.", colour: "#E8EDF7" }, { value: "archive", title: "Archive", detail: "A dark, wide-format list with room for project stories.", colour: "#262B28" }]
+                            : [{ value: "classic", title: "Editorial", detail: "A full-height portrait alongside your introduction.", colour: "#102653" }, { value: "studio", title: "Studio", detail: "A centred portrait and warm, colourful composition.", colour: "#E6A472" }]
+                          ).map((option) => (
+                            <button key={option.value} type="button" aria-pressed={personalTemplate === option.value}
+                              className={"rounded-xl border p-4 text-left " + (personalTemplate === option.value ? "border-primary bg-primary/5" : "border-border")}
+                              onClick={() => setPersonalTemplate(option.value)}>
+                              <span aria-hidden="true" className="mb-3 block h-2 w-10 rounded-full" style={{ backgroundColor: option.colour }} />
+                              <span className="block font-semibold">{option.title}</span>
+                              <span className="mt-1 block text-sm text-muted-foreground">{option.detail}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </fieldset>
+                      <div className="space-y-2 pt-4">
+                        <Label htmlFor="personal-about-page">About Me page</Label>
+                        <p className="text-sm text-muted-foreground">Add a longer bio to publish a separate About Me view.</p>
+                        <Textarea id="personal-about-page" value={personalAbout} maxLength={6000} rows={6}
+                          onChange={(event) => setPersonalAbout(event.target.value)} />
+                      </div>
+                      <div className="space-y-2 pt-4">
+                        <Label htmlFor="personal-milestones">Milestones</Label>
+                        <p className="text-sm text-muted-foreground">Enter up to 12 milestones, one per line, in the order you want them displayed. You can include a year or date.</p>
+                        <Textarea id="personal-milestones" value={personalMilestones} maxLength={4000} rows={4}
+                          onChange={(event) => setPersonalMilestones(event.target.value)} />
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
                 <Card className="shadow-card">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-lg">
@@ -2177,13 +2243,36 @@ payment: {
                   <CardContent className="space-y-5">
                     {(homepage.storefrontType === "service" || homepage.storefrontType === "product") && (
                       <div className="space-y-3 rounded-xl border border-border p-4">
-                        <Label htmlFor="websiteHeroImage">{homepage.storefrontType === "product" ? "Store banner (optional)" : "Website hero image"}</Label>
+                        <Label htmlFor="websiteHeroImage">{personalLayout ? "Featured portrait" : homepage.storefrontType === "product" ? "Store banner (optional)" : "Website hero image"}</Label>
                         <p className="text-sm text-muted-foreground">{homepage.storefrontType === "product" ? "Upload one image for all devices. JPG, PNG or WebP, up to 8 MB. Keep the subject near the centre." : "Choose a photo that represents your business. Recommended 1600 × 1200 pixels, JPG, PNG or WebP, up to 8 MB."}</p>
                         {(homepage.heroImageUrl || (homepage.storefrontType === "product" && homepage.mobileHeroImageUrl)) && (
                           <img src={homepage.heroImageUrl || homepage.mobileHeroImageUrl} alt="Website hero preview" className="aspect-[4/3] w-full max-w-lg rounded-xl border object-cover" />
                         )}
+                        {personalLayout && <p className="text-sm text-muted-foreground">Use a vertical portrait with your face near the centre. It fills the first screen on mobile.</p>}
                         <Input id="websiteHeroImage" type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingHero || saving} onChange={(event) => handleHeroUpload(event)} />
                         {uploadingHero && <p className="text-sm text-muted-foreground">Uploading image…</p>}
+                        {personalLayout && (
+                          <div className="space-y-3 border-t pt-4">
+                            <Label htmlFor="extra-portrait">Additional portraits ({personalPortraits.length}/3)</Label>
+                            <div className="flex flex-wrap gap-3">
+                              {personalPortraits.map((url, index) => (
+                                <div key={url} className="w-24">
+                                  <img src={url} alt={"Portrait " + (index + 2)} className="aspect-square w-full rounded object-cover" />
+                                  <Button type="button" variant="ghost" size="sm" disabled={saving}
+                                    onClick={() => setPersonalPortraits((current) => current.filter((value) => value !== url))}>Remove</Button>
+                                </div>
+                              ))}
+                            </div>
+                            <Input id="extra-portrait" type="file" accept="image/jpeg,image/png,image/webp"
+                              disabled={uploadingHero || saving || personalPortraits.length >= 3}
+                              onChange={(event) => handleHeroUpload(event, "personalPortrait")} />
+                            <label className="flex items-center gap-2 text-sm">
+                              <input type="checkbox" checked={rotatePortraits}
+                                onChange={(event) => setRotatePortraits(event.target.checked)} />
+                              Automatically rotate portraits
+                            </label>
+                          </div>
+                        )}
                         {(homepage.heroImageUrl || (homepage.storefrontType === "product" && homepage.mobileHeroImageUrl)) && (
                           <Button type="button" variant="outline" disabled={uploadingHero || saving} onClick={() => { updateHomepage("heroImageUrl", ""); if (homepage.storefrontType === "product") updateHomepage("mobileHeroImageUrl", ""); }}>Remove hero image</Button>
                         )}
@@ -3288,6 +3377,7 @@ payment: {
                     setShowUpgrade(true)
                   }
                 />
+{!personalLayout && (
 <Card className="shadow-card">
   <CardHeader>
     <CardTitle className="text-lg">
@@ -3389,6 +3479,18 @@ payment: {
     </button>
   </CardContent>
 </Card>
+)}
+                <Card className="shadow-card">
+                  <CardHeader><CardTitle>Website background</CardTitle></CardHeader>
+                  <CardContent className="flex flex-wrap items-center gap-4">
+                    <Label htmlFor="website-background">Page colour</Label>
+                    <input id="website-background" type="color" className="h-10 w-14"
+                      value={websiteBackground || (personalLayout === "personal-brand" ? "#102653" : personalLayout === "portfolio" ? "#e8edf7" : "#ffffff")}
+                      onChange={(event) => setWebsiteBackground(event.target.value)} />
+                    <Button type="button" variant="outline" onClick={() => setWebsiteBackground("")}>Use template colour</Button>
+                  </CardContent>
+                </Card>
+
                 <Card className="shadow-card">
                   <CardHeader>
                     <CardTitle>Marketing &amp; Tracking</CardTitle>
@@ -3410,6 +3512,7 @@ payment: {
                     ))}
                   </CardContent>
                 </Card>
+                {!personalLayout && (
                 <BankDetailsCard
                   storeId={store.id}
                   storeName={store.name}
@@ -3432,6 +3535,7 @@ payment: {
                     )
                   }
                 />
+                )}
 
                 <div className="flex flex-col-reverse gap-3 pb-8 sm:flex-row sm:justify-end">
                   <Button

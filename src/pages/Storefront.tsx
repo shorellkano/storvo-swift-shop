@@ -1,3 +1,4 @@
+import PersonalWebsite from "@/components/storefront/PersonalWebsite";
 import { useEffect, useState } from "react";
 import MerchantPageTracking from "@/components/storefront/MerchantPageTracking";
 import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
@@ -291,6 +292,7 @@ const resolveServiceContent = (store: any) => {
         false,
     ),
     founderSectionTitle: firstString(
+      founder.sectionLabel,
       founder.sectionTitle,
       homepage.founderSectionTitle,
       "Meet the founder",
@@ -303,7 +305,7 @@ const resolveServiceContent = (store: any) => {
       homepage.founderPhotoUrl,
       homepage.founderImageUrl,
     ) || null,
-    founderBio: firstString(founder.bio, homepage.founderBio),
+    founderBio: firstString(founder.biography, founder.bio, homepage.founderBio),
     founderQuote: firstString(founder.quote, homepage.founderQuote),
     founderProfileUrl: firstString(
       founder.profileUrl,
@@ -723,9 +725,12 @@ setIsPro(proStatus === true);
     );
   };
 
-  if (isServiceStore) {
+  const personalLayout = store.storefront_config?.personalLayout;
+  const savedBackground = store.storefront_config?.websiteBackground;
+  const websiteBackground = typeof savedBackground === "string" && /^#[0-9a-f]{6}$/i.test(savedBackground) ? savedBackground : undefined;
+  if (isServiceStore || personalLayout === "portfolio" || personalLayout === "personal-brand") {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-background" style={{ backgroundColor: websiteBackground }}>
         {!isOwner && slug && <MerchantPageTracking storeId={store.id} slug={slug} config={store.storefront_config?.marketingTracking} />}
         {isOwner && (
           <div className="sticky top-0 z-50 border-b border-border/60 bg-card/95 backdrop-blur-xl">
@@ -751,7 +756,41 @@ setIsPro(proStatus === true);
           </div>
         )}
 
-        <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+        <main className={personalLayout === "portfolio" || personalLayout === "personal-brand" ? undefined : "mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8"}>
+          {personalLayout === "portfolio" || personalLayout === "personal-brand" ? (
+            <PersonalWebsite layout={personalLayout} name={(serviceContent.founderEnabled && serviceContent.founderName) || store.name}
+              socials={{
+                instagram: firstString(store.instagram_handle, store.storefront_config?.identity?.instagram),
+                facebook: firstString(store.storefront_config?.identity?.facebook, store.storefront_config?.homepage?.facebook, store.facebook_handle),
+                tiktok: firstString(store.storefront_config?.identity?.tiktok, store.storefront_config?.homepage?.tiktok, store.tiktok_handle),
+                linkedin: firstString(store.storefront_config?.identity?.linkedin, store.storefront_config?.homepage?.linkedin, store.linkedin_handle),
+                x: firstString(store.storefront_config?.identity?.x, store.storefront_config?.homepage?.x, store.x_handle, store.twitter_handle),
+                youtube: firstString(store.storefront_config?.identity?.youtube, store.storefront_config?.homepage?.youtube, store.youtube_handle),
+                snapchat: firstString(store.storefront_config?.identity?.snapchat, store.storefront_config?.homepage?.snapchat, store.snapchat_handle),
+              }}
+              logo={store.logo_url}
+              aboutPage={new URLSearchParams(location.search).get("page") === "about"}
+              aboutText={firstString(store.storefront_config?.personalAbout)}
+              milestones={Array.isArray(store.storefront_config?.personalMilestones)
+                ? store.storefront_config.personalMilestones.filter((entry: unknown): entry is string => typeof entry === "string" && Boolean(entry.trim())).slice(0, 12)
+                : []}
+              template={store.storefront_config?.personalTemplate}
+              extraImages={Array.isArray(store.storefront_config?.personalPortraits) ? store.storefront_config.personalPortraits.filter((url: unknown): url is string => typeof url === "string" && /^https?:\/\//i.test(url)).slice(0, 3) : []}
+              rotatePortraits={store.storefront_config?.rotatePortraits === true}
+              showStorvoBranding={!isPro}
+              role={serviceContent.founderEnabled ? serviceContent.founderRole : undefined}
+              quote={serviceContent.founderEnabled ? serviceContent.founderQuote : undefined}
+              profileUrl={serviceContent.founderEnabled ? serviceContent.founderProfileUrl : undefined}
+              profileLabel={serviceContent.founderButtonText}
+              profileHeading={serviceContent.founderEnabled ? serviceContent.founderSectionTitle : undefined}
+              profileImage={serviceContent.founderEnabled ? serviceContent.founderPhotoUrl : undefined}
+              headline={firstString(store.storefront_config?.homepage?.heroHeadline)}
+              background={websiteBackground} accent={accentColor}
+              introduction={firstString(store.storefront_config?.homepage?.heroDescription, store.storefront_config?.offering, store.description)}
+              bio={firstString(serviceContent.founderEnabled ? serviceContent.founderBio : "", store.storefront_config?.homepage?.aboutText, store.storefront_config?.uniqueSellingPoint)}
+              image={firstString(store.storefront_config?.homepage?.heroImageUrl)}
+              work={serviceContent.galleryItems} email={publicEmail} whatsapp={store.whatsapp_number} />
+          ) : (
           <ServiceWebsite
             storeName={store.name}
             storeSlug={store.slug}
@@ -819,6 +858,7 @@ setIsPro(proStatus === true);
             }
             onGalleryImageClick={(item) => setSelectedGalleryItem(item)}
           />
+          )}
         </main>
 
         {selectedGalleryItem && (
@@ -1044,7 +1084,7 @@ const filteredProducts = products.filter(
   },
 );
   return (
-  <div className="min-h-screen bg-background" style={retail ? { background: `linear-gradient(180deg, ${brandColor}0D, ${accentColor}08 65%, #ffffff)` } : undefined}>
+  <div className="min-h-screen bg-background" style={websiteBackground ? { backgroundColor: websiteBackground } : retail ? { background: `linear-gradient(180deg, ${brandColor}0D, ${accentColor}08 65%, #ffffff)` } : undefined}>
         {!isOwner && slug && <MerchantPageTracking storeId={store.id} slug={slug} config={store.storefront_config?.marketingTracking} />}
     <header className="sticky top-0 z-40 border-b border-border/60 bg-card/90 backdrop-blur-xl" style={(retail || isDigitalStore) ? {borderTop: `3px solid ${accentColor}`, color: brandColor} : undefined}>
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">

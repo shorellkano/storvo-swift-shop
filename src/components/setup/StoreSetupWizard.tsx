@@ -79,6 +79,7 @@ type StoreIdentity = {
 
 type SetupAnswers = {
   businessModel: BusinessModel;
+  personalLayout?: "portfolio" | "personal-brand";
   category: string;
   offering: string;
   targetAudience: string;
@@ -2495,6 +2496,7 @@ const StoreSetupWizard = () => {
         const storedAnswers: SetupAnswers =
           {
             businessModel,
+            personalLayout: config.personalLayout === "portfolio" || config.personalLayout === "personal-brand" ? config.personalLayout : undefined,
             category,
             offering:
               cleanText(
@@ -3204,7 +3206,7 @@ if (!cleanText(identity.slug)) {
         )
       ) {
         toast.error(
-          "Tell us who your ideal customers are.",
+          answers.personalLayout ? "Tell us who you’d like to reach." : "Tell us who your ideal customers are.",
         );
 
         return false;
@@ -3216,7 +3218,7 @@ if (!cleanText(identity.slug)) {
         )
       ) {
         toast.error(
-          "Tell us what makes your business different.",
+          answers.personalLayout ? "Add a project, achievement, or relevant experience." : "Tell us what makes your business different.",
         );
 
         return false;
@@ -3336,6 +3338,7 @@ if (!cleanText(identity.slug)) {
       finalContent: GeneratedContent,
     ) => ({
       ...(existingStore?.storefront_config || {}),
+      personalLayout: answers.personalLayout ?? null,
       homepage: {
         ...(existingStore?.storefront_config?.homepage || {}),
         storefrontType: answers.businessModel,
@@ -4224,7 +4227,7 @@ setExistingStore(
             key={model.value}
             selected={
               answers.businessModel ===
-              model.value
+              model.value && !answers.personalLayout
             }
             title={model.title}
             description={
@@ -4241,6 +4244,7 @@ setExistingStore(
                 ...current,
                 businessModel:
                   model.value,
+                      personalLayout: undefined,
                 category:
                   firstCategory,
                 primaryAction:
@@ -4260,9 +4264,27 @@ setExistingStore(
           />
         ))}
       </div>
+        <div className="mt-5">
+          <p className="mb-3 font-semibold">Personal website</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <SelectionCard title="Portfolio" description="Show selected work and invite enquiries." icon={BriefcaseBusiness} selected={answers.personalLayout === "portfolio"} onClick={() => selectPersonalLayout("portfolio")} />
+            <SelectionCard title="Personal Brand" description="Introduce yourself and show what you do." icon={BriefcaseBusiness} selected={answers.personalLayout === "personal-brand"} onClick={() => selectPersonalLayout("personal-brand")} />
+          </div>
+        </div>
     </div>
   </div>
 );
+
+  const selectPersonalLayout = (personalLayout: NonNullable<SetupAnswers["personalLayout"]>) => {
+    setAnswers((current) => ({
+      ...current,
+      businessModel: "service",
+      personalLayout,
+      category: categoryOptions.service[0].value,
+      primaryAction: "Get in touch",
+      secondaryAction: "View my work",
+    }));
+  };
 
   const renderBusinessModel =
     () => (
@@ -4282,7 +4304,7 @@ setExistingStore(
                 }
                 selected={
                   answers.businessModel ===
-                  model.value
+                  model.value && !answers.personalLayout
                 }
                 title={
                   model.title
@@ -4306,6 +4328,7 @@ setExistingStore(
                       ...current,
                       businessModel:
                         model.value,
+                      personalLayout: undefined,
                       category:
                         firstCategory,
                       primaryAction:
@@ -4327,6 +4350,13 @@ setExistingStore(
               />
             ),
           )}
+        </div>
+        <div className="mt-5">
+          <p className="mb-3 font-semibold">Personal website</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <SelectionCard title="Portfolio" description="Show selected work and invite enquiries." icon={BriefcaseBusiness} selected={answers.personalLayout === "portfolio"} onClick={() => selectPersonalLayout("portfolio")} />
+            <SelectionCard title="Personal Brand" description="Introduce yourself and show what you do." icon={BriefcaseBusiness} selected={answers.personalLayout === "personal-brand"} onClick={() => selectPersonalLayout("personal-brand")} />
+          </div>
         </div>
       </div>
     );
@@ -4505,6 +4535,10 @@ setExistingStore(
   );
 };
 
+  const personalAudience = answers.personalLayout === "portfolio"
+    ? ["Hiring managers", "Potential clients", "Creative collaborators", "Industry peers"]
+    : ["Potential clients", "Business partners", "Event organisers", "Media and podcast hosts", "Industry peers"];
+
  const renderAudience = () => {
   const currentAudienceItems =
     answers.targetAudience
@@ -4518,7 +4552,7 @@ setExistingStore(
       .map((item) => item.trim())
       .filter(Boolean);
 
-  const currentAudienceSuggestions =
+  const currentAudienceSuggestions = answers.personalLayout ? personalAudience :
     audienceSuggestions[
       answers.businessModel
     ]?.[answers.category] || [];
@@ -4526,18 +4560,18 @@ setExistingStore(
   return (
     <div>
       <StepHeading
-        eyebrow="Your customers"
-        title="Who are you trying to reach?"
-        description="Tell Storvo who your business is mainly for and what makes people choose you."
+        eyebrow={answers.personalLayout ? "Your audience" : "Your customers"}
+        title={answers.personalLayout ? "Who would you like to reach?" : "Who are you trying to reach?"}
+        description={answers.personalLayout ? "Tell Storvo who you want to reach and what you want them to know about you." : "Tell Storvo who your business is mainly for and what makes people choose you."}
       />
 
       <div>
         <label className="text-sm font-bold text-foreground">
-          Ideal customers
+          {answers.personalLayout ? "Who should this website speak to?" : "Ideal customers"}
         </label>
 
         <p className="mt-1 text-sm leading-6 text-muted-foreground">
-          Describe the people, families, organisations or customers your business is mainly for.
+          {answers.personalLayout ? "Think about who you’d like to hire you, work with you, or invite you to contribute." : "Describe the people, families, organisations or customers your business is mainly for."}
         </p>
 
         <textarea
@@ -4549,7 +4583,11 @@ setExistingStore(
             )
           }
           placeholder={
-            answers.businessModel === "service"
+            answers.personalLayout === "portfolio"
+              ? "e.g. Creative teams hiring a photographer for editorial and brand projects"
+              : answers.personalLayout === "personal-brand"
+                ? "e.g. Founders looking for a marketing partner and event organisers booking speakers"
+                : answers.businessModel === "service"
               ? "e.g. Busy families, working professionals and organisations looking for dependable support"
               : answers.businessModel === "digital"
                 ? "e.g. Small business owners and professionals who want practical resources they can use immediately"
@@ -4621,11 +4659,11 @@ setExistingStore(
       <div className="mt-10 border-t border-border pt-8">
         <div className="mb-5">
           <p className="text-sm font-bold text-foreground">
-            Why should customers choose you?
+            {answers.personalLayout === "portfolio" ? "What work are you proudest of?" : answers.personalLayout ? "What do you want to be known for?" : "Why should customers choose you?"}
           </p>
 
           <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
-            Add what makes your business stand out. Storvo will use this to shape your positioning and website copy.
+            {answers.personalLayout ? "Share a project, achievement, or experience that shows what you do well. Storvo will use the details you provide to shape your website copy." : "Add what makes your business stand out. Storvo will use this to shape your positioning and website copy."}
           </p>
         </div>
 
@@ -4637,11 +4675,12 @@ setExistingStore(
               event.target.value,
             )
           }
-          placeholder="e.g. Personal service, fast response, clear communication and close attention to detail"
+          placeholder={answers.personalLayout ? "e.g. I led the visual identity for a local food brand and designed its launch campaign." : "e.g. Personal service, fast response, clear communication and close attention to detail"}
           rows={5}
           className="w-full resize-none rounded-2xl border border-border bg-background px-4 py-4 text-sm leading-7 text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
         />
 
+        {!answers.personalLayout && (
         <div className="mt-5">
           <p className="text-sm font-bold text-foreground">
             Need inspiration?
@@ -4697,6 +4736,7 @@ setExistingStore(
             })}
           </div>
         </div>
+        )}
       </div>
     </div>
   );
@@ -5452,7 +5492,7 @@ setExistingStore(
               }
 
               window.open(
-                `/${slug}`,
+                `/store/${slug}`,
                 "_blank",
                 "noopener,noreferrer",
               );
