@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { createSocialUrl } from "@/components/storefront/StoreContactFooter";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -22,6 +23,10 @@ type PersonalWebsiteProps = {
   socials?: Partial<Record<(typeof socialPlatforms)[number][0], string>>;
   layout: "portfolio" | "personal-brand";
   name: string;
+  logo?: string | null;
+  aboutPage?: boolean;
+  aboutText?: string;
+  milestones?: string[];
   template?: string;
   role?: string;
   quote?: string;
@@ -47,6 +52,10 @@ export default function PersonalWebsite({
   layout,
   socials,
   name,
+  logo,
+  aboutPage = false,
+  aboutText,
+  milestones = [],
   template,
   role,
   quote,
@@ -91,6 +100,7 @@ export default function PersonalWebsite({
   const archive = portfolio && template === "archive";
   const surface = background || (studio ? "#E6A472" : archive ? "#262B28" : portfolio ? "#E8EDF7" : "#102653");
   const profileLink = websiteLink(profileUrl);
+  const hasAboutPage = Boolean(aboutText);
   const showProfile = Boolean(bio || profileImage || profileHeading || quote || profileLink);
   const profileDestination = profileLink ? new URL(profileLink) : undefined;
   const channels = [1, 3, 5].map((index) => {
@@ -130,18 +140,32 @@ export default function PersonalWebsite({
     <article style={{ backgroundColor: surface, color: ink, backgroundImage: "radial-gradient(ellipse at top right, color-mix(in srgb, " + ink + " 11%, transparent), transparent 55%)" }}>
       <div className="mx-auto max-w-[90rem]">
         <nav aria-label="Personal website" className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 px-6 py-5 sm:px-12 lg:px-16">
-          <a href="#personal-home" className="font-semibold tracking-tight hover:underline">{name}</a>
+          <Link to="." aria-label={name + " home"} className="font-semibold tracking-tight hover:underline">
+            {logo ? <img src={logo} alt={name} className="h-10 w-auto max-w-36 rounded bg-white object-contain px-2 py-1" /> : name}
+          </Link>
           <div className="flex flex-wrap gap-5 text-sm">
-            {showProfile && <a href="#personal-about" className="hover:underline">About</a>}
-            {hasWork && <a href="#personal-work" className="hover:underline">Work</a>}
-            {contact && <a href="#personal-contact" className="hover:underline">Contact</a>}
+            {hasAboutPage ? <Link to="?page=about" className="hover:underline">About Me</Link> : showProfile && <a href="#personal-about" className="hover:underline">About</a>}
+            {hasWork && <Link to={aboutPage ? ".#personal-work" : "#personal-work"} className="hover:underline">Work</Link>}
+            {contact && <Link to={aboutPage ? ".#personal-contact" : "#personal-contact"} className="hover:underline">Contact</Link>}
           </div>
         </nav>
+        {aboutPage && hasAboutPage ? (
+          <section className="grid items-start gap-8 px-6 py-16 sm:px-12 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:px-16">
+            <div>
+              <Link to="." className="text-sm font-semibold underline underline-offset-4">Back to homepage</Link>
+              <h1 className="mt-6 break-words font-serif text-5xl tracking-tight sm:text-7xl">About Me</h1>
+              <p className="mt-6 max-w-prose whitespace-pre-line text-lg leading-relaxed">{aboutText}</p>
+            </div>
+            {profileImage && <img src={profileImage} alt={name} className="max-h-[34rem] w-full object-cover object-top" />}
+          </section>
+        ) : (
+        <>
         <header id="personal-home" className={studio ? "grid justify-items-center px-6 py-12 text-center sm:px-12 lg:py-20" : activePortrait
           ? "grid items-center gap-5 px-6 pb-12 pt-4 sm:gap-7 sm:px-12 md:min-h-[36rem] lg:px-16 lg:pb-20 lg:pt-10 " + (portfolio ? "md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]" : "md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]")
           : "px-6 py-16 sm:px-12 lg:px-16 lg:py-24"}>
           <div className={studio ? "min-w-0 pt-8" : activePortrait ? "min-w-0 self-center md:py-8 md:pr-7" : "min-w-0"}>
             <span aria-hidden="true" className={"mb-6 block h-1 w-16 " + (studio ? "mx-auto" : "")} style={{ backgroundColor: accent || "#D93446" }} />
+            {logo && <img src={logo} alt="" className="mb-5 h-14 w-auto max-w-48 rounded bg-white object-contain px-3 py-1" />}
             <h1 className="break-words font-serif text-[clamp(3.1rem,7vw,7.5rem)] leading-[0.94] tracking-[-0.065em]">{name}</h1>
             {role && <p className="mt-4 text-lg font-semibold">{role}</p>}
             {headline && headline !== name && headline !== role && <p className="mt-4 text-xl font-medium">{headline}</p>}
@@ -189,12 +213,27 @@ export default function PersonalWebsite({
             <div className={profileImage ? undefined : "md:col-span-2"}>
               <h2 className="font-serif text-4xl tracking-tight sm:text-5xl">{profileHeading || "About"}</h2>
               {bio && <p className="mt-6 max-w-prose whitespace-pre-line text-lg leading-relaxed">{bio}</p>}
+              {hasAboutPage && <Link to="?page=about" className="mt-6 block font-semibold underline underline-offset-4">Read my story</Link>}
               {quote && <blockquote className="mt-8 border-l-2 pl-5 font-serif text-2xl">{quote}</blockquote>}
               {profileLink && <a href={profileLink} target="_blank" rel="noopener noreferrer" className="mt-6 inline-block underline underline-offset-4">{profileLabel || "Professional profile"}</a>}
             </div>
           </section>
         )}
         {!portfolio && projects}
+        </>
+        )}
+        {milestones.length > 0 && (
+          <section className="border-t border-current/20 px-6 py-14 sm:px-12 lg:px-16">
+            <h2 className="font-serif text-4xl tracking-tight sm:text-5xl">Milestones</h2>
+            <ol className="mt-8 max-w-prose border-l border-current/30 pl-6">
+              {milestones.map((milestone, index) => (
+                <li key={index} className="relative py-3 leading-relaxed before:absolute before:-left-[29px] before:top-5 before:size-2 before:rounded-full before:bg-current">
+                  {milestone}
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
         {contact && (
           <section id="personal-contact" className="flex scroll-mt-24 flex-wrap items-center justify-between gap-6 border-t border-current/20 px-6 py-12 sm:px-12 lg:px-16">
             <h2 className="font-serif text-4xl tracking-tight">Get in touch</h2>
@@ -202,7 +241,7 @@ export default function PersonalWebsite({
           </section>
         )}
         <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-current/20 px-6 py-8 text-sm sm:px-12 lg:px-16">
-          <a href="#personal-home" className="font-semibold hover:underline">{name}</a>
+          <Link to="." className="font-semibold hover:underline">{name}</Link>
           <nav aria-label="Social and contact links" className="flex flex-wrap gap-4">
             {socialPlatforms.map(([platform, label]) => {
               const value = socials?.[platform];

@@ -330,6 +330,8 @@ const StoreSettings = () => {
   const [facebook, setFacebook] =
     useState("");
   const [websiteBackground, setWebsiteBackground] = useState("");
+  const [personalAbout, setPersonalAbout] = useState("");
+  const [personalMilestones, setPersonalMilestones] = useState("");
   const [personalPortraits, setPersonalPortraits] = useState<string[]>([]);
   const [rotatePortraits, setRotatePortraits] = useState(false);
   const [personalTemplate, setPersonalTemplate] = useState("classic");
@@ -385,6 +387,8 @@ const [logoUrl, setLogoUrl] =
     setWebsiteBackground(typeof config.websiteBackground === "string" && /^#[0-9a-f]{6}$/i.test(config.websiteBackground) ? config.websiteBackground : "");
     setPersonalPortraits(Array.isArray(config.personalPortraits) ? config.personalPortraits.filter((url: unknown): url is string => typeof url === "string" && /^https?:\/\//i.test(url)).slice(0, 3) : []);
     setRotatePortraits(config.rotatePortraits === true);
+    setPersonalAbout(typeof config.personalAbout === "string" ? config.personalAbout : "");
+    setPersonalMilestones(Array.isArray(config.personalMilestones) ? config.personalMilestones.filter((entry: unknown) => typeof entry === "string").slice(0, 12).join("\n") : "");
     setPersonalTemplate(config.personalTemplate === "studio" || config.personalTemplate === "archive" ? config.personalTemplate : "classic");
     setPersonalLayout(config.personalLayout === "portfolio" || config.personalLayout === "personal-brand" ? config.personalLayout : null);
     const savedTracking = config.marketingTracking;
@@ -1709,7 +1713,11 @@ setPaymentMode(
         ...previousConfig,
         marketingTracking: cleanTracking,
         websiteBackground: websiteBackground || null,
-        ...(personalLayout ? { personalLayout, personalTemplate, personalPortraits, rotatePortraits } : {}),
+        ...(personalLayout ? {
+          personalLayout, personalTemplate, personalPortraits, rotatePortraits,
+          personalAbout: personalAbout.trim().slice(0, 6000),
+          personalMilestones: personalMilestones.split(/\r?\n/).map((entry) => entry.trim()).filter(Boolean).slice(0, 12),
+        } : {}),
         ...(homepage.storefrontType==="product"?{fulfilment:serializeFulfilment(fulfilment)}:{}),
         publicContact: {
           ...(previousConfig.publicContact || {}),
@@ -2204,6 +2212,18 @@ payment: {
                           ))}
                         </div>
                       </fieldset>
+                      <div className="space-y-2 pt-4">
+                        <Label htmlFor="personal-about-page">About Me page</Label>
+                        <p className="text-sm text-muted-foreground">Add a longer bio to publish a separate About Me view.</p>
+                        <Textarea id="personal-about-page" value={personalAbout} maxLength={6000} rows={6}
+                          onChange={(event) => setPersonalAbout(event.target.value)} />
+                      </div>
+                      <div className="space-y-2 pt-4">
+                        <Label htmlFor="personal-milestones">Milestones</Label>
+                        <p className="text-sm text-muted-foreground">Enter up to 12 milestones, one per line, in the order you want them displayed. You can include a year or date.</p>
+                        <Textarea id="personal-milestones" value={personalMilestones} maxLength={4000} rows={4}
+                          onChange={(event) => setPersonalMilestones(event.target.value)} />
+                      </div>
                     </CardContent>
                   </Card>
                 )}

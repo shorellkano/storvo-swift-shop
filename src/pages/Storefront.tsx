@@ -768,6 +768,12 @@ setIsPro(proStatus === true);
                 youtube: firstString(store.storefront_config?.identity?.youtube, store.storefront_config?.homepage?.youtube, store.youtube_handle),
                 snapchat: firstString(store.storefront_config?.identity?.snapchat, store.storefront_config?.homepage?.snapchat, store.snapchat_handle),
               }}
+              logo={store.logo_url}
+              aboutPage={new URLSearchParams(location.search).get("page") === "about"}
+              aboutText={firstString(store.storefront_config?.personalAbout)}
+              milestones={Array.isArray(store.storefront_config?.personalMilestones)
+                ? store.storefront_config.personalMilestones.filter((entry: unknown): entry is string => typeof entry === "string" && Boolean(entry.trim())).slice(0, 12)
+                : []}
               template={store.storefront_config?.personalTemplate}
               extraImages={Array.isArray(store.storefront_config?.personalPortraits) ? store.storefront_config.personalPortraits.filter((url: unknown): url is string => typeof url === "string" && /^https?:\/\//i.test(url)).slice(0, 3) : []}
               rotatePortraits={store.storefront_config?.rotatePortraits === true}
