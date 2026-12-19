@@ -1,1 +1,324 @@
-aW1wb3J0IHsgTGluayB9IGZyb20gInJlYWN0LXJvdXRlci1kb20iOwppbXBvcnQgeyBjcmVhdGVTb2NpYWxVcmwgfSBmcm9tICJAL2NvbXBvbmVudHMvc3RvcmVmcm9udC9TdG9yZUNvbnRhY3RGb290ZXIiOwppbXBvcnQgeyB1c2VFZmZlY3QsIHVzZVN0YXRlIH0gZnJvbSAicmVhY3QiOwppbXBvcnQgeyBtb3Rpb24sIHVzZVJlZHVjZWRNb3Rpb24gfSBmcm9tICJmcmFtZXItbW90aW9uIjsKCmZ1bmN0aW9uIHdlYnNpdGVMaW5rKHZhbHVlPzogc3RyaW5nKSB7CiAgY29uc3QgaW5wdXQgPSB2YWx1ZT8udHJpbSgpOwogIGlmICghaW5wdXQgfHwgIS9eKD86aHR0cHM/OlwvXC98KD86W2EtejAtOS1dK1wuKStbYS16XXsyLH0oPzpbLz8jXXwkKSkvaS50ZXN0KGlucHV0KSB8fCAvXHMvLnRlc3QoaW5wdXQpKSByZXR1cm4gdW5kZWZpbmVkOwogIHRyeSB7CiAgICBjb25zdCB1cmwgPSBuZXcgVVJMKC9eaHR0cHM/OlwvXC8vaS50ZXN0KGlucHV0KSA/IGlucHV0IDogImh0dHBzOi8vIiArIGlucHV0KTsKICAgIHJldHVybiB1cmwudXNlcm5hbWUgfHwgdXJsLnBhc3N3b3JkID8gdW5kZWZpbmVkIDogdXJsLmhyZWY7CiAgfSBjYXRjaCB7CiAgICByZXR1cm4gdW5kZWZpbmVkOwogIH0KfQoKY29uc3Qgc29jaWFsUGxhdGZvcm1zID0gWwogIFsiaW5zdGFncmFtIiwgIkluc3RhZ3JhbSJdLCBbImZhY2Vib29rIiwgIkZhY2Vib29rIl0sIFsidGlrdG9rIiwgIlRpa1RvayJdLAogIFsibGlua2VkaW4iLCAiTGlua2VkSW4iXSwgWyJ4IiwgIlgiXSwgWyJ5b3V0dWJlIiwgIllvdVR1YmUiXSwgWyJzbmFwY2hhdCIsICJTbmFwY2hhdCJdLApdIGFzIGNvbnN0OwoKdHlwZSBBY2hpZXZlbWVudCA9IHsgdGl0bGU6IHN0cmluZzsgZGF0ZTogc3RyaW5nOyBjYXB0aW9uOiBzdHJpbmc7IHBob3Rvczogc3RyaW5nW10gfTsKCmV4cG9ydCBmdW5jdGlvbiByZWFkQWNoaWV2ZW1lbnRzKHZhbHVlOiB1bmtub3duKTogQWNoaWV2ZW1lbnRbXSB7CiAgaWYgKCFBcnJheS5pc0FycmF5KHZhbHVlKSkgcmV0dXJuIFtdOwogIHJldHVybiB2YWx1ZS5zbGljZSgwLCAxMikuZmxhdE1hcCgoZW50cnkpID0+IHsKICAgIGlmICghZW50cnkgfHwgdHlwZW9mIGVudHJ5LnRpdGxlICE9PSAic3RyaW5nIikgcmV0dXJuIFtdOwogICAgcmV0dXJuIFt7CiAgICAgIHRpdGxlOiBlbnRyeS50aXRsZS5zbGljZSgwLCAxMjApLAogICAgICBkYXRlOiB0eXBlb2YgZW50cnkuZGF0ZSA9PT0gInN0cmluZyIgPyBlbnRyeS5kYXRlLnNsaWNlKDAsIDYwKSA6ICIiLAogICAgICBjYXB0aW9uOiB0eXBlb2YgZW50cnkuY2FwdGlvbiA9PT0gInN0cmluZyIgPyBlbnRyeS5jYXB0aW9uLnNsaWNlKDAsIDYwMCkgOiAiIiwKICAgICAgcGhvdG9zOiBBcnJheS5pc0FycmF5KGVudHJ5LnBob3RvcykKICAgICAgICA/IGVudHJ5LnBob3Rvcy5maWx0ZXIoKHVybDogdW5rbm93bik6IHVybCBpcyBzdHJpbmcgPT4gdHlwZW9mIHVybCA9PT0gInN0cmluZyIgJiYgQm9vbGVhbih3ZWJzaXRlTGluayh1cmwpKSkuc2xpY2UoMCwgMykKICAgICAgICA6IFtdLAogICAgfV07CiAgfSk7Cn0KCnR5cGUgUGVyc29uYWxXZWJzaXRlUHJvcHMgPSB7CiAgcHJldmlldz86ICJtb2JpbGUiIHwgImRlc2t0b3AiOwogIGFjaGlldmVtZW50cz86IHVua25vd247CiAgY2FyZWVyVGV4dD86IHN0cmluZzsKICBjYXJlZXJQYWdlPzogYm9vbGVhbjsKICBjdlVybD86IHN0cmluZzsKICBzb2NpYWxzPzogUGFydGlhbDxSZWNvcmQ8KHR5cGVvZiBzb2NpYWxQbGF0Zm9ybXMpW251bWJlcl1bMF0sIHN0cmluZz4+OwogIGxheW91dDogInBvcnRmb2xpbyIgfCAicGVyc29uYWwtYnJhbmQiOwogIG5hbWU6IHN0cmluZzsKICBsb2dvPzogc3RyaW5nIHwgbnVsbDsKICBhYm91dFBhZ2U/OiBib29sZWFuOwogIGFib3V0VGV4dD86IHN0cmluZzsKICBtaWxlc3RvbmVzPzogc3RyaW5nW107CiAgdGVtcGxhdGU/OiBzdHJpbmc7CiAgcm9sZT86IHN0cmluZzsKICBxdW90ZT86IHN0cmluZzsKICBwcm9maWxlVXJsPzogc3RyaW5nOwogIHByb2ZpbGVMYWJlbD86IHN0cmluZzsKICBoZWFkbGluZT86IHN0cmluZzsKICBpbnRyb2R1Y3Rpb246IHN0cmluZzsKICBiaW86IHN0cmluZzsKICBwcm9maWxlSGVhZGluZz86IHN0cmluZzsKICBwcm9maWxlSW1hZ2U/OiBzdHJpbmcgfCBudWxsOwogIGltYWdlPzogc3RyaW5nIHwgbnVsbDsKICBleHRyYUltYWdlcz86IHN0cmluZ1tdOwogIHJvdGF0ZVBvcnRyYWl0cz86IGJvb2xlYW47CiAgc2hvd1N0b3J2b0JyYW5kaW5nPzogYm9vbGVhbjsKICBiYWNrZ3JvdW5kPzogc3RyaW5nOwogIGFjY2VudD86IHN0cmluZzsKICB3b3JrOiB7IHRpdGxlOiBzdHJpbmc7IGRlc2NyaXB0aW9uPzogc3RyaW5nOyBpbWFnZVVybDogc3RyaW5nIH1bXTsKICBlbWFpbD86IHN0cmluZyB8IG51bGw7CiAgd2hhdHNhcHA/OiBzdHJpbmcgfCBudWxsOwp9OwoKZXhwb3J0IGRlZmF1bHQgZnVuY3Rpb24gUGVyc29uYWxXZWJzaXRlKHsKICBsYXlvdXQsCiAgcHJldmlldywKICBzb2NpYWxzLAogIG5hbWUsCiAgbG9nbywKICBhYm91dFBhZ2UgPSBmYWxzZSwKICBhYm91dFRleHQsCiAgbWlsZXN0b25lcyA9IFtdLAogIGFjaGlldmVtZW50cywKICBjYXJlZXJUZXh0LAogIGNhcmVlclBhZ2UgPSBmYWxzZSwKICBjdlVybCwKICB0ZW1wbGF0ZSwKICByb2xlLAogIHF1b3RlLAogIHByb2ZpbGVVcmwsCiAgcHJvZmlsZUxhYmVsLAogIGhlYWRsaW5lLAogIGludHJvZHVjdGlvbiwKICBiaW8sCiAgcHJvZmlsZUhlYWRpbmcsCiAgcHJvZmlsZUltYWdlLAogIGltYWdlLAogIGV4dHJhSW1hZ2VzID0gW10sCiAgcm90YXRlUG9ydHJhaXRzID0gZmFsc2UsCiAgc2hvd1N0b3J2b0JyYW5kaW5nID0gZmFsc2UsCiAgYmFja2dyb3VuZCwKICBhY2NlbnQsCiAgd29yaywKICBlbWFpbCwKICB3aGF0c2FwcCwKfTogUGVyc29uYWxXZWJzaXRlUHJvcHMpIHsKICBjb25zdCBwb3J0cmFpdHMgPSBbLi4ubmV3IFNldChbaW1hZ2UsIC4uLmV4dHJhSW1hZ2VzXS5maWx0ZXIoKHVybCk6IHVybCBpcyBzdHJpbmcgPT4gQm9vbGVhbih1cmwpKSldOwogIGNvbnN0IGNvdW50ID0gcG9ydHJhaXRzLmxlbmd0aDsKICBjb25zdCBbcG9ydHJhaXRJbmRleCwgc2V0UG9ydHJhaXRJbmRleF0gPSB1c2VTdGF0ZSgwKTsKICBjb25zdCBbcGxheWluZywgc2V0UGxheWluZ10gPSB1c2VTdGF0ZShyb3RhdGVQb3J0cmFpdHMpOwogIGNvbnN0IHJlZHVjZWRNb3Rpb24gPSB1c2VSZWR1Y2VkTW90aW9uKCk7CiAgY29uc3QgYWN0aXZlUG9ydHJhaXQgPSBjb3VudCA/IHBvcnRyYWl0c1twb3J0cmFpdEluZGV4ICUgY291bnRdIDogdW5kZWZpbmVkOwogIGNvbnN0IG5leHRQb3J0cmFpdCA9IGNvdW50ID4gMSA/IHBvcnRyYWl0c1socG9ydHJhaXRJbmRleCArIDEpICUgY291bnRdIDogdW5kZWZpbmVkOwogIHVzZUVmZmVjdCgoKSA9PiB7CiAgICBpZiAoIW5leHRQb3J0cmFpdCB8fCAhcGxheWluZyB8fCByZWR1Y2VkTW90aW9uKSByZXR1cm47CiAgICBjb25zdCBwcmVsb2FkID0gbmV3IEltYWdlKCk7CiAgICBwcmVsb2FkLnNyYyA9IG5leHRQb3J0cmFpdDsKICB9LCBbbmV4dFBvcnRyYWl0LCBwbGF5aW5nLCByZWR1Y2VkTW90aW9uXSk7CgogIHVzZUVmZmVjdCgoKSA9PiB7CiAgICBpZiAoY291bnQgPCAyIHx8ICFwbGF5aW5nIHx8IHJlZHVjZWRNb3Rpb24pIHJldHVybjsKICAgIGNvbnN0IHRpbWVyID0gd2luZG93LnNldEludGVydmFsKCgpID0+IHNldFBvcnRyYWl0SW5kZXgoKGluZGV4KSA9PiAoaW5kZXggKyAxKSAlIGNvdW50KSwgNDIwMCk7CiAgICByZXR1cm4gKCkgPT4gd2luZG93LmNsZWFySW50ZXJ2YWwodGltZXIpOwogIH0sIFtjb3VudCwgcGxheWluZywgcmVkdWNlZE1vdGlvbl0pOwoKICBjb25zdCBkZXNrdG9wSGVybyA9IHByZXZpZXcgPT09ICJkZXNrdG9wIiA/ICJncmlkLWNvbHMtMiIgOiBwcmV2aWV3ID09PSAibW9iaWxlIiA/ICIiIDogIm1kOmdyaWQtY29scy0yIjsKICBjb25zdCBwb3J0Zm9saW8gPSBsYXlvdXQgPT09ICJwb3J0Zm9saW8iOwogIGNvbnN0IHN0dWRpbyA9ICFwb3J0Zm9saW8gJiYgdGVtcGxhdGUgPT09ICJzdHVkaW8iOwogIGNvbnN0IGFyY2hpdmUgPSBwb3J0Zm9saW8gJiYgdGVtcGxhdGUgPT09ICJhcmNoaXZlIjsKICBjb25zdCBzdXJmYWNlID0gYmFja2dyb3VuZCB8fCAoc3R1ZGlvID8gIiNFNkE0NzIiIDogYXJjaGl2ZSA/ICIjMjYyQjI4IiA6IHBvcnRmb2xpbyA/ICIjRThFREY3IiA6ICIjMTAyNjUzIik7CiAgY29uc3QgcHJvZmlsZUxpbmsgPSB3ZWJzaXRlTGluayhwcm9maWxlVXJsKTsKICBjb25zdCBmZWF0dXJlZEFjaGlldmVtZW50cyA9IHJlYWRBY2hpZXZlbWVudHMoYWNoaWV2ZW1lbnRzKS5maWx0ZXIoKGVudHJ5KSA9PiBlbnRyeS50aXRsZS50cmltKCkpOwogIGNvbnN0IGN2TGluayA9IHdlYnNpdGVMaW5rKGN2VXJsKTsKICBjb25zdCBoYXNDYXJlZXJQYWdlID0gQm9vbGVhbihjYXJlZXJUZXh0IHx8IGN2TGluayk7CiAgY29uc3QgaGFzQWJvdXRQYWdlID0gQm9vbGVhbihhYm91dFRleHQpOwogIGNvbnN0IHNob3dQcm9maWxlID0gQm9vbGVhbihiaW8gfHwgcHJvZmlsZUltYWdlIHx8IHByb2ZpbGVIZWFkaW5nIHx8IHF1b3RlIHx8IHByb2ZpbGVMaW5rKTsKICBjb25zdCBwcm9maWxlRGVzdGluYXRpb24gPSBwcm9maWxlTGluayA/IG5ldyBVUkwocHJvZmlsZUxpbmspIDogdW5kZWZpbmVkOwogIGNvbnN0IGNoYW5uZWxzID0gWzEsIDMsIDVdLm1hcCgoaW5kZXgpID0+IHsKICAgIGNvbnN0IGNoYW5uZWwgPSBOdW1iZXIucGFyc2VJbnQoc3VyZmFjZS5zbGljZShpbmRleCwgaW5kZXggKyAyKSwgMTYpIC8gMjU1OwogICAgcmV0dXJuIGNoYW5uZWwgPD0gMC4wNDA0NSA/IGNoYW5uZWwgLyAxMi45MiA6ICgoY2hhbm5lbCArIDAuMDU1KSAvIDEuMDU1KSAqKiAyLjQ7CiAgfSk7CiAgY29uc3QgbHVtaW5hbmNlID0gY2hhbm5lbHNbMF0gKiAwLjIxMjYgKyBjaGFubmVsc1sxXSAqIDAuNzE1MiArIGNoYW5uZWxzWzJdICogMC4wNzIyOwogIGNvbnN0IGluayA9IGx1bWluYW5jZSA+IDAuMTc5ID8gIiMwMDAwMDAiIDogIiNGRkZGRkYiOwogIGNvbnN0IHBob25lID0gd2hhdHNhcHA/LnJlcGxhY2UoL1xEL2csICIiKTsKICBjb25zdCBjb250YWN0ID0gZW1haWwgPyAibWFpbHRvOiIgKyBlbWFpbCA6IHBob25lID8gImh0dHBzOi8vd2EubWUvIiArIHBob25lIDogdW5kZWZpbmVkOwogIGNvbnN0IHBhcmFncmFwaHMgPSBpbnRyb2R1Y3Rpb24uc3BsaXQoL1xuKy8pLm1hcCgobGluZSkgPT4gbGluZS50cmltKCkpLmZpbHRlcihCb29sZWFuKTsKICBjb25zdCBoYXNXb3JrID0gd29yay5sZW5ndGggPiAwOwogIGNvbnN0IHByb2plY3RzID0gaGFzV29yayAmJiAoCiAgICA8c2VjdGlvbiBpZD0icGVyc29uYWwtd29yayIgY2xhc3NOYW1lPSJzY3JvbGwtbXQtMjQgYm9yZGVyLXQgYm9yZGVyLWN1cnJlbnQvMjAgcHgtNiBweS0xNiBzbTpweC0xMiBsZzpweC0xNiI+CiAgICAgIDxoMiBjbGFzc05hbWU9ImZvbnQtc2VyaWYgdGV4dC00eGwgdHJhY2tpbmctdGlnaHQgc206dGV4dC01eGwiPntwb3J0Zm9saW8gPyAiU2VsZWN0ZWQgd29yayIgOiAiUHJvamVjdHMgYW5kIHZlbnR1cmVzIn08L2gyPgogICAgICA8ZGl2IGNsYXNzTmFtZT17YXJjaGl2ZSA/ICJtdC0xMCBncmlkIGdhcC0xMCIgOiAibXQtMTAgZ3JpZCBnYXAteC04IGdhcC15LTEyIGdyaWQtY29scy0yIGxnOmdyaWQtY29scy0zIn0+CiAgICAgICAge3dvcmsubWFwKChpdGVtLCBpbmRleCkgPT4gewogICAgICAgICAgY29uc3QgbGluayA9IHdlYnNpdGVMaW5rKGl0ZW0uZGVzY3JpcHRpb24pOwogICAgICAgICAgcmV0dXJuICgKICAgICAgICAgICAgPGZpZ3VyZSBrZXk9e2l0ZW0uaW1hZ2VVcmwgKyBpbmRleH0gY2xhc3NOYW1lPXthcmNoaXZlID8gImdyaWQgaXRlbXMtY2VudGVyIGdhcC02IGJvcmRlci1iIGJvcmRlci1jdXJyZW50LzIwIHBiLTggbWQ6Z3JpZC1jb2xzLTIiIDogdW5kZWZpbmVkfT4KICAgICAgICAgICAgICA8aW1nIHNyYz17aXRlbS5pbWFnZVVybH0gYWx0PSIiIGxvYWRpbmc9ImxhenkiCiAgICAgICAgICAgICAgICBjbGFzc05hbWU9ImFzcGVjdC1bNC8zXSB3LWZ1bGwgYmctd2hpdGUgb2JqZWN0LWNvbnRhaW4iIC8+CiAgICAgICAgICAgICAgPGZpZ2NhcHRpb24gY2xhc3NOYW1lPSJweS00Ij4KICAgICAgICAgICAgICAgIDxoMyBjbGFzc05hbWU9ImJyZWFrLXdvcmRzIGZvbnQtc2VyaWYgdGV4dC14bCBzbTp0ZXh0LTN4bCI+e2l0ZW0udGl0bGV9PC9oMz4KICAgICAgICAgICAgICAgIHtsaW5rID8gKAogICAgICAgICAgICAgICAgICA8YSBocmVmPXtsaW5rfSB0YXJnZXQ9Il9ibGFuayIgcmVsPSJub29wZW5lciBub3JlZmVycmVyIiBjbGFzc05hbWU9Im10LTIgaW5saW5lLWJsb2NrIHVuZGVybGluZSB1bmRlcmxpbmUtb2Zmc2V0LTQiPlZpc2l0IHtpdGVtLnRpdGxlfSA8c3BhbiBhcmlhLWhpZGRlbj0idHJ1ZSI+4oaXPC9zcGFuPjwvYT4KICAgICAgICAgICAgICAgICkgOiBpdGVtLmRlc2NyaXB0aW9uICYmIDxwIGNsYXNzTmFtZT0ibXQtMiBtYXgtdy1wcm9zZSBsZWFkaW5nLXJlbGF4ZWQiPntpdGVtLmRlc2NyaXB0aW9ufTwvcD59CiAgICAgICAgICAgICAgPC9maWdjYXB0aW9uPgogICAgICAgICAgICA8L2ZpZ3VyZT4KICAgICAgICAgICk7CiAgICAgICAgfSl9CiAgICAgIDwvZGl2PgogICAgPC9zZWN0aW9uPgogICk7CgogIHJldHVybiAoCiAgICA8YXJ0aWNsZSBzdHlsZT17eyBiYWNrZ3JvdW5kQ29sb3I6IHN1cmZhY2UsIGNvbG9yOiBpbmssIGJhY2tncm91bmRJbWFnZTogInJhZGlhbC1ncmFkaWVudChlbGxpcHNlIGF0IHRvcCByaWdodCwgY29sb3ItbWl4KGluIHNyZ2IsICIgKyBpbmsgKyAiIDExJSwgdHJhbnNwYXJlbnQpLCB0cmFuc3BhcmVudCA1NSUpIiB9fT4KICAgICAgPGRpdiBjbGFzc05hbWU9Im14LWF1dG8gbWF4LXctWzkwcmVtXSI+CiAgICAgICAgeyFwcmV2aWV3ICYmIDxuYXYgYXJpYS1sYWJlbD0iUGVyc29uYWwgd2Vic2l0ZSIgY2xhc3NOYW1lPSJmbGV4IGZsZXgtd3JhcCBpdGVtcy1jZW50ZXIganVzdGlmeS1iZXR3ZWVuIGdhcC14LTggZ2FwLXktMyBweC02IHB5LTUgc206cHgtMTIgbGc6cHgtMTYiPgogICAgICAgICAgPExpbmsgdG89Ii4iIGFyaWEtbGFiZWw9e25hbWUgKyAiIGhvbWUifSBjbGFzc05hbWU9ImZvbnQtc2VtaWJvbGQgdHJhY2tpbmctdGlnaHQgaG92ZXI6dW5kZXJsaW5lIj4KICAgICAgICAgICAge2xvZ28gPyA8aW1nIHNyYz17bG9nb30gYWx0PXtuYW1lfSBjbGFzc05hbWU9ImgtMTAgdy1hdXRvIG1heC13LTM2IHJvdW5kZWQgYmctd2hpdGUgb2JqZWN0LWNvbnRhaW4gcHgtMiBweS0xIiAvPiA6IG5hbWV9CiAgICAgICAgICA8L0xpbms+CiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT0iZmxleCBmbGV4LXdyYXAgZ2FwLTUgdGV4dC1zbSI+CiAgICAgICAgICAgIHtoYXNBYm91dFBhZ2UgPyA8TGluayB0bz0iP3BhZ2U9YWJvdXQiIGNsYXNzTmFtZT0iaG92ZXI6dW5kZXJsaW5lIj5BYm91dCBNZTwvTGluaz4gOiBzaG93UHJvZmlsZSAmJiA8TGluayB0bz17Y2FyZWVyUGFnZSA/ICIuI3BlcnNvbmFsLWFib3V0IiA6ICIjcGVyc29uYWwtYWJvdXQifSBjbGFzc05hbWU9ImhvdmVyOnVuZGVybGluZSI+QWJvdXQ8L0xpbms+fQogICAgICAgICAgICB7aGFzQ2FyZWVyUGFnZSAmJiA8TGluayB0bz0iP3BhZ2U9Y2FyZWVyIiBjbGFzc05hbWU9ImhvdmVyOnVuZGVybGluZSI+Q2FyZWVyPC9MaW5rPn0KICAgICAgICAgICAge2hhc1dvcmsgJiYgPExpbmsgdG89e2Fib3V0UGFnZSB8fCBjYXJlZXJQYWdlID8gIi4jcGVyc29uYWwtd29yayIgOiAiI3BlcnNvbmFsLXdvcmsifSBjbGFzc05hbWU9ImhvdmVyOnVuZGVybGluZSI+V29yazwvTGluaz59CiAgICAgICAgICAgIHtjb250YWN0ICYmIDxMaW5rIHRvPXthYm91dFBhZ2UgfHwgY2FyZWVyUGFnZSA/ICIuI3BlcnNvbmFsLWNvbnRhY3QiIDogIiNwZXJzb25hbC1jb250YWN0In0gY2xhc3NOYW1lPSJob3Zlcjp1bmRlcmxpbmUiPkNvbnRhY3Q8L0xpbms+fQogICAgICAgICAgPC9kaXY+CiAgICAgICAgPC9uYXY+fQogICAgICAgIHtjYXJlZXJQYWdlICYmIGhhc0NhcmVlclBhZ2UgPyAoCiAgICAgICAgICA8c2VjdGlvbiBjbGFzc05hbWU9InB4LTYgcHktMTYgc206cHgtMTIgbGc6cHgtMTYiPgogICAgICAgICAgICA8TGluayB0bz0iLiIgY2xhc3NOYW1lPSJ0ZXh0LXNtIGZvbnQtc2VtaWJvbGQgdW5kZXJsaW5lIHVuZGVybGluZS1vZmZzZXQtNCI+QmFjayB0byBob21lcGFnZTwvTGluaz4KICAgICAgICAgICAgPGgxIGNsYXNzTmFtZT0ibXQtNiBmb250LXNlcmlmIHRleHQtNXhsIHRyYWNraW5nLXRpZ2h0IHNtOnRleHQtN3hsIj5DYXJlZXI8L2gxPgogICAgICAgICAgICB7Y2FyZWVyVGV4dCAmJiA8cCBjbGFzc05hbWU9Im10LTYgbWF4LXctcHJvc2Ugd2hpdGVzcGFjZS1wcmUtbGluZSB0ZXh0LWxnIGxlYWRpbmctcmVsYXhlZCI+e2NhcmVlclRleHR9PC9wPn0KICAgICAgICAgICAge2N2TGluayAmJiA8YSBocmVmPXtjdkxpbmt9IHRhcmdldD0iX2JsYW5rIiByZWw9Im5vb3BlbmVyIG5vcmVmZXJyZXIiIGNsYXNzTmFtZT0ibXQtNiBpbmxpbmUtYmxvY2sgdW5kZXJsaW5lIHVuZGVybGluZS1vZmZzZXQtNCI+VmlldyBDVjwvYT59CiAgICAgICAgICA8L3NlY3Rpb24+CiAgICAgICAgKSA6IGFib3V0UGFnZSAmJiBoYXNBYm91dFBhZ2UgPyAoCiAgICAgICAgICA8c2VjdGlvbiBjbGFzc05hbWU9ImdyaWQgaXRlbXMtc3RhcnQgZ2FwLTggcHgtNiBweS0xNiBzbTpweC0xMiBtZDpncmlkLWNvbHMtW21pbm1heCgwLDEuNGZyKV9taW5tYXgoMCwxZnIpXSBsZzpweC0xNiI+CiAgICAgICAgICAgIDxkaXY+CiAgICAgICAgICAgICAgPExpbmsgdG89Ii4iIGNsYXNzTmFtZT0idGV4dC1zbSBmb250LXNlbWlib2xkIHVuZGVybGluZSB1bmRlcmxpbmUtb2Zmc2V0LTQiPkJhY2sgdG8gaG9tZXBhZ2U8L0xpbms+CiAgICAgICAgICAgICAgPGgxIGNsYXNzTmFtZT0ibXQtNiBicmVhay13b3JkcyBmb250LXNlcmlmIHRleHQtNXhsIHRyYWNraW5nLXRpZ2h0IHNtOnRleHQtN3hsIj5BYm91dCBNZTwvaDE+CiAgICAgICAgICAgICAgPHAgY2xhc3NOYW1lPSJtdC02IG1heC13LXByb3NlIHdoaXRlc3BhY2UtcHJlLWxpbmUgdGV4dC1sZyBsZWFkaW5nLXJlbGF4ZWQiPnthYm91dFRleHR9PC9wPgogICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAge3Byb2ZpbGVJbWFnZSAmJiA8aW1nIHNyYz17cHJvZmlsZUltYWdlfSBhbHQ9e25hbWV9IGNsYXNzTmFtZT0ibWF4LWgtWzM0cmVtXSB3LWZ1bGwgb2JqZWN0LWNvdmVyIG9iamVjdC10b3AiIC8+fQogICAgICAgICAgPC9zZWN0aW9uPgogICAgICAgICkgOiAoCiAgICAgICAgPD4KICAgICAgICA8aGVhZGVyIGlkPSJwZXJzb25hbC1ob21lIiBjbGFzc05hbWU9e3N0dWRpbyA/ICJncmlkIGp1c3RpZnktaXRlbXMtY2VudGVyIHB4LTYgcHktMTIgdGV4dC1jZW50ZXIgc206cHgtMTIgbGc6cHktMjAiIDogYWN0aXZlUG9ydHJhaXQKICAgICAgICAgID8gImdyaWQgaXRlbXMtY2VudGVyIGdhcC01IHB4LTYgcGItMTIgcHQtNCBzbTpnYXAtNyBzbTpweC0xMiBtZDptaW4taC1bMzZyZW1dIGxnOnB4LTE2IGxnOnBiLTIwIGxnOnB0LTEwICIgKyBkZXNrdG9wSGVybwogICAgICAgICAgOiAicHgtNiBweS0xNiBzbTpweC0xMiBsZzpweC0xNiBsZzpweS0yNCJ9PgogICAgICAgICAgPGRpdiBjbGFzc05hbWU9e3N0dWRpbyA/ICJtaW4tdy0wIHB0LTgiIDogYWN0aXZlUG9ydHJhaXQgPyAibWluLXctMCBzZWxmLWNlbnRlciBtZDpweS04IG1kOnByLTciIDogIm1pbi13LTAifT4KICAgICAgICAgICAgPHNwYW4gYXJpYS1oaWRkZW49InRydWUiIGNsYXNzTmFtZT17Im1iLTYgYmxvY2sgaC0xIHctMTYgIiArIChzdHVkaW8gPyAibXgtYXV0byIgOiAiIil9IHN0eWxlPXt7IGJhY2tncm91bmRDb2xvcjogYWNjZW50IHx8ICIjRDkzNDQ2IiB9fSAvPgogICAgICAgICAgICB7bG9nbyAmJiA8aW1nIHNyYz17bG9nb30gYWx0PSIiIGNsYXNzTmFtZT0ibWItNSBoLTE0IHctYXV0byBtYXgtdy00OCByb3VuZGVkIGJnLXdoaXRlIG9iamVjdC1jb250YWluIHB4LTMgcHktMSIgLz59CiAgICAgICAgICAgIDxoMSBjbGFzc05hbWU9ImJyZWFrLXdvcmRzIGZvbnQtc2VyaWYgdGV4dC1bY2xhbXAoMy4xcmVtLDd2dyw3LjVyZW0pXSBsZWFkaW5nLVswLjk0XSB0cmFja2luZy1bLTAuMDY1ZW1dIj57bmFtZX08L2gxPgogICAgICAgICAgICB7cm9sZSAmJiA8cCBjbGFzc05hbWU9Im10LTQgdGV4dC1sZyBmb250LXNlbWlib2xkIj57cm9sZX08L3A+fQogICAgICAgICAgICB7aGVhZGxpbmUgJiYgaGVhZGxpbmUgIT09IG5hbWUgJiYgaGVhZGxpbmUgIT09IHJvbGUgJiYgPHAgY2xhc3NOYW1lPSJtdC00IHRleHQteGwgZm9udC1tZWRpdW0iPntoZWFkbGluZX08L3A+fQogICAgICAgICAgICB7cGFyYWdyYXBocy5tYXAoKHBhcmFncmFwaCwgaW5kZXgpID0+ICgKICAgICAgICAgICAgICA8cCBrZXk9e2luZGV4fSBjbGFzc05hbWU9eyJtdC01IG1heC13LVs1OGNoXSB0ZXh0LWJhc2UgbGVhZGluZy1yZWxheGVkIHNtOnRleHQtbGcgIiArIChzdHVkaW8gPyAibXgtYXV0byIgOiAiIil9PntwYXJhZ3JhcGh9PC9wPgogICAgICAgICAgICApKX0KICAgICAgICAgICAgeyhoYXNXb3JrIHx8IGNvbnRhY3QpICYmIDxkaXYgY2xhc3NOYW1lPXsibXQtOCBmbGV4IGZsZXgtd3JhcCBpdGVtcy1jZW50ZXIgZ2FwLTYgIiArIChzdHVkaW8gPyAianVzdGlmeS1jZW50ZXIiIDogIiIpfT4KICAgICAgICAgICAgICB7Y29udGFjdCAmJiA8YSBocmVmPSIjcGVyc29uYWwtY29udGFjdCIgY2xhc3NOYW1lPSJpbmxpbmUtZmxleCBtaW4taC0xMiBpdGVtcy1jZW50ZXIgYm9yZGVyIGJvcmRlci1jdXJyZW50IHB4LTYgZm9udC1zZW1pYm9sZCBob3Zlcjp1bmRlcmxpbmUiPkdldCBpbiB0b3VjaCA8c3BhbiBhcmlhLWhpZGRlbj0idHJ1ZSIgY2xhc3NOYW1lPSJtbC0zIj7ihpc8L3NwYW4+PC9hPn0KICAgICAgICAgICAgICB7aGFzV29yayAmJiA8YSBocmVmPSIjcGVyc29uYWwtd29yayIgY2xhc3NOYW1lPSJmb250LW1lZGl1bSB1bmRlcmxpbmUgdW5kZXJsaW5lLW9mZnNldC00Ij5FeHBsb3JlIG15IHdvcms8L2E+fQogICAgICAgICAgICA8L2Rpdj59CiAgICAgICAgICA8L2Rpdj4KICAgICAgICAgIHthY3RpdmVQb3J0cmFpdCAmJiAoCiAgICAgICAgICAgIDxmaWd1cmUgY2xhc3NOYW1lPXtzdHVkaW8gPyAicmVsYXRpdmUgb3JkZXItZmlyc3QgbS0wIGFzcGVjdC1zcXVhcmUgdy1mdWxsIG1heC13LVsyMnJlbV0gb3ZlcmZsb3ctaGlkZGVuIHJvdW5kZWQtZnVsbCIgOiAiaXNvbGF0ZSByZWxhdGl2ZSBvcmRlci1maXJzdCBtLTAgYXNwZWN0LVs0LzVdIG1heC1oLVs2NXN2aF0gdy1mdWxsIG92ZXJmbG93LWhpZGRlbiByb3VuZGVkLXQtWzMyJV0gcm91bmRlZC1iLWxnIGJnLWJsYWNrLzE1IG1kOm1heC1oLW5vbmUgIiArIChwb3J0Zm9saW8gfHwgcHJldmlldyA9PT0gIm1vYmlsZSIgPyAiIiA6IHByZXZpZXcgPT09ICJkZXNrdG9wIiA/ICJvcmRlci1sYXN0IiA6ICJtZDpvcmRlci1sYXN0Iil9PgogICAgICAgICAgICAgIDxtb3Rpb24uaW1nIGtleT17YWN0aXZlUG9ydHJhaXR9IHNyYz17YWN0aXZlUG9ydHJhaXR9IGFsdD17bmFtZX0KICAgICAgICAgICAgICAgIGluaXRpYWw9e3JlZHVjZWRNb3Rpb24gPyBmYWxzZSA6IHsgb3BhY2l0eTogMC44NSwgc2NhbGU6IDEuMDY1IH19CiAgICAgICAgICAgICAgICBhbmltYXRlPXt7IG9wYWNpdHk6IDEsIHNjYWxlOiAxIH19CiAgICAgICAgICAgICAgICB0cmFuc2l0aW9uPXt7CiAgICAgICAgICAgICAgICAgIG9wYWNpdHk6IHsgZHVyYXRpb246IHJlZHVjZWRNb3Rpb24gPyAwIDogMC4zNSB9LAogICAgICAgICAgICAgICAgICBzY2FsZTogeyBkdXJhdGlvbjogcmVkdWNlZE1vdGlvbiA/IDAgOiBjb3VudCA9PT0gMSA/IDIuMiA6IDEuMiwgZWFzZTogWzAuMjIsIDEsIDAuMzYsIDFdIH0sCiAgICAgICAgICAgICAgICB9fQogICAgICAgICAgICAgICAgY2xhc3NOYW1lPSJhYnNvbHV0ZSBpbnNldC0wIHNpemUtZnVsbCBvYmplY3QtY292ZXIgb2JqZWN0LXRvcCIgLz4KICAgICAgICAgICAgICB7Y291bnQgPiAxICYmICgKICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPSJhYnNvbHV0ZSBpbnNldC14LTMgYm90dG9tLTMgei0xMCBmbGV4IGZsZXgtd3JhcCBpdGVtcy1jZW50ZXIganVzdGlmeS1jZW50ZXIgZ2FwLTEgc206Ym90dG9tLTQiPgogICAgICAgICAgICAgICAgICB7cG9ydHJhaXRzLm1hcCgodXJsLCBpbmRleCkgPT4gKAogICAgICAgICAgICAgICAgICAgIDxidXR0b24ga2V5PXt1cmx9IHR5cGU9ImJ1dHRvbiIgYXJpYS1sYWJlbD17IlNob3cgcG9ydHJhaXQgIiArIChpbmRleCArIDEpfQogICAgICAgICAgICAgICAgICAgICAgYXJpYS1wcmVzc2VkPXthY3RpdmVQb3J0cmFpdCA9PT0gdXJsfQogICAgICAgICAgICAgICAgICAgICAgb25DbGljaz17KCkgPT4geyBzZXRQbGF5aW5nKGZhbHNlKTsgc2V0UG9ydHJhaXRJbmRleChpbmRleCk7IH19CiAgICAgICAgICAgICAgICAgICAgICBjbGFzc05hbWU9eyJncmlkIHNpemUtMTAgcGxhY2UtaXRlbXMtY2VudGVyIHJvdW5kZWQtZnVsbCBiZy1ibGFjay84MCB0ZXh0LXNtIHRleHQtd2hpdGUgIiArIChhY3RpdmVQb3J0cmFpdCA9PT0gdXJsID8gInJpbmctMiByaW5nLXdoaXRlIiA6ICIiKX0+CiAgICAgICAgICAgICAgICAgICAgICB7aW5kZXggKyAxfQogICAgICAgICAgICAgICAgICAgIDwvYnV0dG9uPgogICAgICAgICAgICAgICAgICApKX0KICAgICAgICAgICAgICAgICAgeyFyZWR1Y2VkTW90aW9uICYmIDxidXR0b24gdHlwZT0iYnV0dG9uIiBvbkNsaWNrPXsoKSA9PiBzZXRQbGF5aW5nKCh2YWx1ZSkgPT4gIXZhbHVlKX0KICAgICAgICAgICAgICAgICAgICBjbGFzc05hbWU9Im1sLTEgbWluLWgtMTAgcm91bmRlZC1mdWxsIGJnLWJsYWNrLzgwIHB4LTQgdGV4dC1zbSB0ZXh0LXdoaXRlIj4KICAgICAgICAgICAgICAgICAgICB7cGxheWluZyA/ICJQYXVzZSIgOiAiUGxheSJ9CiAgICAgICAgICAgICAgICAgIDwvYnV0dG9uPn0KICAgICAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICAgICl9CiAgICAgICAgICAgIDwvZmlndXJlPgogICAgICAgICAgKX0KICAgICAgICA8L2hlYWRlcj4KICAgICAgICB7cG9ydGZvbGlvICYmIHByb2plY3RzfQogICAgICAgIHtzaG93UHJvZmlsZSAmJiAoCiAgICAgICAgICA8c2VjdGlvbiBpZD0icGVyc29uYWwtYWJvdXQiIGNsYXNzTmFtZT0iZ3JpZCBzY3JvbGwtbXQtMjQgZ2FwLTggYm9yZGVyLXQgYm9yZGVyLWN1cnJlbnQvMjAgcHgtNiBweS0xNiBzbTpweC0xMiBtZDpncmlkLWNvbHMtW21pbm1heCgwLDFmcilfbWlubWF4KDAsMS41ZnIpXSBtZDppdGVtcy1jZW50ZXIgbGc6cHgtMTYiPgogICAgICAgICAgICB7cHJvZmlsZUltYWdlICYmIDxpbWcgc3JjPXtwcm9maWxlSW1hZ2V9IGFsdD17bmFtZX0gbG9hZGluZz0ibGF6eSIgY2xhc3NOYW1lPSJhc3BlY3QtWzQvNV0gdy1mdWxsIG1heC13LXNtIG9iamVjdC1jb3ZlciBvYmplY3QtdG9wIiAvPn0KICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9e3Byb2ZpbGVJbWFnZSA/IHVuZGVmaW5lZCA6ICJtZDpjb2wtc3Bhbi0yIn0+CiAgICAgICAgICAgICAgPGgyIGNsYXNzTmFtZT0iZm9udC1zZXJpZiB0ZXh0LTR4bCB0cmFja2luZy10aWdodCBzbTp0ZXh0LTV4bCI+e3Byb2ZpbGVIZWFkaW5nIHx8ICJBYm91dCJ9PC9oMj4KICAgICAgICAgICAgICB7YmlvICYmIDxwIGNsYXNzTmFtZT0ibXQtNiBtYXgtdy1wcm9zZSB3aGl0ZXNwYWNlLXByZS1saW5lIHRleHQtbGcgbGVhZGluZy1yZWxheGVkIj57YmlvfTwvcD59CiAgICAgICAgICAgICAge2hhc0Fib3V0UGFnZSAmJiA8TGluayB0bz0iP3BhZ2U9YWJvdXQiIGNsYXNzTmFtZT0ibXQtNiBibG9jayBmb250LXNlbWlib2xkIHVuZGVybGluZSB1bmRlcmxpbmUtb2Zmc2V0LTQiPlJlYWQgbXkgc3Rvcnk8L0xpbms+fQogICAgICAgICAgICAgIHtxdW90ZSAmJiA8YmxvY2txdW90ZSBjbGFzc05hbWU9Im10LTggYm9yZGVyLWwtMiBwbC01IGZvbnQtc2VyaWYgdGV4dC0yeGwiPntxdW90ZX08L2Jsb2NrcXVvdGU+fQogICAgICAgICAgICAgIHtwcm9maWxlTGluayAmJiA8YSBocmVmPXtwcm9maWxlTGlua30gdGFyZ2V0PSJfYmxhbmsiIHJlbD0ibm9vcGVuZXIgbm9yZWZlcnJlciIgY2xhc3NOYW1lPSJtdC02IGlubGluZS1ibG9jayB1bmRlcmxpbmUgdW5kZXJsaW5lLW9mZnNldC00Ij57cHJvZmlsZUxhYmVsIHx8ICJQcm9mZXNzaW9uYWwgcHJvZmlsZSJ9PC9hPn0KICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICA8L3NlY3Rpb24+CiAgICAgICAgKX0KICAgICAgICB7IXBvcnRmb2xpbyAmJiBwcm9qZWN0c30KICAgICAgICA8Lz4KICAgICAgICApfQogICAgICAgIHshY2FyZWVyUGFnZSAmJiBmZWF0dXJlZEFjaGlldmVtZW50cy5sZW5ndGggPiAwICYmICgKICAgICAgICAgIDxzZWN0aW9uIGNsYXNzTmFtZT0iYm9yZGVyLXQgYm9yZGVyLWN1cnJlbnQvMjAgcHgtNiBweS0xNCBzbTpweC0xMiBsZzpweC0xNiI+CiAgICAgICAgICAgIDxoMiBjbGFzc05hbWU9ImZvbnQtc2VyaWYgdGV4dC00eGwgdHJhY2tpbmctdGlnaHQgc206dGV4dC01eGwiPk1pbGVzdG9uZXMgJmFtcDsgYWNoaWV2ZW1lbnRzPC9oMj4KICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9Im10LTggZ3JpZCBnYXAtOCBtZDpncmlkLWNvbHMtMiI+CiAgICAgICAgICAgICAge2ZlYXR1cmVkQWNoaWV2ZW1lbnRzLm1hcCgoZW50cnksIGluZGV4KSA9PiAoCiAgICAgICAgICAgICAgICA8YXJ0aWNsZSBrZXk9e2luZGV4fSBjbGFzc05hbWU9Im1pbi13LTAgYm9yZGVyLWIgYm9yZGVyLWN1cnJlbnQvMjAgcGItNiI+CiAgICAgICAgICAgICAgICAgIHtlbnRyeS5waG90b3MubGVuZ3RoID4gMCAmJiA8ZGl2IGNsYXNzTmFtZT17ZW50cnkucGhvdG9zLmxlbmd0aCA9PT0gMSA/ICJtYi01IiA6ICJtYi01IGdyaWQgZ3JpZC1jb2xzLTIgZ2FwLTIifT4KICAgICAgICAgICAgICAgICAgICB7ZW50cnkucGhvdG9zLm1hcCgocGhvdG8sIHBob3RvSW5kZXgpID0+ICgKICAgICAgICAgICAgICAgICAgICAgIDxhIGtleT17cGhvdG9JbmRleH0gaHJlZj17d2Vic2l0ZUxpbmsocGhvdG8pfSB0YXJnZXQ9Il9ibGFuayIgcmVsPSJub29wZW5lciBub3JlZmVycmVyIiBhcmlhLWxhYmVsPXtlbnRyeS50aXRsZSArICIgcGhvdG8gIiArIChwaG90b0luZGV4ICsgMSl9PgogICAgICAgICAgICAgICAgICAgICAgICA8aW1nIHNyYz17cGhvdG99IGFsdD0iIiBsb2FkaW5nPSJsYXp5IiBjbGFzc05hbWU9ImFzcGVjdC1bNC8zXSB3LWZ1bGwgcm91bmRlZC1sZyBiZy1ibGFjay8xMCBvYmplY3QtY29udGFpbiIgLz4KICAgICAgICAgICAgICAgICAgICAgIDwvYT4KICAgICAgICAgICAgICAgICAgICApKX0KICAgICAgICAgICAgICAgICAgPC9kaXY+fQogICAgICAgICAgICAgICAgICB7ZW50cnkuZGF0ZSAmJiA8cCBjbGFzc05hbWU9Im1iLTIgdGV4dC1zbSBmb250LW1lZGl1bSI+e2VudHJ5LmRhdGV9PC9wPn0KICAgICAgICAgICAgICAgICAgPGgzIGNsYXNzTmFtZT0iYnJlYWstd29yZHMgZm9udC1zZXJpZiB0ZXh0LTJ4bCI+e2VudHJ5LnRpdGxlfTwvaDM+CiAgICAgICAgICAgICAgICAgIHtlbnRyeS5jYXB0aW9uICYmIDxwIGNsYXNzTmFtZT0ibXQtMiB3aGl0ZXNwYWNlLXByZS1saW5lIGJyZWFrLXdvcmRzIGxlYWRpbmctcmVsYXhlZCI+e2VudHJ5LmNhcHRpb259PC9wPn0KICAgICAgICAgICAgICAgIDwvYXJ0aWNsZT4KICAgICAgICAgICAgICApKX0KICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICA8L3NlY3Rpb24+CiAgICAgICAgKX0KICAgICAgICB7IWNhcmVlclBhZ2UgJiYgbWlsZXN0b25lcy5sZW5ndGggPiAwICYmICgKICAgICAgICAgIDxzZWN0aW9uIGNsYXNzTmFtZT0iYm9yZGVyLXQgYm9yZGVyLWN1cnJlbnQvMjAgcHgtNiBweS0xNCBzbTpweC0xMiBsZzpweC0xNiI+CiAgICAgICAgICAgIDxoMiBjbGFzc05hbWU9ImZvbnQtc2VyaWYgdGV4dC00eGwgdHJhY2tpbmctdGlnaHQgc206dGV4dC01eGwiPk1pbGVzdG9uZXM8L2gyPgogICAgICAgICAgICA8b2wgY2xhc3NOYW1lPSJtdC04IG1heC13LXByb3NlIGJvcmRlci1sIGJvcmRlci1jdXJyZW50LzMwIHBsLTYiPgogICAgICAgICAgICAgIHttaWxlc3RvbmVzLm1hcCgobWlsZXN0b25lLCBpbmRleCkgPT4gKAogICAgICAgICAgICAgICAgPGxpIGtleT17aW5kZXh9IGNsYXNzTmFtZT0icmVsYXRpdmUgcHktMyBsZWFkaW5nLXJlbGF4ZWQgYmVmb3JlOmFic29sdXRlIGJlZm9yZTotbGVmdC1bMjlweF0gYmVmb3JlOnRvcC01IGJlZm9yZTpzaXplLTIgYmVmb3JlOnJvdW5kZWQtZnVsbCBiZWZvcmU6YmctY3VycmVudCI+CiAgICAgICAgICAgICAgICAgIHttaWxlc3RvbmV9CiAgICAgICAgICAgICAgICA8L2xpPgogICAgICAgICAgICAgICkpfQogICAgICAgICAgICA8L29sPgogICAgICAgICAgPC9zZWN0aW9uPgogICAgICAgICl9CiAgICAgICAge2NvbnRhY3QgJiYgKAogICAgICAgICAgPHNlY3Rpb24gaWQ9InBlcnNvbmFsLWNvbnRhY3QiIGNsYXNzTmFtZT0iZmxleCBzY3JvbGwtbXQtMjQgZmxleC13cmFwIGl0ZW1zLWNlbnRlciBqdXN0aWZ5LWJldHdlZW4gZ2FwLTYgYm9yZGVyLXQgYm9yZGVyLWN1cnJlbnQvMjAgcHgtNiBweS0xMiBzbTpweC0xMiBsZzpweC0xNiI+CiAgICAgICAgICAgIDxoMiBjbGFzc05hbWU9ImZvbnQtc2VyaWYgdGV4dC00eGwgdHJhY2tpbmctdGlnaHQiPkdldCBpbiB0b3VjaDwvaDI+CiAgICAgICAgICAgIDxhIGhyZWY9e2NvbnRhY3R9IGNsYXNzTmFtZT0iYnJlYWstYWxsIGZvbnQtbWVkaXVtIHVuZGVybGluZSB1bmRlcmxpbmUtb2Zmc2V0LTQiPntlbWFpbCB8fCAiTWVzc2FnZSBtZSBvbiBXaGF0c0FwcCJ9PC9hPgogICAgICAgICAgPC9zZWN0aW9uPgogICAgICAgICl9CiAgICAgICAgeyFwcmV2aWV3ICYmIDxmb290ZXIgY2xhc3NOYW1lPSJmbGV4IGZsZXgtd3JhcCBpdGVtcy1jZW50ZXIganVzdGlmeS1iZXR3ZWVuIGdhcC00IGJvcmRlci10IGJvcmRlci1jdXJyZW50LzIwIHB4LTYgcHktOCB0ZXh0LXNtIHNtOnB4LTEyIGxnOnB4LTE2Ij4KICAgICAgICAgIDxMaW5rIHRvPSIuIiBjbGFzc05hbWU9ImZvbnQtc2VtaWJvbGQgaG92ZXI6dW5kZXJsaW5lIj57bmFtZX08L0xpbms+CiAgICAgICAgICA8bmF2IGFyaWEtbGFiZWw9IlNvY2lhbCBhbmQgY29udGFjdCBsaW5rcyIgY2xhc3NOYW1lPSJmbGV4IGZsZXgtd3JhcCBnYXAtNCI+CiAgICAgICAgICAgIHtzb2NpYWxQbGF0Zm9ybXMubWFwKChbcGxhdGZvcm0sIGxhYmVsXSkgPT4gewogICAgICAgICAgICAgIGNvbnN0IHZhbHVlID0gc29jaWFscz8uW3BsYXRmb3JtXTsKICAgICAgICAgICAgICBpZiAoIXZhbHVlKSByZXR1cm4gbnVsbDsKICAgICAgICAgICAgICBjb25zdCB1cmwgPSB3ZWJzaXRlTGluayhjcmVhdGVTb2NpYWxVcmwocGxhdGZvcm0sIHZhbHVlKSk7CiAgICAgICAgICAgICAgaWYgKCF1cmwpIHJldHVybiBudWxsOwogICAgICAgICAgICAgIGNvbnN0IGRlc3RpbmF0aW9uID0gbmV3IFVSTCh1cmwpOwogICAgICAgICAgICAgIGlmIChwcm9maWxlRGVzdGluYXRpb24gJiYKICAgICAgICAgICAgICAgIGRlc3RpbmF0aW9uLmhvc3RuYW1lLnJlcGxhY2UoL153d3dcLi8sICIiKSA9PT0gcHJvZmlsZURlc3RpbmF0aW9uLmhvc3RuYW1lLnJlcGxhY2UoL153d3dcLi8sICIiKSAmJgogICAgICAgICAgICAgICAgZGVzdGluYXRpb24ucGF0aG5hbWUucmVwbGFjZSgvXC8kLywgIiIpID09PSBwcm9maWxlRGVzdGluYXRpb24ucGF0aG5hbWUucmVwbGFjZSgvXC8kLywgIiIpKSByZXR1cm4gbnVsbDsKICAgICAgICAgICAgICByZXR1cm4gPGEga2V5PXtwbGF0Zm9ybX0gaHJlZj17dXJsfSB0YXJnZXQ9Il9ibGFuayIgcmVsPSJub29wZW5lciBub3JlZmVycmVyIiBjbGFzc05hbWU9ImhvdmVyOnVuZGVybGluZSI+e2xhYmVsfTwvYT47CiAgICAgICAgICAgIH0pfQogICAgICAgICAgICB7cGhvbmUgJiYgPGEgaHJlZj17Imh0dHBzOi8vd2EubWUvIiArIHBob25lfSBjbGFzc05hbWU9ImhvdmVyOnVuZGVybGluZSI+V2hhdHNBcHA8L2E+fQogICAgICAgICAgICB7c2hvd1N0b3J2b0JyYW5kaW5nICYmIDxhIGhyZWY9Imh0dHBzOi8vYXBwLnN0b3J2by5jby8iIGNsYXNzTmFtZT0iaG92ZXI6dW5kZXJsaW5lIj5CdWlsdCB3aXRoIFN0b3J2bzwvYT59CiAgICAgICAgICA8L25hdj4KICAgICAgICA8L2Zvb3Rlcj59CiAgICAgIDwvZGl2PgogICAgPC9hcnRpY2xlPgogICk7Cn0K
+import { Link } from "react-router-dom";
+import { createSocialUrl } from "@/components/storefront/StoreContactFooter";
+import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+
+function websiteLink(value?: string) {
+  const input = value?.trim();
+  if (!input || !/^(?:https?:\/\/|(?:[a-z0-9-]+\.)+[a-z]{2,}(?:[/?#]|$))/i.test(input) || /\s/.test(input)) return undefined;
+  try {
+    const url = new URL(/^https?:\/\//i.test(input) ? input : "https://" + input);
+    return url.username || url.password ? undefined : url.href;
+  } catch {
+    return undefined;
+  }
+}
+
+const socialPlatforms = [
+  ["instagram", "Instagram"], ["facebook", "Facebook"], ["tiktok", "TikTok"],
+  ["linkedin", "LinkedIn"], ["x", "X"], ["youtube", "YouTube"], ["snapchat", "Snapchat"],
+] as const;
+
+type Achievement = { title: string; date: string; caption: string; photos: string[] };
+
+export function readAchievements(value: unknown): Achievement[] {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, 12).flatMap((entry) => {
+    if (!entry || typeof entry.title !== "string") return [];
+    return [{
+      title: entry.title.slice(0, 120),
+      date: typeof entry.date === "string" ? entry.date.slice(0, 60) : "",
+      caption: typeof entry.caption === "string" ? entry.caption.slice(0, 600) : "",
+      photos: Array.isArray(entry.photos)
+        ? entry.photos.filter((url: unknown): url is string => typeof url === "string" && Boolean(websiteLink(url))).slice(0, 3)
+        : [],
+    }];
+  });
+}
+
+type PersonalWebsiteProps = {
+  preview?: "mobile" | "desktop";
+  achievements?: unknown;
+  careerText?: string;
+  careerPage?: boolean;
+  cvUrl?: string;
+  socials?: Partial<Record<(typeof socialPlatforms)[number][0], string>>;
+  layout: "portfolio" | "personal-brand";
+  name: string;
+  logo?: string | null;
+  aboutPage?: boolean;
+  aboutText?: string;
+  milestones?: string[];
+  template?: string;
+  role?: string;
+  quote?: string;
+  profileUrl?: string;
+  profileLabel?: string;
+  headline?: string;
+  introduction: string;
+  bio: string;
+  profileHeading?: string;
+  profileImage?: string | null;
+  image?: string | null;
+  extraImages?: string[];
+  rotatePortraits?: boolean;
+  showStorvoBranding?: boolean;
+  background?: string;
+  accent?: string;
+  work: { title: string; description?: string; imageUrl: string }[];
+  email?: string | null;
+  whatsapp?: string | null;
+};
+
+export default function PersonalWebsite({
+  layout,
+  preview,
+  socials,
+  name,
+  logo,
+  aboutPage = false,
+  aboutText,
+  milestones = [],
+  achievements,
+  careerText,
+  careerPage = false,
+  cvUrl,
+  template,
+  role,
+  quote,
+  profileUrl,
+  profileLabel,
+  headline,
+  introduction,
+  bio,
+  profileHeading,
+  profileImage,
+  image,
+  extraImages = [],
+  rotatePortraits = false,
+  showStorvoBranding = false,
+  background,
+  accent,
+  work,
+  email,
+  whatsapp,
+}: PersonalWebsiteProps) {
+  const portraits = [...new Set([image, ...extraImages].filter((url): url is string => Boolean(url)))];
+  const count = portraits.length;
+  const [portraitIndex, setPortraitIndex] = useState(0);
+  const [playing, setPlaying] = useState(rotatePortraits);
+  const reducedMotion = useReducedMotion();
+  const activePortrait = count ? portraits[portraitIndex % count] : undefined;
+  const nextPortrait = count > 1 ? portraits[(portraitIndex + 1) % count] : undefined;
+  useEffect(() => {
+    if (!nextPortrait || !playing || reducedMotion) return;
+    const preload = new Image();
+    preload.src = nextPortrait;
+  }, [nextPortrait, playing, reducedMotion]);
+
+  useEffect(() => {
+    if (count < 2 || !playing || reducedMotion) return;
+    const timer = window.setInterval(() => setPortraitIndex((index) => (index + 1) % count), 4200);
+    return () => window.clearInterval(timer);
+  }, [count, playing, reducedMotion]);
+
+  const desktopHero = preview === "desktop" ? "grid-cols-2" : preview === "mobile" ? "" : "md:grid-cols-2";
+  const portfolio = layout === "portfolio";
+  const studio = !portfolio && template === "studio";
+  const archive = portfolio && template === "archive";
+  const surface = background || (studio ? "#E6A472" : archive ? "#262B28" : portfolio ? "#E8EDF7" : "#102653");
+  const profileLink = websiteLink(profileUrl);
+  const featuredAchievements = readAchievements(achievements).filter((entry) => entry.title.trim());
+  const cvLink = websiteLink(cvUrl);
+  const hasCareerPage = Boolean(careerText || cvLink);
+  const hasAboutPage = Boolean(aboutText);
+  const showProfile = Boolean(bio || profileImage || profileHeading || quote || profileLink);
+  const profileDestination = profileLink ? new URL(profileLink) : undefined;
+  const channels = [1, 3, 5].map((index) => {
+    const channel = Number.parseInt(surface.slice(index, index + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+  const ink = luminance > 0.179 ? "#000000" : "#FFFFFF";
+  const phone = whatsapp?.replace(/\D/g, "");
+  const contact = email ? "mailto:" + email : phone ? "https://wa.me/" + phone : undefined;
+  const paragraphs = introduction.split(/\n+/).map((line) => line.trim()).filter(Boolean);
+  const hasWork = work.length > 0;
+  const projects = hasWork && (
+    <section id="personal-work" className="scroll-mt-24 border-t border-current/20 px-6 py-16 sm:px-12 lg:px-16">
+      <h2 className="font-serif text-4xl tracking-tight sm:text-5xl">{portfolio ? "Selected work" : "Projects and ventures"}</h2>
+      <div className={archive ? "mt-10 grid gap-10" : "mt-10 grid gap-x-8 gap-y-12 grid-cols-2 lg:grid-cols-3"}>
+        {work.map((item, index) => {
+          const link = websiteLink(item.description);
+          return (
+            <figure key={item.imageUrl + index} className={archive ? "grid items-center gap-6 border-b border-current/20 pb-8 md:grid-cols-2" : undefined}>
+              <img src={item.imageUrl} alt="" loading="lazy"
+                className="aspect-[4/3] w-full bg-white object-contain" />
+              <figcaption className="py-4">
+                <h3 className="break-words font-serif text-xl sm:text-3xl">{item.title}</h3>
+                {link ? (
+                  <a href={link} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block underline underline-offset-4">Visit {item.title} <span aria-hidden="true">↗</span></a>
+                ) : item.description && <p className="mt-2 max-w-prose leading-relaxed">{item.description}</p>}
+              </figcaption>
+            </figure>
+          );
+        })}
+      </div>
+    </section>
+  );
+
+  return (
+    <article style={{ backgroundColor: surface, color: ink, backgroundImage: "radial-gradient(ellipse at top right, color-mix(in srgb, " + ink + " 11%, transparent), transparent 55%)" }}>
+      <div className="mx-auto max-w-[90rem]">
+        {!preview && <nav aria-label="Personal website" className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 px-6 py-5 sm:px-12 lg:px-16">
+          <Link to="." aria-label={name + " home"} className="font-semibold tracking-tight hover:underline">
+            {logo ? <img src={logo} alt={name} className="h-10 w-auto max-w-36 rounded bg-white object-contain px-2 py-1" /> : name}
+          </Link>
+          <div className="flex flex-wrap gap-5 text-sm">
+            {hasAboutPage ? <Link to="?page=about" className="hover:underline">About Me</Link> : showProfile && <Link to={careerPage ? ".#personal-about" : "#personal-about"} className="hover:underline">About</Link>}
+            {hasCareerPage && <Link to="?page=career" className="hover:underline">Career</Link>}
+            {hasWork && <Link to={aboutPage || careerPage ? ".#personal-work" : "#personal-work"} className="hover:underline">Work</Link>}
+            {contact && <Link to={aboutPage || careerPage ? ".#personal-contact" : "#personal-contact"} className="hover:underline">Contact</Link>}
+          </div>
+        </nav>}
+        {careerPage && hasCareerPage ? (
+          <section className="px-6 py-16 sm:px-12 lg:px-16">
+            <Link to="." className="text-sm font-semibold underline underline-offset-4">Back to homepage</Link>
+            <h1 className="mt-6 font-serif text-5xl tracking-tight sm:text-7xl">Career</h1>
+            {careerText && <p className="mt-6 max-w-prose whitespace-pre-line text-lg leading-relaxed">{careerText}</p>}
+            {cvLink && <a href={cvLink} target="_blank" rel="noopener noreferrer" className="mt-6 inline-block underline underline-offset-4">View CV</a>}
+          </section>
+        ) : aboutPage && hasAboutPage ? (
+          <section className="grid items-start gap-8 px-6 py-16 sm:px-12 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:px-16">
+            <div>
+              <Link to="." className="text-sm font-semibold underline underline-offset-4">Back to homepage</Link>
+              <h1 className="mt-6 break-words font-serif text-5xl tracking-tight sm:text-7xl">About Me</h1>
+              <p className="mt-6 max-w-prose whitespace-pre-line text-lg leading-relaxed">{aboutText}</p>
+            </div>
+            {profileImage && <img src={profileImage} alt={name} className="max-h-[34rem] w-full object-cover object-top" />}
+          </section>
+        ) : (
+        <>
+        <header id="personal-home" className={studio ? "grid justify-items-center px-6 py-12 text-center sm:px-12 lg:py-20" : activePortrait
+          ? "grid items-center gap-5 px-6 pb-12 pt-4 sm:gap-7 sm:px-12 md:min-h-[36rem] lg:px-16 lg:pb-20 lg:pt-10 " + desktopHero
+          : "px-6 py-16 sm:px-12 lg:px-16 lg:py-24"}>
+          <div className={studio ? "min-w-0 pt-8" : activePortrait ? "min-w-0 self-center md:py-8 md:pr-7" : "min-w-0"}>
+            <span aria-hidden="true" className={"mb-6 block h-1 w-16 " + (studio ? "mx-auto" : "")} style={{ backgroundColor: accent || "#D93446" }} />
+            {logo && <img src={logo} alt="" className="mb-5 h-14 w-auto max-w-48 rounded bg-white object-contain px-3 py-1" />}
+            <h1 className="break-words font-serif text-[clamp(3.1rem,7vw,7.5rem)] leading-[0.94] tracking-[-0.065em]">{name}</h1>
+            {role && <p className="mt-4 text-lg font-semibold">{role}</p>}
+            {headline && headline !== name && headline !== role && <p className="mt-4 text-xl font-medium">{headline}</p>}
+            {paragraphs.map((paragraph, index) => (
+              <p key={index} className={"mt-5 max-w-[58ch] text-base leading-relaxed sm:text-lg " + (studio ? "mx-auto" : "")}>{paragraph}</p>
+            ))}
+            {(hasWork || contact) && <div className={"mt-8 flex flex-wrap items-center gap-6 " + (studio ? "justify-center" : "")}>
+              {contact && <a href="#personal-contact" className="inline-flex min-h-12 items-center border border-current px-6 font-semibold hover:underline">Get in touch <span aria-hidden="true" className="ml-3">↗</span></a>}
+              {hasWork && <a href="#personal-work" className="font-medium underline underline-offset-4">Explore my work</a>}
+            </div>}
+          </div>
+          {activePortrait && (
+            <figure className={studio ? "relative order-first m-0 aspect-square w-full max-w-[22rem] overflow-hidden rounded-full" : "isolate relative order-first m-0 aspect-[4/5] max-h-[65svh] w-full overflow-hidden rounded-t-[32%] rounded-b-lg bg-black/15 md:max-h-none " + (portfolio || preview === "mobile" ? "" : preview === "desktop" ? "order-last" : "md:order-last")}>
+              <motion.img key={activePortrait} src={activePortrait} alt={name}
+                initial={reducedMotion ? false : { opacity: 0.85, scale: 1.065 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{
+                  opacity: { duration: reducedMotion ? 0 : 0.35 },
+                  scale: { duration: reducedMotion ? 0 : count === 1 ? 2.2 : 1.2, ease: [0.22, 1, 0.36, 1] },
+                }}
+                className="absolute inset-0 size-full object-cover object-top" />
+              {count > 1 && (
+                <div className="absolute inset-x-3 bottom-3 z-10 flex flex-wrap items-center justify-center gap-1 sm:bottom-4">
+                  {portraits.map((url, index) => (
+                    <button key={url} type="button" aria-label={"Show portrait " + (index + 1)}
+                      aria-pressed={activePortrait === url}
+                      onClick={() => { setPlaying(false); setPortraitIndex(index); }}
+                      className={"grid size-10 place-items-center rounded-full bg-black/80 text-sm text-white " + (activePortrait === url ? "ring-2 ring-white" : "")}>
+                      {index + 1}
+                    </button>
+                  ))}
+                  {!reducedMotion && <button type="button" onClick={() => setPlaying((value) => !value)}
+                    className="ml-1 min-h-10 rounded-full bg-black/80 px-4 text-sm text-white">
+                    {playing ? "Pause" : "Play"}
+                  </button>}
+                </div>
+              )}
+            </figure>
+          )}
+        </header>
+        {portfolio && projects}
+        {showProfile && (
+          <section id="personal-about" className="grid scroll-mt-24 gap-8 border-t border-current/20 px-6 py-16 sm:px-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] md:items-center lg:px-16">
+            {profileImage && <img src={profileImage} alt={name} loading="lazy" className="aspect-[4/5] w-full max-w-sm object-cover object-top" />}
+            <div className={profileImage ? undefined : "md:col-span-2"}>
+              <h2 className="font-serif text-4xl tracking-tight sm:text-5xl">{profileHeading || "About"}</h2>
+              {bio && <p className="mt-6 max-w-prose whitespace-pre-line text-lg leading-relaxed">{bio}</p>}
+              {hasAboutPage && <Link to="?page=about" className="mt-6 block font-semibold underline underline-offset-4">Read my story</Link>}
+              {quote && <blockquote className="mt-8 border-l-2 pl-5 font-serif text-2xl">{quote}</blockquote>}
+              {profileLink && <a href={profileLink} target="_blank" rel="noopener noreferrer" className="mt-6 inline-block underline underline-offset-4">{profileLabel || "Professional profile"}</a>}
+            </div>
+          </section>
+        )}
+        {!portfolio && projects}
+        </>
+        )}
+        {!careerPage && featuredAchievements.length > 0 && (
+          <section className="border-t border-current/20 px-6 py-14 sm:px-12 lg:px-16">
+            <h2 className="font-serif text-4xl tracking-tight sm:text-5xl">Milestones &amp; achievements</h2>
+            <div className="mt-8 grid gap-8 md:grid-cols-2">
+              {featuredAchievements.map((entry, index) => (
+                <article key={index} className="min-w-0 border-b border-current/20 pb-6">
+                  {entry.photos.length > 0 && <div className={entry.photos.length === 1 ? "mb-5" : "mb-5 grid grid-cols-2 gap-2"}>
+                    {entry.photos.map((photo, photoIndex) => (
+                      <a key={photoIndex} href={websiteLink(photo)} target="_blank" rel="noopener noreferrer" aria-label={entry.title + " photo " + (photoIndex + 1)}>
+                        <img src={photo} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-lg bg-black/10 object-contain" />
+                      </a>
+                    ))}
+                  </div>}
+                  {entry.date && <p className="mb-2 text-sm font-medium">{entry.date}</p>}
+                  <h3 className="break-words font-serif text-2xl">{entry.title}</h3>
+                  {entry.caption && <p className="mt-2 whitespace-pre-line break-words leading-relaxed">{entry.caption}</p>}
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+        {!careerPage && milestones.length > 0 && (
+          <section className="border-t border-current/20 px-6 py-14 sm:px-12 lg:px-16">
+            <h2 className="font-serif text-4xl tracking-tight sm:text-5xl">Milestones</h2>
+            <ol className="mt-8 max-w-prose border-l border-current/30 pl-6">
+              {milestones.map((milestone, index) => (
+                <li key={index} className="relative py-3 leading-relaxed before:absolute before:-left-[29px] before:top-5 before:size-2 before:rounded-full before:bg-current">
+                  {milestone}
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+        {contact && (
+          <section id="personal-contact" className="flex scroll-mt-24 flex-wrap items-center justify-between gap-6 border-t border-current/20 px-6 py-12 sm:px-12 lg:px-16">
+            <h2 className="font-serif text-4xl tracking-tight">Get in touch</h2>
+            <a href={contact} className="break-all font-medium underline underline-offset-4">{email || "Message me on WhatsApp"}</a>
+          </section>
+        )}
+        {!preview && <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-current/20 px-6 py-8 text-sm sm:px-12 lg:px-16">
+          <Link to="." className="font-semibold hover:underline">{name}</Link>
+          <nav aria-label="Social and contact links" className="flex flex-wrap gap-4">
+            {socialPlatforms.map(([platform, label]) => {
+              const value = socials?.[platform];
+              if (!value) return null;
+              const url = websiteLink(createSocialUrl(platform, value));
+              if (!url) return null;
+              const destination = new URL(url);
+              if (profileDestination &&
+                destination.hostname.replace(/^www\./, "") === profileDestination.hostname.replace(/^www\./, "") &&
+                destination.pathname.replace(/\/$/, "") === profileDestination.pathname.replace(/\/$/, "")) return null;
+              return <a key={platform} href={url} target="_blank" rel="noopener noreferrer" className="hover:underline">{label}</a>;
+            })}
+            {phone && <a href={"https://wa.me/" + phone} className="hover:underline">WhatsApp</a>}
+            {showStorvoBranding && <a href="https://app.storvo.co/" className="hover:underline">Built with Storvo</a>}
+          </nav>
+        </footer>}
+      </div>
+    </article>
+  );
+}
