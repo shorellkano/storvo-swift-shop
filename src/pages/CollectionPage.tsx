@@ -11,7 +11,7 @@ const formatCurrency = (n: number) =>
   new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" }).format(n);
 
 const CollectionPage = () => {
-  const { storeSlug, collectionSlug } = useParams<{ storeSlug: string; collectionSlug: string }>();
+  const { slug: storeSlug, collectionSlug } = useParams<{ slug: string; collectionSlug: string }>();
   const navigate = useNavigate();
   const [collection, setCollection] = useState<any>(null);
   const [store, setStore] = useState<any>(null);
