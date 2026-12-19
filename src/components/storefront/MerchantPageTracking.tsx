@@ -1,4 +1,8 @@
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Outlet, useLocation, useParams } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 
 type TagCall = (...args: unknown[]) => void;
 type Pixel = TagCall & {
@@ -79,13 +83,15 @@ function readConsent(key: string): Consent | null {
   }
 }
 
-function TrackingPreferences({ storeId, ga4, meta }: { storeId: string; ga4: string; meta: string }) {
+function TrackingPreferences({ storeId, ga4, meta, canSend }: { storeId: string; ga4: string; meta: string; canSend: boolean }) {
   const storageKey = `storvo-marketing-consent:${storeId}:${ga4}:${meta}`;
   const [consent, setConsent] = useState(() => readConsent(storageKey));
   const [editing, setEditing] = useState(false);
+  const hasTracking = Boolean(ga4 || meta);
+  const expanded = editing || (canSend && hasTracking && consent === null);
 
   useEffect(() => {
-    if (consent !== "granted") return;
+    if (!canSend || consent !== "granted") return;
     if (ga4 && !sent.has(ga4)) {
       sent.add(ga4);
       sendGooglePageView(ga4);
@@ -94,7 +100,7 @@ function TrackingPreferences({ storeId, ga4, meta }: { storeId: string; ga4: str
       sent.add(meta);
       sendMetaPageView(meta);
     }
-  }, [consent, ga4, meta]);
+  }, [canSend, consent, ga4, meta]);
 
   function save(value: Consent) {
     if (value === "denied" && consent === "granted") {
@@ -115,40 +121,67 @@ function TrackingPreferences({ storeId, ga4, meta }: { storeId: string; ga4: str
   }
 
   return (
-    <aside aria-label="Tracking preferences" className="border-t bg-background px-4 py-3 text-sm text-foreground">
-      {editing || consent === null ? (
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
-          <p>Allow this store to measure visits with its analytics and advertising tools?</p>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className="rounded border px-3 py-1.5" onClick={() => save("denied")}>Decline</button>
-            <button type="button" className="rounded bg-primary px-3 py-1.5 text-primary-foreground" onClick={() => save("granted")}>Allow tracking</button>
+    <aside aria-label="Tracking preferences" className="pointer-events-none fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 text-sm text-foreground">
+      <div className="pointer-events-auto w-fit max-w-full rounded-lg border bg-background shadow-md">
+        {expanded ? (
+          <div className="max-w-sm space-y-3 px-4 py-3">
+            <p>{hasTracking
+              ? "Allow this website to measure visits with its analytics and advertising tools?"
+              : "This website has no optional analytics or advertising tags configured."}</p>
+            {hasTracking && (
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className="rounded border px-3 py-2" onClick={() => save("denied")}>Decline</button>
+                <button type="button" className="rounded bg-primary px-3 py-2 text-primary-foreground" onClick={() => save("granted")}>Allow tracking</button>
+              </div>
+            )}
+            {editing && (!canSend || consent !== null || !hasTracking) && (
+              <button type="button" className="underline" onClick={() => setEditing(false)}>Close preferences</button>
+            )}
           </div>
-        </div>
-      ) : (
-        <button type="button" className="underline" onClick={() => setEditing(true)}>Tracking preferences</button>
-      )}
+        ) : (
+          <button type="button" aria-expanded={false} className="min-h-11 rounded-lg px-3 underline" onClick={() => setEditing(true)}>Tracking preferences</button>
+        )}
+      </div>
     </aside>
   );
 }
 
-export default function MerchantPageTracking({ storeId, slug, config }: {
-  storeId: string;
-  slug: string;
-  config?: TrackingIds | null;
-}) {
-  if (typeof window === "undefined") return null;
-  const { hostname, pathname, search, hash } = window.location;
+export default function MerchantTrackingLayout() {
+  const { slug } = useParams();
+  const location = useLocation();
+  const { user, loading } = useAuth();
+  const { data: store } = useQuery({
+    queryKey: ["merchant-tracking", slug],
+    enabled: Boolean(slug),
+    queryFn: async () => {
+      const { data, error } = await supabase.from("stores")
+        .select("id, user_id, storefront_config")
+        .eq("slug", slug!)
+        .eq("is_active", true)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const { hostname, pathname } = window.location;
   const isStoreHome = hostname === slug + ".storvo.co" && pathname === "/";
   const isPreviewHome = hostname.endsWith(".vercel.app") &&
     import.meta.env.VITE_STORVO_TRACKING_PREVIEW_SLUG?.trim() === slug &&
     pathname === "/store/" + slug;
-  if ((!isStoreHome && !isPreviewHome) || search || hash) return null;
+  const canSend = !loading && Boolean(store) && user?.id !== store?.user_id &&
+    (isStoreHome || isPreviewHome) && !location.search && !location.hash;
 
+  const config = (store?.storefront_config as { marketingTracking?: TrackingIds } | null)?.marketingTracking;
   const ga4 = typeof config?.ga4MeasurementId === "string" && /^G-[A-Z0-9]{4,20}$/.test(config.ga4MeasurementId)
     ? config.ga4MeasurementId : "";
   const meta = typeof config?.metaPixelId === "string" && /^\d{5,25}$/.test(config.metaPixelId)
     ? config.metaPixelId : "";
-  if (!ga4 && !meta) return null;
 
-  return <TrackingPreferences key={JSON.stringify([storeId, ga4, meta])} storeId={storeId} ga4={ga4} meta={meta} />;
+  return (
+    <>
+      <Outlet />
+      {store && <TrackingPreferences key={JSON.stringify([store.id, ga4, meta])} storeId={store.id} ga4={ga4} meta={meta} canSend={canSend} />}
+    </>
+  );
 }

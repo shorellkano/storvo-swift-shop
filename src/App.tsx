@@ -32,6 +32,7 @@ import VerificationPage from "./pages/dashboard/VerificationPage";
 import TeamMembersPage from "./pages/dashboard/TeamMembersPage";
 import InviteAccept from "./pages/InviteAccept";
 import Storefront from "./pages/Storefront";
+import MerchantTrackingLayout from "@/components/storefront/MerchantPageTracking";
 import StoreLegalPage from "./pages/StoreLegalPage";
 import Checkout from "./pages/Checkout";
 import ResetPassword from "./pages/ResetPassword";
@@ -216,32 +217,13 @@ const AppRoutes = () => {
         element={<InviteAccept />}
       />
 
-      {/* Public storefront */}
-      <Route
-        path="/store/:slug"
-        element={<Storefront />}
-      />
-
-      <Route
-        path="/store/:storeSlug/p/:productSlug"
-        element={<ProductPage />}
-      />
-
-      <Route
-        path="/store/:storeSlug/c/:collectionSlug"
-        element={<CollectionPage />}
-      />
-
-      <Route
-        path="/store/:slug/checkout"
-        element={<Checkout />}
-      />
-
-      {/* Store-specific legal pages */}
-      <Route
-        path="/store/:slug/:policy"
-        element={<StoreLegalPage />}
-      />
+      <Route path="/store/:slug" element={<MerchantTrackingLayout />}>
+        <Route index element={<Storefront />} />
+        <Route path="p/:productSlug" element={<ProductPage />} />
+        <Route path="c/:collectionSlug" element={<CollectionPage />} />
+        <Route path="checkout" element={<Checkout />} />
+        <Route path=":policy" element={<StoreLegalPage />} />
+      </Route>
 
       <Route
         path="/order/:orderNumber"

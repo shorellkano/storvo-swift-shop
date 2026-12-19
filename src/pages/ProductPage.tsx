@@ -26,7 +26,7 @@ const setOgMeta = (property: string, content: string) => {
 };
 
 const ProductPage = () => {
-  const { storeSlug, productSlug } = useParams<{ storeSlug: string; productSlug: string }>();
+  const { slug: storeSlug, productSlug } = useParams<{ slug: string; productSlug: string }>();
   const navigate = useNavigate();
   const [product, setProduct] = useState<any>(null);
   const variants = useProductVariants(product);
