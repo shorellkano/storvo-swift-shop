@@ -1,3 +1,4 @@
+import PersonalWebsite, { readAchievements } from "@/components/storefront/PersonalWebsite";
 import {
   useEffect,
   useRef,
@@ -330,6 +331,10 @@ const StoreSettings = () => {
   const [facebook, setFacebook] =
     useState("");
   const [websiteBackground, setWebsiteBackground] = useState("");
+  const [templatePreview, setTemplatePreview] = useState<"mobile" | "desktop" | null>(null);
+  const [personalAchievements, setPersonalAchievements] = useState<ReturnType<typeof readAchievements>>([]);
+  const [personalCareer, setPersonalCareer] = useState("");
+  const [personalCvUrl, setPersonalCvUrl] = useState("");
   const [personalAbout, setPersonalAbout] = useState("");
   const [personalMilestones, setPersonalMilestones] = useState("");
   const [personalPortraits, setPersonalPortraits] = useState<string[]>([]);
@@ -387,6 +392,9 @@ const [logoUrl, setLogoUrl] =
     setWebsiteBackground(typeof config.websiteBackground === "string" && /^#[0-9a-f]{6}$/i.test(config.websiteBackground) ? config.websiteBackground : "");
     setPersonalPortraits(Array.isArray(config.personalPortraits) ? config.personalPortraits.filter((url: unknown): url is string => typeof url === "string" && /^https?:\/\//i.test(url)).slice(0, 3) : []);
     setRotatePortraits(config.rotatePortraits === true);
+    setPersonalAchievements(readAchievements(config.personalAchievements));
+    setPersonalCareer(typeof config.personalCareer === "string" ? config.personalCareer : "");
+    setPersonalCvUrl(typeof config.personalCvUrl === "string" ? config.personalCvUrl : "");
     setPersonalAbout(typeof config.personalAbout === "string" ? config.personalAbout : "");
     setPersonalMilestones(Array.isArray(config.personalMilestones) ? config.personalMilestones.filter((entry: unknown) => typeof entry === "string").slice(0, 12).join("\n") : "");
     setPersonalTemplate(config.personalTemplate === "studio" || config.personalTemplate === "archive" ? config.personalTemplate : "classic");
@@ -984,7 +992,7 @@ setPaymentMode(
     galleryInputRef.current?.click();
   };
 
-  const handleHeroUpload = async (event: ChangeEvent<HTMLInputElement>, field: "heroImageUrl" | "mobileHeroImageUrl" | "personalPortrait" = "heroImageUrl") => {
+  const handleHeroUpload = async (event: ChangeEvent<HTMLInputElement>, field: "heroImageUrl" | "mobileHeroImageUrl" | "personalPortrait" | "achievement" = "heroImageUrl", achievementIndex?: number) => {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file || !store || saving || uploadingHero || (field === "personalPortrait" && personalPortraits.length >= 3)) return;
@@ -1003,9 +1011,13 @@ setPaymentMode(
       if (error) throw error;
       const { data: { publicUrl } } = bucket.getPublicUrl(storagePath);
       if (field === "personalPortrait") setPersonalPortraits((current) => [...current, publicUrl].slice(0, 3));
-      else updateHomepage(field, publicUrl);
+      else if (field === "achievement") {
+        setPersonalAchievements((current) => current.map((entry, index) => index === achievementIndex
+          ? { ...entry, photos: [...entry.photos, publicUrl].slice(0, 3) }
+          : entry));
+      } else updateHomepage(field, publicUrl);
       if (homepage.storefrontType === "product" && field === "heroImageUrl") updateHomepage("mobileHeroImageUrl", "");
-      toast({ title: "Hero image uploaded", description: "Save your settings to publish the new image." });
+      toast({ title: field === "achievement" ? "Achievement photo uploaded" : "Hero image uploaded", description: "Save your settings to publish the new image." });
     } catch (error: any) {
       toast({ title: "Upload failed", description: error?.message || "Please try again.", variant: "destructive" });
     } finally {
@@ -1715,6 +1727,9 @@ setPaymentMode(
         websiteBackground: websiteBackground || null,
         ...(personalLayout ? {
           personalLayout, personalTemplate, personalPortraits, rotatePortraits,
+          personalAchievements: personalAchievements.filter((entry) => entry.title.trim() || entry.date.trim() || entry.caption.trim() || entry.photos.length),
+          personalCareer: personalCareer.trim(),
+          personalCvUrl: personalCvUrl.trim(),
           personalAbout: personalAbout.trim().slice(0, 6000),
           personalMilestones: personalMilestones.split(/\r?\n/).map((entry) => entry.trim()).filter(Boolean).slice(0, 12),
         } : {}),
@@ -2212,11 +2227,73 @@ payment: {
                           ))}
                         </div>
                       </fieldset>
+                      <div className="flex flex-wrap gap-2 pt-3">
+                        <Button type="button" variant="outline" aria-pressed={templatePreview === "mobile"}
+                          onClick={() => setTemplatePreview(templatePreview === "mobile" ? null : "mobile")}>Mobile preview</Button>
+                        <Button type="button" variant="outline" aria-pressed={templatePreview === "desktop"}
+                          onClick={() => setTemplatePreview(templatePreview === "desktop" ? null : "desktop")}>Desktop preview</Button>
+                      </div>
+                      {templatePreview && (
+                        <div className="overflow-auto rounded-lg border">
+                          <div className={templatePreview === "mobile" ? "mx-auto max-w-[390px]" : "min-w-[800px]"}>
+                            <PersonalWebsite preview={templatePreview} layout={personalLayout} template={personalTemplate}
+                              name={name.trim() || "Your name"} logo={logoUrl} image={homepage.heroImageUrl}
+                              introduction={homepage.heroDescription} background={websiteBackground} accent={brandColor}
+                              extraImages={personalPortraits} work={homepage.galleryItems} />
+                          </div>
+                        </div>
+                      )}
                       <div className="space-y-2 pt-4">
                         <Label htmlFor="personal-about-page">About Me page</Label>
                         <p className="text-sm text-muted-foreground">Add a longer bio to publish a separate About Me view.</p>
                         <Textarea id="personal-about-page" value={personalAbout} maxLength={6000} rows={6}
                           onChange={(event) => setPersonalAbout(event.target.value)} />
+                      </div>
+                      <fieldset className="space-y-4 border-t pt-4">
+                        <legend className="text-sm font-semibold">Milestones &amp; achievements with photos</legend>
+                        {personalAchievements.map((entry, index) => (
+                          <div key={index} className="space-y-3 rounded-lg border p-3">
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="text-sm font-semibold">Achievement {index + 1}</p>
+                              <Button type="button" variant="ghost" size="sm" disabled={saving || uploadingHero}
+                                onClick={() => setPersonalAchievements((current) => current.filter((_, position) => position !== index))}>Remove achievement</Button>
+                            </div>
+                            {(["title", "date", "caption"] as const).map((field) => (
+                              <label key={field} className="block space-y-1 text-sm">
+                                <span className="capitalize">{field}</span>
+                                <Input value={entry[field]} maxLength={field === "title" ? 120 : field === "date" ? 60 : 600}
+                                  onChange={(event) => {
+                                    const value = event.target.value;
+                                    setPersonalAchievements((current) => current.map((item, position) => position === index ? { ...item, [field]: value } : item));
+                                  }} />
+                              </label>
+                            ))}
+                            <div className="flex flex-wrap gap-3">
+                              {entry.photos.map((photo, photoIndex) => (
+                                <div key={photo} className="w-24">
+                                  <img src={photo} alt={"Achievement photo " + (photoIndex + 1)} className="aspect-square w-full rounded object-contain" />
+                                  <Button type="button" variant="ghost" size="sm" disabled={saving || uploadingHero}
+                                    onClick={() => setPersonalAchievements((current) => current.map((item, position) => position === index
+                                      ? { ...item, photos: item.photos.filter((url) => url !== photo) }
+                                      : item))}>Remove</Button>
+                                </div>
+                              ))}
+                            </div>
+                            <label className="block space-y-1 text-sm">
+                              <span>Add a photo ({entry.photos.length}/3)</span>
+                              <Input type="file" accept="image/jpeg,image/png,image/webp" disabled={saving || uploadingHero || entry.photos.length >= 3}
+                                onChange={(event) => handleHeroUpload(event, "achievement", index)} />
+                            </label>
+                          </div>
+                        ))}
+                        <Button type="button" variant="outline" disabled={saving || uploadingHero || personalAchievements.length >= 12}
+                          onClick={() => setPersonalAchievements((current) => [...current, { title: "", date: "", caption: "", photos: [] }])}>Add achievement</Button>
+                      </fieldset>
+                      <div className="space-y-2 border-t pt-4">
+                        <Label htmlFor="personal-career">Career page</Label>
+                        <Textarea id="personal-career" value={personalCareer} maxLength={6000} rows={5} onChange={(event) => setPersonalCareer(event.target.value)} />
+                        <Label htmlFor="personal-cv">Public CV link (optional)</Label>
+                        <Input id="personal-cv" value={personalCvUrl} maxLength={1000} onChange={(event) => setPersonalCvUrl(event.target.value)} />
                       </div>
                       <div className="space-y-2 pt-4">
                         <Label htmlFor="personal-milestones">Milestones</Label>

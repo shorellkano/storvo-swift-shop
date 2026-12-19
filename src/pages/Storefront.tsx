@@ -400,8 +400,10 @@ const [activeCategory, setActiveCategory] = useState("All");
       const serviceStore = businessModel === "service";
       const digitalStore = businessModel === "digital";
 
+      const personalLayout = asObject(storeData.storefront_config).personalLayout;
+      const personalSite = personalLayout === "personal-brand" || personalLayout === "portfolio";
       document.title = `${storeData.name} | ${
-        serviceStore ? "Services" : digitalStore ? "Digital products" : "Shop"
+        personalSite ? (personalLayout === "portfolio" ? "Portfolio" : "Personal Website") : serviceStore ? "Services" : digitalStore ? "Digital products" : "Shop"
       } on Storvo`;
       const setMeta = (property: string, content: string) => {
         let el = document.querySelector(`meta[property="${property}"]`) || document.querySelector(`meta[name="${property}"]`);
@@ -414,7 +416,7 @@ const [activeCategory, setActiveCategory] = useState("All");
         el.setAttribute("content", content);
       };
       setMeta("og:title", document.title);
-      setMeta("og:description", storeData.description || `${serviceStore ? "Explore services from" : "Shop"} ${storeData.name} on Storvo`);
+      setMeta("og:description", storeData.description || `${personalSite ? "Learn more about" : serviceStore ? "Explore services from" : "Shop"} ${storeData.name} on Storvo`);
       if (storeData.logo_url) setMeta("og:image", storeData.logo_url);
       setMeta("og:url", window.location.href);
       setMeta("og:type", "website");
@@ -774,6 +776,10 @@ setIsPro(proStatus === true);
               milestones={Array.isArray(store.storefront_config?.personalMilestones)
                 ? store.storefront_config.personalMilestones.filter((entry: unknown): entry is string => typeof entry === "string" && Boolean(entry.trim())).slice(0, 12)
                 : []}
+              achievements={store.storefront_config?.personalAchievements}
+              careerText={firstString(store.storefront_config?.personalCareer)}
+              careerPage={new URLSearchParams(location.search).get("page") === "career"}
+              cvUrl={firstString(store.storefront_config?.personalCvUrl)}
               template={store.storefront_config?.personalTemplate}
               extraImages={Array.isArray(store.storefront_config?.personalPortraits) ? store.storefront_config.personalPortraits.filter((url: unknown): url is string => typeof url === "string" && /^https?:\/\//i.test(url)).slice(0, 3) : []}
               rotatePortraits={store.storefront_config?.rotatePortraits === true}
