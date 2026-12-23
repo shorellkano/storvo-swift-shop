@@ -778,7 +778,7 @@ setIsPro(proStatus === true);
               careerText={firstString(store.storefront_config?.personalCareer)}
               careerPage={new URLSearchParams(location.search).get("page") === "career"}
               cvUrl={firstString(store.storefront_config?.personalCvUrl)}
-              template={store.storefront_config?.personalTemplate}
+              template={isPro ? store.storefront_config?.personalTemplate : "classic"}
               extraImages={Array.isArray(store.storefront_config?.personalPortraits) ? store.storefront_config.personalPortraits.filter((url: unknown): url is string => typeof url === "string" && /^https?:\/\//i.test(url)).slice(0, 3) : []}
               rotatePortraits={store.storefront_config?.rotatePortraits === true}
               showStorvoBranding={!isPro}
