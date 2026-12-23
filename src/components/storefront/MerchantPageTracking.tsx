@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Outlet, useLocation, useParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -20,7 +20,12 @@ type TrackingWindow = Window & {
 } & Partial<Record<`ga-disable-${string}`, boolean>>;
 
 const browser = () => window as TrackingWindow;
-const sent = new Set<string>();
+const initializedGoogle = new Set<string>();
+const initializedMeta = new Set<string>();
+const campaignKeys = new Set([
+  "utm_source", "utm_medium", "utm_campaign", "utm_id", "utm_term", "utm_content",
+  "gclid", "gbraid", "wbraid", "fbclid",
+]);
 
 function loadTag(id: string, src: string) {
   if (document.getElementById(id)) return;
@@ -31,21 +36,24 @@ function loadTag(id: string, src: string) {
   document.head.appendChild(script);
 }
 
-function sendGooglePageView(id: string) {
+function sendGooglePageView(id: string, pageUrl: string) {
   const win = browser();
   win.dataLayer ??= [];
   win.gtag ??= function () {
     win.dataLayer?.push(arguments);
   };
-  win.gtag("js", new Date());
-  win.gtag("config", id, {
-    send_page_view: false,
-    allow_google_signals: false,
-    allow_ad_personalization_signals: false,
-  });
+  if (!initializedGoogle.has(id)) {
+    if (initializedGoogle.size === 0) win.gtag("js", new Date());
+    win.gtag("config", id, {
+      send_page_view: false,
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+    });
+    initializedGoogle.add(id);
+  }
   win.gtag("event", "page_view", {
     send_to: id,
-    page_location: window.location.origin + window.location.pathname,
+    page_location: pageUrl,
     page_referrer: "",
   });
   loadTag("storvo-merchant-gtag", "https://www.googletagmanager.com/gtag/js?id=" + id);
@@ -65,8 +73,11 @@ function sendMetaPageView(id: string) {
     win.fbq = pixel;
     win._fbq = pixel;
   }
-  win.fbq("set", "autoConfig", false, id);
-  win.fbq("init", id);
+  if (!initializedMeta.has(id)) {
+    win.fbq("set", "autoConfig", false, id);
+    win.fbq("init", id);
+    initializedMeta.add(id);
+  }
   win.fbq("trackSingle", id, "PageView");
   loadTag("storvo-merchant-fbq", "https://connect.facebook.net/en_US/fbevents.js");
 }
@@ -83,24 +94,38 @@ function readConsent(key: string): Consent | null {
   }
 }
 
-function TrackingPreferences({ storeId, ga4, meta, canSend }: { storeId: string; ga4: string; meta: string; canSend: boolean }) {
+function TrackingPreferences({ storeId, ga4, meta, pageUrl, canSendMeta }: {
+  storeId: string;
+  ga4: string;
+  meta: string;
+  pageUrl: string | null;
+  canSendMeta: boolean;
+}) {
   const storageKey = `storvo-marketing-consent:${storeId}:${ga4}:${meta}`;
   const [consent, setConsent] = useState(() => readConsent(storageKey));
   const [editing, setEditing] = useState(false);
+  const lastGooglePage = useRef<string | null>(null);
+  const lastMetaPage = useRef<string | null>(null);
+  const canSend = Boolean(pageUrl && (ga4 || (meta && canSendMeta)));
   const hasTracking = Boolean(ga4 || meta);
   const expanded = editing || (canSend && hasTracking && consent === null);
 
   useEffect(() => {
-    if (!canSend || consent !== "granted") return;
-    if (ga4 && !sent.has(ga4)) {
-      sent.add(ga4);
-      sendGooglePageView(ga4);
+    if (!pageUrl) {
+      lastGooglePage.current = null;
+      lastMetaPage.current = null;
+      return;
     }
-    if (meta && !sent.has(meta)) {
-      sent.add(meta);
+    if (consent !== "granted") return;
+    if (ga4 && lastGooglePage.current !== pageUrl) {
+      sendGooglePageView(ga4, pageUrl);
+      lastGooglePage.current = pageUrl;
+    }
+    if (meta && canSendMeta && lastMetaPage.current !== pageUrl) {
       sendMetaPageView(meta);
+      lastMetaPage.current = pageUrl;
     }
-  }, [canSend, consent, ga4, meta]);
+  }, [pageUrl, canSendMeta, consent, ga4, meta]);
 
   function save(value: Consent) {
     if (value === "denied" && consent === "granted") {
@@ -164,13 +189,28 @@ export default function MerchantTrackingLayout() {
     },
   });
 
-  const { hostname, pathname } = window.location;
-  const isStoreHome = hostname === slug + ".storvo.co" && pathname === "/";
-  const isPreviewHome = hostname.endsWith(".vercel.app") &&
-    import.meta.env.VITE_STORVO_TRACKING_PREVIEW_SLUG?.trim() === slug &&
-    pathname === "/store/" + slug;
+  const { hostname, origin, pathname } = window.location;
+  const storefrontPath = "/store/" + slug;
+  const route = location.pathname === "/" ? storefrontPath : location.pathname.replace(/\/$/, "");
+  const relativePath = route.slice(storefrontPath.length);
+  const isLandingPage = route === storefrontPath ||
+    (route.startsWith(storefrontPath + "/") && /^\/(p|c)\/[^/]+$/.test(relativePath));
+  const isMerchantHost = hostname === slug + ".storvo.co";
+  const isAllowedPreview = hostname.endsWith(".vercel.app") &&
+    import.meta.env.VITE_STORVO_TRACKING_PREVIEW_SLUG?.trim() === slug;
   const canSend = !loading && Boolean(store) && user?.id !== store?.user_id &&
-    (isStoreHome || isPreviewHome) && !location.search && !location.hash;
+    isLandingPage && (isMerchantHost || isAllowedPreview);
+
+  const url = new URL(pathname, origin);
+  const campaign = new URLSearchParams(location.search);
+  let canSendMeta = !location.hash;
+  campaign.forEach((value, key) => {
+    if (campaignKeys.has(key)) url.searchParams.append(key, value);
+    else if (key !== "page" || (value !== "about" && value !== "career")) canSendMeta = false;
+  });
+  // Personal site subpages use a query parameter for routing.
+  const personalPage = campaign.get("page");
+  if (personalPage === "about" || personalPage === "career") url.searchParams.set("page", personalPage);
 
   const config = (store?.storefront_config as { marketingTracking?: TrackingIds } | null)?.marketingTracking;
   const ga4 = typeof config?.ga4MeasurementId === "string" && /^G-[A-Z0-9]{4,20}$/.test(config.ga4MeasurementId)
@@ -181,7 +221,7 @@ export default function MerchantTrackingLayout() {
   return (
     <>
       <Outlet />
-      {store && <TrackingPreferences key={JSON.stringify([store.id, ga4, meta])} storeId={store.id} ga4={ga4} meta={meta} canSend={canSend} />}
+      {store && <TrackingPreferences key={JSON.stringify([store.id, ga4, meta])} storeId={store.id} ga4={ga4} meta={meta} pageUrl={canSend ? url.href : null} canSendMeta={canSendMeta} />}
     </>
   );
 }
