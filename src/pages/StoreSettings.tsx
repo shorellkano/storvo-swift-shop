@@ -1726,7 +1726,7 @@ setPaymentMode(
         marketingTracking: cleanTracking,
         websiteBackground: websiteBackground || null,
         ...(personalLayout ? {
-          personalLayout, personalTemplate, personalPortraits, rotatePortraits,
+          personalLayout, personalTemplate: isPro ? personalTemplate : "classic", personalPortraits, rotatePortraits,
           personalAchievements: personalAchievements.filter((entry) => entry.title.trim() || entry.date.trim() || entry.caption.trim() || entry.photos.length),
           personalCareer: personalCareer.trim(),
           personalCvUrl: personalCvUrl.trim(),
@@ -2217,11 +2217,17 @@ payment: {
                             ? [{ value: "classic", title: "Gallery", detail: "Portrait and a grid of selected projects.", colour: "#E8EDF7" }, { value: "archive", title: "Archive", detail: "A dark, wide-format list with room for project stories.", colour: "#262B28" }]
                             : [{ value: "classic", title: "Editorial", detail: "A full-height portrait alongside your introduction.", colour: "#102653" }, { value: "studio", title: "Studio", detail: "A centred portrait and warm, colourful composition.", colour: "#E6A472" }]
                           ).map((option) => (
-                            <button key={option.value} type="button" aria-pressed={personalTemplate === option.value}
-                              className={"rounded-xl border p-4 text-left " + (personalTemplate === option.value ? "border-primary bg-primary/5" : "border-border")}
-                              onClick={() => setPersonalTemplate(option.value)}>
+                            <button key={option.value} type="button" aria-pressed={(isPro ? personalTemplate : "classic") === option.value}
+                              className={"rounded-xl border p-4 text-left " + ((isPro ? personalTemplate : "classic") === option.value ? "border-primary bg-primary/5" : "border-border")}
+                              onClick={() => {
+                                if (!isPro && option.value !== "classic") {
+                                  setShowUpgrade(true);
+                                  return;
+                                }
+                                setPersonalTemplate(option.value);
+                              }}>
                               <span aria-hidden="true" className="mb-3 block h-2 w-10 rounded-full" style={{ backgroundColor: option.colour }} />
-                              <span className="block font-semibold">{option.title}</span>
+                              <span className="block font-semibold">{option.title}{option.value !== "classic" && <span className="ml-2 text-xs text-muted-foreground">Pro</span>}</span>
                               <span className="mt-1 block text-sm text-muted-foreground">{option.detail}</span>
                             </button>
                           ))}
@@ -2236,7 +2242,7 @@ payment: {
                       {templatePreview && (
                         <div className="overflow-auto rounded-lg border">
                           <div className={templatePreview === "mobile" ? "mx-auto max-w-[390px]" : "min-w-[800px]"}>
-                            <PersonalWebsite preview={templatePreview} layout={personalLayout} template={personalTemplate}
+                            <PersonalWebsite preview={templatePreview} layout={personalLayout} template={isPro ? personalTemplate : "classic"}
                               name={name.trim() || "Your name"} logo={logoUrl} image={homepage.heroImageUrl}
                               introduction={homepage.heroDescription} background={websiteBackground} accent={brandColor}
                               extraImages={personalPortraits} work={homepage.galleryItems} />
