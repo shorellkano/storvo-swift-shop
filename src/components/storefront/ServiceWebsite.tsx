@@ -102,6 +102,7 @@ type ServiceWebsiteProps = {
   whyChooseHeading: string;
   heroEyebrow: string;
   aboutHighlightHeading: string;
+  servicesHeading?: string;
   servicesIntroduction: string;
   galleryItems: GalleryItem[];
   upcomingEvents: UpcomingEvent[];
@@ -314,6 +315,7 @@ const ServiceWebsite = ({
   whyChooseHeading,
   heroEyebrow,
   aboutHighlightHeading,
+  servicesHeading = "Featured services",
   servicesIntroduction,
   galleryItems,
   upcomingEvents,
@@ -1076,7 +1078,7 @@ const ServiceWebsite = ({
                   What we do
                 </p>
                 <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-foreground sm:text-4xl">
-                  Featured services
+                  {servicesHeading}
                 </h2>
                 {servicesIntroduction && (
                   <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">

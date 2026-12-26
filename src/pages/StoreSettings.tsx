@@ -1725,8 +1725,9 @@ setPaymentMode(
         ...previousConfig,
         marketingTracking: cleanTracking,
         websiteBackground: websiteBackground || null,
+        personalLayout,
         ...(personalLayout ? {
-          personalLayout, personalTemplate, personalPortraits, rotatePortraits,
+          personalTemplate, personalPortraits, rotatePortraits,
           personalAchievements: personalAchievements.filter((entry) => entry.title.trim() || entry.date.trim() || entry.caption.trim() || entry.photos.length),
           personalCareer: personalCareer.trim(),
           personalCvUrl: personalCvUrl.trim(),
@@ -2185,11 +2186,30 @@ payment: {
                     </CardTitle>
 
                     <CardDescription>
-                      Automatically configured from your onboarding answers.
+                      Choose how your published website presents your business.
                     </CardDescription>
                   </CardHeader>
 
-                  <CardContent>
+                  <CardContent className="space-y-3">
+                    {homepage.storefrontType !== "digital" && (
+                      <>
+                        <Label htmlFor="website-type">Website type</Label>
+                        <select id="website-type" className="block w-full rounded-md border bg-background p-2"
+                          value={personalLayout ?? homepage.storefrontType}
+                          onChange={(event) => {
+                            const value = event.target.value;
+                            setPersonalLayout(value === "portfolio" || value === "personal-brand" ? value : null);
+                            setPersonalTemplate("classic");
+                            updateHomepage("storefrontType", value === "product" ? "product" : "service");
+                          }}>
+                          <option value="product">Physical products</option>
+                          <option value="service">Service business</option>
+                          <option value="portfolio">Portfolio</option>
+                          <option value="personal-brand">Personal Brand</option>
+                        </select>
+                        <p className="text-sm text-muted-foreground">Save settings to apply this layout, then preview your website.</p>
+                      </>
+                    )}
                     <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/30 p-4">
                       <BriefcaseBusiness className="h-5 w-5 shrink-0 text-primary" />
                       <div><p className="font-semibold">{personalLayout ? "Personal website" : homepage.storefrontType === "service" ? "Service business" : homepage.storefrontType === "digital" ? "Digital products" : "Physical products"}</p><p className="text-sm text-muted-foreground">Your dashboard and website are configured for this business model.</p></div>
