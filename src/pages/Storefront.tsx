@@ -292,7 +292,12 @@ const resolveServiceContent = (store: any) => {
         { title: "Choose your menu", description: "Discuss your preferred grills, sides and serving options." },
         { title: "Review your quote", description: "Confirm the menu and arrangements with the catering team." },
       ] : serviceDefaults.processSteps : processSteps,
-    reasons: serviceDefaults && reasons.length > 0 && reasons.every((reason) => /^(Easy online ordering|Clear product information|Secure checkout|Direct customer support)$/i.test(reason))
+    catering,
+    showTrustInformation: (homepage.showTrustStrip ?? asObject(config.storefront).showTrustStrip) !== false,
+    showServices: homepage.showFeaturedSection !== false,
+    reasons: catering && (!reasons.length || reasons.every((reason) => /^(Easy online ordering|Clear product information|Secure checkout|Direct customer support|Professional service|Clear communication|Reliable delivery|Support built around your needs)$/i.test(reason)))
+      ? ["Outdoor BBQ and live grilling", "Menus tailored to your occasion", "Portions planned around your guest count", "Quotes based on your event details"]
+      : serviceDefaults && reasons.length > 0 && reasons.every((reason) => /^(Easy online ordering|Clear product information|Secure checkout|Direct customer support)$/i.test(reason))
       ? serviceDefaults.reasons : reasons,
     galleryItems:
       homepage.showGallery === false ? [] : galleryItems,
@@ -364,8 +369,9 @@ const resolveServiceContent = (store: any) => {
       "Explore the main ways the business can support you.",
     ),
     whyChooseHeading: firstString(
-      homepage.whyChooseHeading,
-      "Professional service, clearly delivered.",
+      catering && /^Professional service, clearly delivered\.?$/i.test(firstString(homepage.whyChooseHeading))
+        ? undefined : homepage.whyChooseHeading,
+      catering ? "Outdoor grills and catering for your occasion" : "Professional service, clearly delivered.",
     ),
   };
 };
@@ -860,14 +866,15 @@ setIsPro(proStatus === true);
             secondaryCta={serviceContent.secondaryCta}
             enquiryButtonText={serviceContent.enquiryButtonText}
             services={
-  serviceRecords.length > 0
+  !serviceContent.showServices ? [] : serviceRecords.length > 0
     ? serviceRecords
     : serviceContent.services
 }
-            trustPoints={serviceContent.trustPoints}
+            trustPoints={serviceContent.showTrustInformation ? serviceContent.trustPoints : []}
             processSteps={serviceContent.processSteps}
-            reasons={serviceContent.reasons}
+            reasons={serviceContent.showTrustInformation ? serviceContent.reasons : []}
             whyChooseHeading={serviceContent.whyChooseHeading}
+            processHeading={serviceContent.catering ? "From event details to a tailored quote" : undefined}
             heroEyebrow={serviceContent.heroEyebrow}
             aboutHighlightHeading={serviceContent.aboutHighlightHeading}
             servicesHeading={serviceContent.servicesHeading}
