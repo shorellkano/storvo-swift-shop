@@ -100,6 +100,7 @@ type ServiceWebsiteProps = {
   processSteps: ProcessStep[];
   reasons: string[];
   whyChooseHeading: string;
+  processHeading?: string;
   heroEyebrow: string;
   aboutHighlightHeading: string;
   servicesHeading?: string;
@@ -313,6 +314,7 @@ const ServiceWebsite = ({
   processSteps,
   reasons,
   whyChooseHeading,
+  processHeading = "A clear path from enquiry to delivery.",
   heroEyebrow,
   aboutHighlightHeading,
   servicesHeading = "Featured services",
@@ -1263,7 +1265,7 @@ const ServiceWebsite = ({
               How it works
             </p>
             <h2 className="mt-3 font-display text-3xl font-bold text-foreground sm:text-4xl">
-              A clear path from enquiry to delivery.
+              {processHeading}
             </h2>
             <div className={`mt-5 grid gap-2 sm:mt-8 sm:gap-4 ${processSteps.length === 1 ? "grid-cols-1" : processSteps.length === 2 ? "sm:grid-cols-2" : processSteps.length === 3 ? "md:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-4"}`}>
               {processSteps
