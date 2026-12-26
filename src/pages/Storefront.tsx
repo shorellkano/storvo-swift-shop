@@ -1,3 +1,4 @@
+import ServiceEnquiryModal from "@/components/storefront/ServiceEnquiryModal";
 import PersonalWebsite from "@/components/storefront/PersonalWebsite";
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
@@ -354,6 +355,7 @@ const Storefront = () => {
   const [products, setProducts] = useState<any[]>([]);
   const [shopCollections,setShopCollections]=useState<any[]>([]);
   const [serviceRecords, setServiceRecords] = useState<ServiceItem[]>([]);
+  const [showContactEnquiry, setShowContactEnquiry] = useState(false);
   const [showCart, setShowCart] = useState(false);
   const { cart, addToCart: hookAddToCart, updateQuantity, removeFromCart, cartCount, cartTotal } = useCart(slug);
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
@@ -728,12 +730,27 @@ setIsPro(proStatus === true);
     );
   };
 
+  const isEnquiryAction = (label: string) => /\b(?:quotes?|quotations?|enquir(?:y|ies|e)|inquir(?:y|ies|e))\b/i.test(label);
+  const contactEnquiry = showContactEnquiry && slug && (
+    <ServiceEnquiryModal
+      open
+      storeSlug={slug}
+      serviceTitle=""
+      storeName={store.name}
+      brandColor={brandColor}
+      onClose={() => setShowContactEnquiry(false)}
+      onWhatsApp={store.whatsapp_number ? () => openBusinessWhatsApp(
+        `Hello ${store.name}, I would like to request a quote. Could we discuss the details?`,
+      ) : undefined}
+    />
+  );
   const personalLayout = store.storefront_config?.personalLayout;
   const savedBackground = store.storefront_config?.websiteBackground;
   const websiteBackground = typeof savedBackground === "string" && /^#[0-9a-f]{6}$/i.test(savedBackground) ? savedBackground : undefined;
   if (isServiceStore || personalLayout === "portfolio" || personalLayout === "personal-brand") {
     return (
       <div className="min-h-screen bg-background" style={{ backgroundColor: websiteBackground }}>
+        {contactEnquiry}
         {isOwner && (
           <div className="sticky top-0 z-50 border-b border-border/60 bg-card/95 backdrop-blur-xl">
             <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -853,6 +870,10 @@ setIsPro(proStatus === true);
             showDeliveryPolicy={false}
             showReturnsPolicy={false}
             onPrimaryAction={() => {
+              if (isEnquiryAction(serviceContent.primaryCta)) {
+                setShowContactEnquiry(true);
+                return;
+              }
               document
                 .getElementById("service-services")
                 ?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1092,6 +1113,7 @@ const filteredProducts = products.filter(
 );
   return (
   <div className="min-h-screen bg-background" style={websiteBackground ? { backgroundColor: websiteBackground } : retail ? { background: `linear-gradient(180deg, ${brandColor}0D, ${accentColor}08 65%, #ffffff)` } : undefined}>
+    {contactEnquiry}
     <header className="sticky top-0 z-40 border-b border-border/60 bg-card/90 backdrop-blur-xl" style={(retail || isDigitalStore) ? {borderTop: `3px solid ${accentColor}`, color: brandColor} : undefined}>
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-3">
@@ -1425,8 +1447,8 @@ const filteredProducts = products.filter(
             accentColor={accentColor}
             theme={theme}
             productCount={products.length}
-            ctaLabel={products.length ? productPrimaryCta : hasGallery ? "Explore the lookbook" : hasRetailContact ? "Get in touch" : ""}
-            onShop={() => scrollToRetail(shopTarget)}
+            ctaLabel={products.length || isEnquiryAction(productPrimaryCta) ? productPrimaryCta : hasGallery ? "Explore the lookbook" : hasRetailContact ? "Get in touch" : ""}
+            onShop={() => isEnquiryAction(productPrimaryCta) ? setShowContactEnquiry(true) : scrollToRetail(shopTarget)}
           /> : isDigitalStore ? (
             <section className="overflow-hidden rounded-3xl px-6 py-10 sm:px-10 sm:py-14" style={{
               backgroundColor: buttonColor(brandColor),
@@ -1495,7 +1517,11 @@ featuredLabel={
       ? "1 product available"
       : `${products.length} products available`
 }
-            onShopNow={() =>
+            onShopNow={() => {
+              if (isEnquiryAction(productPrimaryCta)) {
+                setShowContactEnquiry(true);
+                return;
+              }
               document
                 .getElementById(
                   "store-products",
@@ -1504,8 +1530,12 @@ featuredLabel={
                   behavior: "smooth",
                   block: "start",
                 })
-            }
-            onBrowseCategories={() =>
+            }}
+            onBrowseCategories={() => {
+              if (isEnquiryAction(productSecondaryCta)) {
+                setShowContactEnquiry(true);
+                return;
+              }
               document
                 .getElementById(
                   "store-products",
@@ -1514,7 +1544,7 @@ featuredLabel={
                   behavior: "smooth",
                   block: "start",
                 })
-            }
+            }}
           />}
 
           {showProductTrust && (!(retail || isDigitalStore) || products.length > 0) && (
