@@ -288,6 +288,16 @@ const categoryOptions: Record<
       "Residential, commercial, specialist and contract cleaning.",
   },
   {
+    value: "event-catering",
+    label: "Food, Catering and Grills",
+    description: "Event catering, outdoor BBQ, live grills and custom food quotes.",
+  },
+  {
+    value: "business-group",
+    label: "Business Group or Conglomerate",
+    description: "Introduce the group and showcase the businesses under it.",
+  },
+  {
     value: "events",
     label: "Events and Creative Services",
     description:
@@ -573,6 +583,8 @@ const offeringSuggestions:Record<
       "Corporate vehicle hire",
       "Event transportation",
     ],
+
+    "event-catering": ["Outdoor BBQ", "Live grilling", "Asun", "Small chops", "Event catering"],
 
     consulting: [
       "Business consulting",
