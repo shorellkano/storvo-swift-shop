@@ -2637,7 +2637,7 @@ payment: {
                           {
                             key: "showTrustStrip" as const,
                             label:
-                              "Trust information",
+                              homepage.storefrontType === "service" ? "Trust information and Why choose us" : "Trust information",
                           },
                           {
                             key: "showFeaturedSection" as const,
