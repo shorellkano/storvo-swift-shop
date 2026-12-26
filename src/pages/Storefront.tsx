@@ -76,6 +76,7 @@ const detectSocialSource = (): string | null => {
 type ServiceItem = {
   title: string;
   description: string;
+  imageUrl?: string;
 };
 
 type ProcessStep = {
@@ -509,7 +510,7 @@ setIsPro(proStatus === true);
  } = await db
   .from("services")
     .select(
-      "id,name,short_description,description,display_order,is_active",
+      "id,name,short_description,description,display_order,is_active,service_images(image_url,display_order)",
     )
     .eq(
       "store_id",
@@ -542,6 +543,11 @@ setIsPro(proStatus === true);
   const liveServices =
     (serviceRows || []).map(
       (service: any) => ({
+        imageUrl: Array.isArray(service.service_images)
+          ? firstString(...service.service_images.slice().sort(
+              (a: any, b: any) => (a.display_order ?? 0) - (b.display_order ?? 0),
+            ).map((image: any) => image.image_url))
+          : undefined,
         title:
           cleanDisplayText(
             service.name,
