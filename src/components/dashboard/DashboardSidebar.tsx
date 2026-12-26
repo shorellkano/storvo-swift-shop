@@ -215,6 +215,13 @@ const DashboardSidebar = ({
         "orders.view" as const,
     },
 
+    ...(!isService && !isDigital ? [{
+      title: "Enquiries",
+      url: "/dashboard/enquiries",
+      icon: MessageSquareText,
+      permission: "orders.view" as const,
+    }] : []),
+
     {
       title:
         customerLabel,
