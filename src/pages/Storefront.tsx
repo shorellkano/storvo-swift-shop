@@ -226,11 +226,7 @@ const resolveServiceContent = (store: any) => {
 
   const services = normaliseServiceItems(
     homepage.services ?? generated.services,
-  ).map((item) => convertedProduct && /^Browse this product or category and view the available options\.?$/i.test(item.description)
-    ? { ...item, description: catering
-      ? `Ask about ${item.title} for your event date, venue and guest count.`
-      : `Get in touch for availability and a quote for ${item.title}.` }
-    : item);
+  );
   const trustPoints = normaliseStrings(
     homepage.trustPoints ?? generated.trustPoints,
     4,
@@ -866,9 +862,15 @@ setIsPro(proStatus === true);
             secondaryCta={serviceContent.secondaryCta}
             enquiryButtonText={serviceContent.enquiryButtonText}
             services={
-  !serviceContent.showServices ? [] : serviceRecords.length > 0
-    ? serviceRecords
-    : serviceContent.services
+              serviceContent.showServices
+                ? (serviceRecords.length > 0 ? serviceRecords : serviceContent.services).map((item) =>
+                    /^Browse this product or category and view the available options\.?$/i.test(item.description)
+                      ? { ...item, description: serviceContent.catering
+                        ? `Ask about ${item.title} for your event date, venue and guest count.`
+                        : `Get in touch for availability and a quote for ${item.title}.` }
+                      : item,
+                  )
+                : []
 }
             trustPoints={serviceContent.showTrustInformation ? serviceContent.trustPoints : []}
             processSteps={serviceContent.processSteps}
