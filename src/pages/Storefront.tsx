@@ -909,7 +909,8 @@ setIsPro(proStatus === true);
             showDeliveryPolicy={false}
             showReturnsPolicy={false}
             onPrimaryAction={() => {
-              if (isEnquiryAction(serviceContent.primaryCta)) {
+              if (isEnquiryAction(serviceContent.primaryCta) || !serviceContent.showServices ||
+                (!serviceRecords.length && !serviceContent.services.length)) {
                 setShowContactEnquiry(true);
                 return;
               }
