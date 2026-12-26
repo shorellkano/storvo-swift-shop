@@ -1,3 +1,4 @@
+import { generateStorefrontContent } from "@/storefront/storefrontContentGenerator";
 import ServiceEnquiryModal from "@/components/storefront/ServiceEnquiryModal";
 import PersonalWebsite from "@/components/storefront/PersonalWebsite";
 import { useEffect, useState } from "react";
@@ -207,9 +208,29 @@ const resolveServiceContent = (store: any) => {
   const branding = asObject(config.branding);
   const brand = asObject(config.brand);
 
+  const convertedProduct = resolveBusinessModel(store) === "service" &&
+    /^featured products$/i.test(firstString(generated.featuredLabel));
+  const catering = config.category === "event-catering" ||
+    /\b(bbq|barbecue|grill(?:s|ing|ed)?|catering|asun|small chops)\b/i.test(
+      [config.offering, homepage.heroHeadline, homepage.heroDescription, store?.description].join(" "),
+    );
+  const serviceDefaults = convertedProduct ? generateStorefrontContent({
+    businessName: firstString(store?.name),
+    businessModel: "service",
+    category: catering ? "event-catering" : "professional-services-neutral",
+    offering: firstString(config.offering),
+    targetAudience: firstString(config.targetAudience),
+    uniqueSellingPoint: firstString(config.uniqueSellingPoint),
+    serviceArea: firstString(homepage.serviceArea, config.serviceArea),
+  }) : undefined;
+
   const services = normaliseServiceItems(
     homepage.services ?? generated.services,
-  );
+  ).map((item) => convertedProduct && /^Browse this product or category and view the available options\.?$/i.test(item.description)
+    ? { ...item, description: catering
+      ? `Ask about ${item.title} for your event date, venue and guest count.`
+      : `Get in touch for availability and a quote for ${item.title}.` }
+    : item);
   const trustPoints = normaliseStrings(
     homepage.trustPoints ?? generated.trustPoints,
     4,
@@ -263,9 +284,16 @@ const resolveServiceContent = (store: any) => {
       "Make an enquiry",
     ),
     services,
-    trustPoints,
-    processSteps,
-    reasons,
+    trustPoints: serviceDefaults && trustPoints.some((point) => /^(Quality products|Secure checkout|Reliable ordering)$/i.test(point))
+      ? serviceDefaults.trustPoints : trustPoints,
+    processSteps: serviceDefaults && processSteps.some((step) => /^(Browse the collection|Place your order|Receive your order)$/i.test(step.title))
+      ? catering ? [
+        { title: "Tell us about your event", description: "Share your date, venue and guest count." },
+        { title: "Choose your menu", description: "Discuss your preferred grills, sides and serving options." },
+        { title: "Review your quote", description: "Confirm the menu and arrangements with the catering team." },
+      ] : serviceDefaults.processSteps : processSteps,
+    reasons: serviceDefaults && reasons.some((reason) => /^(Easy online ordering|Clear product information|Secure checkout)$/i.test(reason))
+      ? serviceDefaults.reasons : reasons,
     galleryItems:
       homepage.showGallery === false ? [] : galleryItems,
     upcomingEvents:
@@ -317,7 +345,9 @@ const resolveServiceContent = (store: any) => {
       "Learn more",
     ),
     heroEyebrow: firstString(
-      homepage.heroEyebrow,
+      /^featured products$/i.test(firstString(homepage.heroEyebrow)) && serviceDefaults
+        ? serviceDefaults.featuredLabel : homepage.heroEyebrow,
+      serviceDefaults?.featuredLabel,
       generated.featuredLabel,
       "Professional services",
     ),
@@ -327,7 +357,9 @@ const resolveServiceContent = (store: any) => {
     ),
     servicesHeading: firstString(homepage.sectionTitle, generated.sectionTitle, "Featured services"),
     servicesIntroduction: firstString(
-      homepage.servicesIntroduction,
+      /^Browse available products and find what suits you\.?$/i.test(firstString(homepage.servicesIntroduction)) && serviceDefaults
+        ? serviceDefaults.sectionSubtitle : homepage.servicesIntroduction,
+      serviceDefaults?.sectionSubtitle,
       generated.sectionSubtitle,
       "Explore the main ways the business can support you.",
     ),
