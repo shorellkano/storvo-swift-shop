@@ -100,6 +100,32 @@ const EVENT_CATEGORY_COPY: CategoryCopy = {
   eyebrow: "Luxury event planning",
 };
 
+const CATERING_CATEGORY_COPY: CategoryCopy = {
+  headline: {
+    professional: ["Event catering built around your occasion"],
+    warm: ["Good food for the people you bring together"],
+    premium: ["Food and live grills for memorable occasions"],
+    bold: ["Bring the grill to your next event"],
+    friendly: ["Tell us what you're celebrating"],
+  },
+  sectionTitle: "Menus and catering services",
+  sectionSubtitle: "Tell us your event date, venue and guest count for a tailored quote.",
+  eyebrow: "Food, catering and grills",
+};
+
+const GROUP_CATEGORY_COPY: CategoryCopy = {
+  headline: {
+    professional: ["Explore our group and its businesses"],
+    warm: ["Get to know the businesses in our group"],
+    premium: ["Our group and operating businesses"],
+    bold: ["Explore what our businesses do"],
+    friendly: ["Find the right business for your enquiry"],
+  },
+  sectionTitle: "Our businesses",
+  sectionSubtitle: "Explore the businesses within our group.",
+  eyebrow: "Group website",
+};
+
 const CARE_CATEGORY_COPY: CategoryCopy = {
   headline: {
     professional: [
@@ -802,6 +828,15 @@ const createGenericServiceDescription = (
   category: string,
 ) => {
   switch (category) {
+    case "event-catering":
+      if (/\basun\b/i.test(title)) return "Ask about asun portions and serving options for your event.";
+      if (/\bsmall chops\b/i.test(title)) return "Discuss a selection of small chops and portion sizes for your guest count.";
+      if (/\b(bbq|barbecue|grills?|grilling|grilled)\b/i.test(title)) return `Ask about ${title} options for your venue and guest count.`;
+      return `Request a tailored quote for ${title}, including your event date and location.`;
+
+    case "business-group":
+      return `Contact the group to learn more about ${title}.`;
+
     case "events":
       return "Event support tailored around your occasion and vision.";
 
@@ -1126,6 +1161,12 @@ const getCategoryCopy = (
   }
 
   switch (category) {
+    case "event-catering":
+      return CATERING_CATEGORY_COPY;
+
+    case "business-group":
+      return GROUP_CATEGORY_COPY;
+
     case "events":
       return EVENT_CATEGORY_COPY;
 
@@ -1173,7 +1214,8 @@ const getAudiencePhrase = (
       /^(for|serving|helping)\s+/i,
       "",
     )
-    .replace(/[.!?]+$/, "");
+    .replace(/[.!?]\s*,\s*/g, ", ")
+    .replace(/[.!?,]+$/, "");
 };
 
 const getAreaPhrase = (
@@ -1399,6 +1441,13 @@ const createAboutText = (
   if (
     businessModel === "service"
   ) {
+    if (input.category === "event-catering") {
+      return shorten(
+        `${businessName} provides food and catering for events${area ? ` across ${area}` : ""}.${usp ? ` ${normaliseSentence(usp)}` : ""}`,
+        300,
+      );
+    }
+
     if (
       input.category === "events"
     ) {
@@ -2448,9 +2497,9 @@ const normaliseGeneratorInput = (
   businessModel:
     input.businessModel,
   category:
-    cleanInputValue(
-      input.category,
-    ),
+    input.businessModel === "service" && ["", "other", "other-service", "professional-services"].includes(input.category.trim()) && /\b(catering|bbq|barbecue|grilling|grilled|asun|small chops)\b/i.test(input.offering)
+      ? "event-catering"
+      : cleanInputValue(input.category),
   offering:
     cleanInputValue(
       input.offering,
@@ -2671,6 +2720,8 @@ export const isServiceBusinessCategory = (
   category: string,
 ) =>
   [
+    "event-catering",
+    "business-group",
     "care-staffing",
     "cleaning",
     "events",
