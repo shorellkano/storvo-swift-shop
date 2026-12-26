@@ -2191,17 +2191,18 @@ payment: {
                   </CardHeader>
 
                   <CardContent className="space-y-3">
-                    {(homepage.storefrontType === "service" || personalLayout) && (
+                    {homepage.storefrontType !== "digital" && (
                       <>
                         <Label htmlFor="website-type">Website type</Label>
                         <select id="website-type" className="block w-full rounded-md border bg-background p-2"
-                          value={personalLayout ?? "service"}
+                          value={personalLayout ?? homepage.storefrontType}
                           onChange={(event) => {
                             const value = event.target.value;
                             setPersonalLayout(value === "portfolio" || value === "personal-brand" ? value : null);
                             setPersonalTemplate("classic");
-                            updateHomepage("storefrontType", "service");
+                            updateHomepage("storefrontType", value === "product" ? "product" : "service");
                           }}>
+                          <option value="product">Physical products</option>
                           <option value="service">Service business</option>
                           <option value="portfolio">Portfolio</option>
                           <option value="personal-brand">Personal Brand</option>
