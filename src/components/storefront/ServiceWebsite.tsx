@@ -352,8 +352,9 @@ const ServiceWebsite = ({
     useState<string | null>(
       null,
     );
-  const safeIntroduction =
-    cleanText(introduction);
+  const [introExpanded, setIntroExpanded] = useState(false);
+  const safeIntroduction = cleanText(introduction);
+  const introPreview = limitWords(safeIntroduction, 24);
   const safeAbout =
     cleanText(aboutText);
   const aboutPreview =
@@ -383,7 +384,7 @@ const ServiceWebsite = ({
       () =>
         limitWords(
           safeFounderBio,
-          72,
+          30,
         ),
       [safeFounderBio],
     );
@@ -391,7 +392,7 @@ const ServiceWebsite = ({
     safeFounderBio
       .split(" ")
       .filter(Boolean)
-      .length > 72;
+      .length > 30;
   const showFounderSection =
     founderEnabled &&
     Boolean(
@@ -656,12 +657,19 @@ const ServiceWebsite = ({
                 }}
               />
               {safeIntroduction && (
-                <p className="mt-4 max-w-xl text-sm leading-6 text-muted-foreground sm:mt-7 sm:text-lg sm:leading-8">
-                  {limitWords(
-                    safeIntroduction,
-                    38,
+                <div className="mt-4 max-w-xl sm:mt-7">
+                  <p className="text-sm leading-6 text-muted-foreground sm:text-lg sm:leading-8">
+                    {introExpanded ? safeIntroduction : introPreview}
+                  </p>
+                  {introPreview !== safeIntroduction && (
+                    <button type="button" aria-expanded={introExpanded} aria-label={introExpanded ? "Show less of the introduction" : "Read more of the introduction"}
+                      className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-bold"
+                      style={{ color: brandColor }} onClick={() => setIntroExpanded((current) => !current)}>
+                      {introExpanded ? "Show less" : "Read more"}
+                      {introExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                    </button>
                   )}
-                </p>
+                </div>
               )}
               <div className="mt-5 grid grid-cols-2 gap-2 sm:mt-8 sm:flex sm:flex-wrap sm:gap-3">
                 <Button
@@ -1025,6 +1033,8 @@ const ServiceWebsite = ({
                     {hasLongFounderBio && (
                       <button
                         type="button"
+                        aria-expanded={founderExpanded}
+                        aria-label={founderExpanded ? "Show less of the founder bio" : "Read more of the founder bio"}
                         onClick={() =>
                           setFounderExpanded(
                             (
