@@ -284,15 +284,15 @@ const resolveServiceContent = (store: any) => {
       "Make an enquiry",
     ),
     services,
-    trustPoints: serviceDefaults && trustPoints.some((point) => /^(Quality products|Secure checkout|Reliable ordering)$/i.test(point))
+    trustPoints: serviceDefaults && trustPoints.length > 0 && trustPoints.every((point) => /^(Quality products|Direct support|Secure checkout|Reliable ordering)$/i.test(point))
       ? serviceDefaults.trustPoints : trustPoints,
-    processSteps: serviceDefaults && processSteps.some((step) => /^(Browse the collection|Place your order|Receive your order)$/i.test(step.title))
+    processSteps: serviceDefaults && processSteps.length > 0 && processSteps.every((step) => /^(Browse the collection|Place your order|Receive your order)$/i.test(step.title))
       ? catering ? [
         { title: "Tell us about your event", description: "Share your date, venue and guest count." },
         { title: "Choose your menu", description: "Discuss your preferred grills, sides and serving options." },
         { title: "Review your quote", description: "Confirm the menu and arrangements with the catering team." },
       ] : serviceDefaults.processSteps : processSteps,
-    reasons: serviceDefaults && reasons.some((reason) => /^(Easy online ordering|Clear product information|Secure checkout)$/i.test(reason))
+    reasons: serviceDefaults && reasons.length > 0 && reasons.every((reason) => /^(Easy online ordering|Clear product information|Secure checkout|Direct customer support)$/i.test(reason))
       ? serviceDefaults.reasons : reasons,
     galleryItems:
       homepage.showGallery === false ? [] : galleryItems,
