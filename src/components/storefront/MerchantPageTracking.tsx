@@ -120,8 +120,11 @@ function TrackingPreferences({ storeId, ga4, meta, canSend }: { storeId: string;
     setEditing(false);
   }
 
+  const initialPrompt = expanded && !editing;
   return (
-    <aside aria-label="Tracking preferences" className="pointer-events-none fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 text-sm text-foreground">
+    <aside aria-label="Tracking preferences" className={initialPrompt
+      ? "pointer-events-none fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-50 text-sm text-foreground lg:bottom-3"
+      : "mx-auto max-w-7xl px-4 pt-3 pb-[calc(6rem+env(safe-area-inset-bottom))] text-sm text-foreground lg:pb-6"}>
       <div className="pointer-events-auto w-fit max-w-full rounded-lg border bg-background shadow-md">
         {expanded ? (
           <div className="max-w-sm space-y-3 px-4 py-3">

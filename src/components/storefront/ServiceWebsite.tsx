@@ -40,6 +40,7 @@ import ServiceEnquiryModal from "@/components/storefront/ServiceEnquiryModal";
 type ServiceItem = {
   title: string;
   description: string;
+  imageUrl?: string;
 };
 type GalleryItem = {
   title: string;
@@ -1164,8 +1165,13 @@ const ServiceWebsite = ({
                           background: `linear-gradient(90deg, ${brandColor}, ${accentColor})`,
                         }}
                       />
+                      {service.imageUrl && (
+                        <img src={service.imageUrl} alt={service.title} loading="lazy"
+                          className="aspect-[16/10] w-full bg-muted object-cover"
+                          onError={(event) => { event.currentTarget.hidden = true; }} />
+                      )}
                       <div className="flex flex-1 flex-col p-4 sm:p-6">
-                        <div className="flex items-start justify-between gap-4">
+                        {!service.imageUrl && <div className="flex items-start justify-between gap-4">
                           <span
                             className="flex h-12 w-12 items-center justify-center rounded-2xl"
                             style={{
@@ -1181,7 +1187,7 @@ const ServiceWebsite = ({
                             {index +
                               1}
                           </span>
-                        </div>
+                        </div>}
                         <h3 className="mt-4 text-base font-bold leading-tight text-foreground sm:mt-6 sm:text-xl">
                           {
                             service.title
