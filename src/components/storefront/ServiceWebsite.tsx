@@ -426,6 +426,20 @@ const ServiceWebsite = ({
       .map(cleanText)
       .filter(Boolean)
       .slice(0, 5);
+  const opensWhatsApp = (label: string) => Boolean(whatsapp?.replace(/\D/g, "")) &&
+    /\b(?:enquir(?:y|ies|e)|inquir(?:y|ies|e)|whatsapp)\b/i.test(label) &&
+    !/\b(?:quotes?|quotations?)\b/i.test(label);
+
+  const handlePrimaryAction = () => {
+    if (opensWhatsApp(primaryCta)) onSecondaryAction();
+    else onPrimaryAction();
+  };
+
+  const handleEnquiryAction = (label: string) => {
+    if (opensWhatsApp(label)) onSecondaryAction();
+    else setSelectedEnquiryService("");
+  };
+
   const navigationItems = [
     {
       label: "Home",
@@ -653,9 +667,7 @@ const ServiceWebsite = ({
                 <Button
                   type="button"
                   size="lg"
-                  onClick={
-                    onPrimaryAction
-                  }
+                  onClick={handlePrimaryAction}
                   className="min-h-11 min-w-0 whitespace-normal rounded-xl px-2 py-2 text-xs font-bold text-white shadow-sm sm:min-h-12 sm:rounded-2xl sm:px-6 sm:py-3 sm:text-sm"
                   style={{
                     backgroundColor:
@@ -670,7 +682,7 @@ const ServiceWebsite = ({
                   size="lg"
                   variant="outline"
                   onClick={
-                    () => setSelectedEnquiryService("")
+                    () => handleEnquiryAction(enquiryButtonText || secondaryCta || "Make an enquiry")
                   }
                   className="min-h-11 min-w-0 whitespace-normal rounded-xl px-2 py-2 text-xs font-bold sm:min-h-12 sm:rounded-2xl sm:px-6 sm:py-3 sm:text-sm"
                 >
@@ -1512,9 +1524,7 @@ const ServiceWebsite = ({
               <Button
                 type="button"
                 size="lg"
-                onClick={
-                  onPrimaryAction
-                }
+                onClick={handlePrimaryAction}
                 className="min-h-12 rounded-2xl bg-white font-bold text-slate-950 hover:bg-white/90"
               >
                 {primaryCta}
@@ -1525,7 +1535,7 @@ const ServiceWebsite = ({
                 size="lg"
                 variant="outline"
                 onClick={
-                  () => setSelectedEnquiryService("")
+                  () => handleEnquiryAction(enquiryButtonText || secondaryCta || "Make an enquiry")
                 }
                 className="min-h-12 rounded-2xl border-white/30 bg-white/10 font-bold text-white hover:bg-white/20 hover:text-white"
               >
@@ -1655,7 +1665,7 @@ const ServiceWebsite = ({
           <Button
             type="button"
             onClick={
-              () => setSelectedEnquiryService("")
+              () => handleEnquiryAction(enquiryButtonText || "Make an enquiry")
             }
             className="min-h-11 min-w-0 whitespace-normal rounded-xl px-2 text-xs font-bold text-white"
             style={{
