@@ -317,12 +317,14 @@ const resolveServiceContent = (store: any) => {
     ),
     heroEyebrow: firstString(
       homepage.heroEyebrow,
+      generated.featuredLabel,
       "Professional services",
     ),
     aboutHighlightHeading: firstString(
       homepage.aboutHighlightHeading,
       "Thoughtful service from enquiry to delivery.",
     ),
+    servicesHeading: firstString(homepage.sectionTitle, generated.sectionTitle, "Featured services"),
     servicesIntroduction: firstString(
       homepage.servicesIntroduction,
       generated.sectionSubtitle,
@@ -819,6 +821,7 @@ setIsPro(proStatus === true);
             whyChooseHeading={serviceContent.whyChooseHeading}
             heroEyebrow={serviceContent.heroEyebrow}
             aboutHighlightHeading={serviceContent.aboutHighlightHeading}
+            servicesHeading={serviceContent.servicesHeading}
             servicesIntroduction={serviceContent.servicesIntroduction}
             galleryItems={serviceContent.galleryItems}
             upcomingEvents={serviceContent.upcomingEvents}
