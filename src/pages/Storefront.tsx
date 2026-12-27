@@ -1,3 +1,4 @@
+import { readGroupBusinesses } from "@/components/storefront/BusinessDirectory";
 import { generateStorefrontContent } from "@/storefront/storefrontContentGenerator";
 import ServiceEnquiryModal from "@/components/storefront/ServiceEnquiryModal";
 import PersonalWebsite from "@/components/storefront/PersonalWebsite";
@@ -785,6 +786,9 @@ setIsPro(proStatus === true);
     />
   );
   const personalLayout = store.storefront_config?.personalLayout;
+  const groupWebsite = isServiceStore && (store.storefront_config?.groupWebsite ?? store.storefront_config?.category === "business-group");
+  const groupBusinesses = groupWebsite ? readGroupBusinesses(store.storefront_config?.groupBusinesses) : [];
+  const hasGroupBusinesses = groupBusinesses.some((entry) => entry.visible && entry.name);
   const savedBackground = store.storefront_config?.websiteBackground;
   const websiteBackground = typeof savedBackground === "string" && /^#[0-9a-f]{6}$/i.test(savedBackground) ? savedBackground : undefined;
   if (isServiceStore || personalLayout === "portfolio" || personalLayout === "personal-brand") {
@@ -864,11 +868,12 @@ setIsPro(proStatus === true);
             aboutTitle={serviceContent.aboutTitle}
             aboutText={serviceContent.aboutText}
             serviceArea={serviceContent.serviceArea}
-            primaryCta={serviceContent.primaryCta}
+            groupBusinesses={groupBusinesses}
+            primaryCta={hasGroupBusinesses ? "Explore our businesses" : serviceContent.primaryCta}
             secondaryCta={serviceContent.secondaryCta}
             enquiryButtonText={serviceContent.enquiryButtonText}
             services={
-              serviceContent.showServices
+              serviceContent.showServices && !groupWebsite
                 ? (serviceRecords.length > 0 ? serviceRecords : serviceContent.services).map((item) =>
                     /^Browse this product or category and view the available options\.?$/i.test(item.description)
                       ? { ...item, description: serviceContent.catering
@@ -879,7 +884,7 @@ setIsPro(proStatus === true);
                 : []
 }
             trustPoints={serviceContent.showTrustInformation ? serviceContent.trustPoints : []}
-            processSteps={serviceContent.processSteps}
+            processSteps={groupWebsite ? [] : serviceContent.processSteps}
             reasons={serviceContent.showTrustInformation ? serviceContent.reasons : []}
             whyChooseHeading={serviceContent.whyChooseHeading}
             processHeading={serviceContent.catering ? "From event details to a tailored quote" : undefined}
@@ -917,6 +922,10 @@ setIsPro(proStatus === true);
             showDeliveryPolicy={false}
             showReturnsPolicy={false}
             onPrimaryAction={() => {
+              if (hasGroupBusinesses) {
+                document.getElementById("group-businesses")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                return;
+              }
               if (isEnquiryAction(serviceContent.primaryCta) || !serviceContent.showServices ||
                 (!serviceRecords.length && !serviceContent.services.length)) {
                 setShowContactEnquiry(true);

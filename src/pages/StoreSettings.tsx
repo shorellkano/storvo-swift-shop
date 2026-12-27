@@ -1,3 +1,4 @@
+import BusinessDirectory, { directoryUrl, readGroupBusinesses, type GroupBusiness } from "@/components/storefront/BusinessDirectory";
 import PersonalWebsite, { readAchievements } from "@/components/storefront/PersonalWebsite";
 import {
   useEffect,
@@ -340,6 +341,9 @@ const StoreSettings = () => {
   const [personalPortraits, setPersonalPortraits] = useState<string[]>([]);
   const [rotatePortraits, setRotatePortraits] = useState(false);
   const [personalTemplate, setPersonalTemplate] = useState("classic");
+  const [groupWebsite, setGroupWebsite] = useState(false);
+  const [groupBusinesses, setGroupBusinesses] = useState<GroupBusiness[]>([]);
+  const [previewDirectory, setPreviewDirectory] = useState(false);
   const [personalLayout, setPersonalLayout] = useState<"portfolio" | "personal-brand" | null>(null);
   const [tracking, setTracking] = useState<TrackingSettings>({
     metaPixelId: "", ga4MeasurementId: "", googleAdsConversionId: "", googleAdsConversionLabel: "",
@@ -398,6 +402,8 @@ const [logoUrl, setLogoUrl] =
     setPersonalAbout(typeof config.personalAbout === "string" ? config.personalAbout : "");
     setPersonalMilestones(Array.isArray(config.personalMilestones) ? config.personalMilestones.filter((entry: unknown) => typeof entry === "string").slice(0, 12).join("\n") : "");
     setPersonalTemplate(config.personalTemplate === "studio" || config.personalTemplate === "archive" ? config.personalTemplate : "classic");
+    setGroupWebsite(config.groupWebsite ?? config.category === "business-group");
+    setGroupBusinesses(readGroupBusinesses(config.groupBusinesses));
     setPersonalLayout(config.personalLayout === "portfolio" || config.personalLayout === "personal-brand" ? config.personalLayout : null);
     const savedTracking = config.marketingTracking;
     setTracking(Object.fromEntries(trackingFields.map(({ key }) => [
@@ -992,7 +998,7 @@ setPaymentMode(
     galleryInputRef.current?.click();
   };
 
-  const handleHeroUpload = async (event: ChangeEvent<HTMLInputElement>, field: "heroImageUrl" | "mobileHeroImageUrl" | "personalPortrait" | "achievement" = "heroImageUrl", achievementIndex?: number) => {
+  const handleHeroUpload = async (event: ChangeEvent<HTMLInputElement>, field: "heroImageUrl" | "mobileHeroImageUrl" | "personalPortrait" | "achievement" | "groupBusiness" = "heroImageUrl", achievementIndex?: number) => {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file || !store || saving || uploadingHero || (field === "personalPortrait" && personalPortraits.length >= 3)) return;
@@ -1015,9 +1021,12 @@ setPaymentMode(
         setPersonalAchievements((current) => current.map((entry, index) => index === achievementIndex
           ? { ...entry, photos: [...entry.photos, publicUrl].slice(0, 3) }
           : entry));
+      } else if (field === "groupBusiness") {
+        setGroupBusinesses((current) => current.map((entry, index) => index === achievementIndex
+          ? { ...entry, imageUrl: publicUrl } : entry));
       } else updateHomepage(field, publicUrl);
       if (homepage.storefrontType === "product" && field === "heroImageUrl") updateHomepage("mobileHeroImageUrl", "");
-      toast({ title: field === "achievement" ? "Achievement photo uploaded" : "Hero image uploaded", description: "Save your settings to publish the new image." });
+      toast({ title: field === "achievement" ? "Achievement photo uploaded" : field === "groupBusiness" ? "Business image uploaded" : "Hero image uploaded", description: "Save your settings to publish the new image." });
     } catch (error: any) {
       toast({ title: "Upload failed", description: error?.message || "Please try again.", variant: "destructive" });
     } finally {
@@ -1721,11 +1730,17 @@ setPaymentMode(
           validUpcomingEvents,
       };
 
+      if (groupWebsite && groupBusinesses.some((entry) => entry.website.trim() && !directoryUrl(entry.website))) {
+        throw new Error("Enter a complete website URL starting with https:// for each business link.");
+      }
+
       const nextStorefrontConfig = {
         ...previousConfig,
         marketingTracking: cleanTracking,
         websiteBackground: websiteBackground || null,
         personalLayout,
+        groupWebsite,
+        groupBusinesses: readGroupBusinesses(groupBusinesses).filter((entry) => entry.name),
         ...(personalLayout ? {
           personalTemplate, personalPortraits, rotatePortraits,
           personalAchievements: personalAchievements.filter((entry) => entry.title.trim() || entry.date.trim() || entry.caption.trim() || entry.photos.length),
@@ -2195,15 +2210,17 @@ payment: {
                       <>
                         <Label htmlFor="website-type">Website type</Label>
                         <select id="website-type" className="block w-full rounded-md border bg-background p-2"
-                          value={personalLayout ?? homepage.storefrontType}
+                          value={personalLayout ?? (groupWebsite && homepage.storefrontType === "service" ? "group" : homepage.storefrontType)}
                           onChange={(event) => {
                             const value = event.target.value;
+                            setGroupWebsite(value === "group");
                             setPersonalLayout(value === "portfolio" || value === "personal-brand" ? value : null);
                             setPersonalTemplate("classic");
                             updateHomepage("storefrontType", value === "product" ? "product" : "service");
                           }}>
                           <option value="product">Physical products</option>
                           <option value="service">Service business</option>
+                          <option value="group">Business group</option>
                           <option value="portfolio">Portfolio</option>
                           <option value="personal-brand">Personal Brand</option>
                         </select>
@@ -2212,10 +2229,74 @@ payment: {
                     )}
                     <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/30 p-4">
                       <BriefcaseBusiness className="h-5 w-5 shrink-0 text-primary" />
-                      <div><p className="font-semibold">{personalLayout ? "Personal website" : homepage.storefrontType === "service" ? "Service business" : homepage.storefrontType === "digital" ? "Digital products" : "Physical products"}</p><p className="text-sm text-muted-foreground">Your dashboard and website are configured for this business model.</p></div>
+                      <div><p className="font-semibold">{personalLayout ? "Personal website" : groupWebsite ? "Business group" : homepage.storefrontType === "service" ? "Service business" : homepage.storefrontType === "digital" ? "Digital products" : "Physical products"}</p><p className="text-sm text-muted-foreground">Your dashboard and website are configured for this business model.</p></div>
                     </div>
                   </CardContent>
                 </Card>
+
+                {!personalLayout && groupWebsite && homepage.storefrontType === "service" && (
+                  <Card className="shadow-card">
+                    <CardHeader>
+                      <CardTitle>Our Businesses</CardTitle>
+                      <CardDescription>Add the businesses that visitors can explore from your group website.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      {groupBusinesses.map((entry, index) => (
+                        <fieldset key={entry.id} className="space-y-3 rounded-lg border p-4">
+                          <legend className="px-1 text-sm font-semibold">{entry.name || "New business"}</legend>
+                          {(["name", "description", "website", "whatsapp"] as const).map((field) => (
+                            <label key={field} className="block space-y-1 text-sm">
+                              <span>{{ name: "Business name", description: "Short description", website: "Website URL (include https://)", whatsapp: "WhatsApp number with country code (optional)" }[field]}</span>
+                              <Input value={entry[field]} maxLength={field === "description" ? 400 : field === "name" ? 100 : 500}
+                                aria-invalid={field === "website" && Boolean(entry.website.trim() && !directoryUrl(entry.website))}
+                                onChange={(event) => {
+                                  const value = event.target.value;
+                                  setGroupBusinesses((current) => current.map((item) => item.id === entry.id ? { ...item, [field]: value } : item));
+                                }} />
+                            </label>
+                          ))}
+                          {entry.imageUrl && <img src={entry.imageUrl} alt="" className="h-24 max-w-full rounded-lg object-contain" />}
+                          <label className="block space-y-1 text-sm">
+                            <span>Logo or cover photo</span>
+                            <Input type="file" accept="image/jpeg,image/png,image/webp" disabled={saving || uploadingHero}
+                              onChange={(event) => handleHeroUpload(event, "groupBusiness", index)} />
+                          </label>
+                          {entry.imageUrl && <Button type="button" variant="ghost" disabled={saving || uploadingHero}
+                            onClick={() => setGroupBusinesses((current) => current.map((item) => item.id === entry.id ? { ...item, imageUrl: "" } : item))}>Remove photo</Button>}
+                          <label className="flex items-center gap-2 text-sm">
+                            <input type="checkbox" checked={entry.visible} onChange={(event) => {
+                              const visible = event.target.checked;
+                              setGroupBusinesses((current) => current.map((item) => item.id === entry.id ? { ...item, visible } : item));
+                            }} />
+                            Show on website
+                          </label>
+                          <div className="flex flex-wrap gap-2">
+                            {([-1, 1] as const).map((offset) => (
+                              <Button key={offset} type="button" variant="outline" size="sm"
+                                disabled={saving || uploadingHero || index + offset < 0 || index + offset >= groupBusinesses.length}
+                                onClick={() => setGroupBusinesses((current) => {
+                                  const reordered = [...current];
+                                  [reordered[index], reordered[index + offset]] = [reordered[index + offset], reordered[index]];
+                                  return reordered;
+                                })}>{offset < 0 ? "Move up" : "Move down"}</Button>
+                            ))}
+                            <Button type="button" variant="ghost" size="sm" disabled={saving || uploadingHero}
+                              onClick={() => setGroupBusinesses((current) => current.filter((item) => item.id !== entry.id))}>Remove business</Button>
+                          </div>
+                        </fieldset>
+                      ))}
+                      <div className="flex flex-wrap gap-2">
+                        <Button type="button" variant="outline" disabled={saving || uploadingHero || groupBusinesses.length >= 24}
+                          onClick={() => setGroupBusinesses((current) => [...current, { id: crypto.randomUUID(), name: "", description: "", website: "", imageUrl: "", whatsapp: "", visible: true }])}>Add business</Button>
+                        <Button type="button" variant="outline" aria-pressed={previewDirectory}
+                          onClick={() => setPreviewDirectory((current) => !current)}>{previewDirectory ? "Hide directory preview" : "Preview directory"}</Button>
+                      </div>
+                      {previewDirectory && (groupBusinesses.some((entry) => entry.visible && entry.name.trim())
+                        ? <BusinessDirectory entries={readGroupBusinesses(groupBusinesses)} preview />
+                        : <p className="text-sm text-muted-foreground">Add a visible business with a name to see it here.</p>)}
+                    </CardContent>
+                  </Card>
+                )}
 
                 {personalLayout && (
                   <Card className="shadow-card">

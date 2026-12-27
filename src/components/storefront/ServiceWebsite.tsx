@@ -1,3 +1,4 @@
+import BusinessDirectory, { type GroupBusiness } from "@/components/storefront/BusinessDirectory";
 import {
   useMemo,
   useState,
@@ -104,6 +105,7 @@ type ServiceWebsiteProps = {
   processHeading?: string;
   heroEyebrow: string;
   aboutHighlightHeading: string;
+  groupBusinesses?: GroupBusiness[];
   servicesHeading?: string;
   servicesIntroduction: string;
   galleryItems: GalleryItem[];
@@ -318,6 +320,7 @@ const ServiceWebsite = ({
   processHeading = "A clear path from enquiry to delivery.",
   heroEyebrow,
   aboutHighlightHeading,
+  groupBusinesses = [],
   servicesHeading = "Featured services",
   servicesIntroduction,
   galleryItems,
@@ -443,6 +446,7 @@ const ServiceWebsite = ({
   };
 
   const navigationItems = [
+    { label: "Our Businesses", id: "group-businesses", visible: groupBusinesses.some((entry) => entry.visible && entry.name) },
     {
       label: "Home",
       id: "service-home",
@@ -882,6 +886,7 @@ const ServiceWebsite = ({
         {/* =====================================================
             ABOUT
         ====================================================== */}
+        <BusinessDirectory entries={groupBusinesses} />
         {safeAbout && (
           <section
             id="service-about"
