@@ -332,6 +332,9 @@ const StoreSettings = () => {
   const [facebook, setFacebook] =
     useState("");
   const [websiteBackground, setWebsiteBackground] = useState("");
+  const backgroundHex = websiteBackground.trim().replace(/^#/, "");
+  const validBackground = /^[a-f0-9]{6}$/i.test(backgroundHex) ? "#" + backgroundHex.toUpperCase() : "";
+  const invalidBackground = Boolean(websiteBackground.trim() && !validBackground);
   const [templatePreview, setTemplatePreview] = useState<"mobile" | "desktop" | null>(null);
   const [personalAchievements, setPersonalAchievements] = useState<ReturnType<typeof readAchievements>>([]);
   const [personalCareer, setPersonalCareer] = useState("");
@@ -1521,6 +1524,10 @@ setPaymentMode(
   };
 
   const handleSave = async () => {
+    if (invalidBackground) {
+      toast({ title: "Enter a valid background colour", description: "Use six hex digits, for example #C5A059.", variant: "destructive" });
+      return;
+    }
     if (!store || uploadingHero || uploadingLogo || detectingColors || uploadingGalleryIndex !== null) {
       return;
     }
@@ -1737,7 +1744,7 @@ setPaymentMode(
       const nextStorefrontConfig = {
         ...previousConfig,
         marketingTracking: cleanTracking,
-        websiteBackground: websiteBackground || null,
+        websiteBackground: validBackground || null,
         personalLayout,
         groupWebsite,
         groupBusinesses: readGroupBusinesses(groupBusinesses).filter((entry) => entry.name),
@@ -2339,7 +2346,7 @@ payment: {
                           <div className={templatePreview === "mobile" ? "mx-auto max-w-[390px]" : "min-w-[800px]"}>
                             <PersonalWebsite preview={templatePreview} layout={personalLayout} template={personalTemplate}
                               name={name.trim() || "Your name"} logo={logoUrl} image={homepage.heroImageUrl}
-                              introduction={homepage.heroDescription} background={websiteBackground} accent={brandColor}
+                              introduction={homepage.heroDescription} background={validBackground} accent={brandColor}
                               extraImages={personalPortraits} work={homepage.galleryItems} />
                           </div>
                         </div>
@@ -3663,8 +3670,18 @@ payment: {
                   <CardContent className="flex flex-wrap items-center gap-4">
                     <Label htmlFor="website-background">Page colour</Label>
                     <input id="website-background" type="color" className="h-10 w-14"
-                      value={websiteBackground || (personalLayout === "personal-brand" ? "#102653" : personalLayout === "portfolio" ? "#e8edf7" : "#ffffff")}
+                      value={validBackground || (personalLayout === "personal-brand" ? "#102653" : personalLayout === "portfolio" ? "#e8edf7" : "#ffffff")}
                       onChange={(event) => setWebsiteBackground(event.target.value)} />
+                    <div className="space-y-1">
+                      <Label htmlFor="website-background-hex">HEX code</Label>
+                      <Input id="website-background-hex" value={websiteBackground} placeholder="#C5A059"
+                        autoCapitalize="characters" autoComplete="off" spellCheck={false}
+                        aria-invalid={invalidBackground}
+                        aria-describedby={invalidBackground ? "website-background-error" : undefined}
+                        onChange={(event) => setWebsiteBackground(event.target.value)}
+                        className="w-32 font-mono" />
+                      {invalidBackground && <p id="website-background-error" className="text-sm text-destructive">Enter six hex digits.</p>}
+                    </div>
                     <Button type="button" variant="outline" onClick={() => setWebsiteBackground("")}>Use template colour</Button>
                   </CardContent>
                 </Card>
