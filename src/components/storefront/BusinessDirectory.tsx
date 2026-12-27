@@ -44,10 +44,15 @@ export default function BusinessDirectory({ entries, preview = false }: { entrie
     <section id="group-businesses" className="scroll-mt-24 rounded-[2rem] border border-border/60 bg-card p-5 sm:p-9 lg:p-10">
       <h2 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Our Businesses</h2>
       <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {businesses.map((business) => (
-          <motion.article key={business.id} initial={false}
-            whileInView={preview || reduceMotion ? undefined : { y: [8, 0] }}
-            viewport={{ once: true }} transition={{ duration: 0.28 }}
+        {businesses.map((business, index) => {
+          const words = business.description.split(/\s+/);
+          const longDescription = words.length > 26;
+          const descriptionPreview = longDescription ? words.slice(0, 26).join(" ") + "…" : business.description;
+          return (
+          <motion.article key={business.id}
+            initial={preview || reduceMotion ? false : { opacity: 0.72, y: 16 }}
+            whileInView={preview || reduceMotion ? undefined : { opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.42, delay: (index % 3) * 0.055, ease: "easeOut" }}
             className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border/60 bg-background">
             {business.imageUrl && (
               <img src={business.imageUrl} alt="" loading="lazy" className="aspect-video w-full bg-muted object-cover"
@@ -55,14 +60,23 @@ export default function BusinessDirectory({ entries, preview = false }: { entrie
             )}
             <div className="flex flex-1 flex-col p-5">
               <h3 className="break-words text-xl font-semibold text-foreground">{business.name}</h3>
-              {business.description && <p className="mt-2 whitespace-pre-line break-words text-sm leading-relaxed text-muted-foreground">{business.description}</p>}
+              {business.description && (
+                <p className="mt-2 break-words text-sm leading-relaxed text-muted-foreground">{descriptionPreview}</p>
+              )}
+              {longDescription && (
+                <details className="mt-2 text-sm text-muted-foreground">
+                  <summary className="cursor-pointer font-semibold text-foreground">Read more <span className="sr-only">about {business.name}</span></summary>
+                  <p className="mt-2 whitespace-pre-line break-words leading-relaxed">{business.description}</p>
+                </details>
+              )}
               <div className="mt-auto flex flex-wrap gap-4 pt-4 text-sm font-semibold">
                 {business.website && <a className="underline underline-offset-4" href={business.website} aria-label={"Visit " + business.name + " website"}>Visit website</a>}
                 {business.whatsapp && <a className="underline underline-offset-4" href={"https://wa.me/" + business.whatsapp} aria-label={"Message " + business.name + " on WhatsApp"}>WhatsApp</a>}
               </div>
             </div>
           </motion.article>
-        ))}
+          );
+        })}
       </div>
     </section>
   );
