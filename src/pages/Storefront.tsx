@@ -212,10 +212,11 @@ const resolveServiceContent = (store: any) => {
 
   const convertedProduct = resolveBusinessModel(store) === "service" &&
     /^featured products$/i.test(firstString(generated.featuredLabel));
-  const catering = config.category === "event-catering" ||
+  const isGroup = config.groupWebsite ?? config.category === "business-group";
+  const catering = !isGroup && (config.category === "event-catering" ||
     /\b(bbq|barbecue|grill(?:s|ing|ed)?|catering|asun|small chops)\b/i.test(
       [config.offering, homepage.heroHeadline, homepage.heroDescription, store?.description].join(" "),
-    );
+    ));
   const serviceDefaults = convertedProduct ? generateStorefrontContent({
     businessName: firstString(store?.name),
     businessModel: "service",
@@ -883,9 +884,9 @@ setIsPro(proStatus === true);
                   )
                 : []
 }
-            trustPoints={serviceContent.showTrustInformation ? serviceContent.trustPoints : []}
+            trustPoints={serviceContent.showTrustInformation && !groupWebsite ? serviceContent.trustPoints : []}
             processSteps={groupWebsite ? [] : serviceContent.processSteps}
-            reasons={serviceContent.showTrustInformation ? serviceContent.reasons : []}
+            reasons={serviceContent.showTrustInformation && !groupWebsite ? serviceContent.reasons : []}
             whyChooseHeading={serviceContent.whyChooseHeading}
             processHeading={serviceContent.catering ? "From event details to a tailored quote" : undefined}
             heroEyebrow={serviceContent.heroEyebrow}
