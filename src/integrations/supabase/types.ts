@@ -571,6 +571,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      founder_growth_summary: { Args: { signup_days?: number }; Returns: Json };
       [_ in never]: never
     }
     Enums: {
