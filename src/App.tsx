@@ -1,3 +1,4 @@
+import FounderGrowth from "./pages/FounderGrowth";
 import AddService from "@/pages/AddService";
 import Services from "@/pages/Services";
 import { Toaster } from "@/components/ui/toaster";
@@ -106,6 +107,7 @@ const AppRoutes = () => {
       <Route path="/" element={<Index />} />
 
       <Route path="/auth" element={<AuthPage />} />
+      <Route path="/admin/growth" element={merchantSubdomain ? <NotFound /> : <FounderGrowth />} />
 
       <Route
         path="/setup"
