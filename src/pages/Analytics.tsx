@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import {
   BarChart3,
@@ -121,6 +122,19 @@ const Analytics = () => {
     orderItems,
     setOrderItems,
   ] = useState<OrderItemRow[]>([]);
+
+  const trafficSources = useQuery({
+    queryKey: ["merchant-traffic-sources", store?.id, role, rangeDays],
+    enabled: Boolean(store?.id) && role === "owner",
+    queryFn: async () => {
+      const { data, error } = await db.rpc("storvo_merchant_traffic_sources", {
+        p_store_id: store!.id,
+        p_since: startOfDay(subDays(new Date(), rangeDays - 1)).toISOString(),
+      });
+      if (error) throw error;
+      return (data ?? []) as { source: string; visits: number }[];
+    },
+  });
 
   const formatCurrency = (
     amount: number,
@@ -1019,9 +1033,30 @@ const Analytics = () => {
               </div>
             </section>
 
-            <p className="text-xs leading-5 text-muted-foreground">
-              Conversion currently compares product views with orders. Traffic-source reporting from Instagram, WhatsApp, TikTok and other channels will be added once source tracking is persisted.
-            </p>
+            {role === "owner" && (
+              <section aria-labelledby="traffic-sources-heading" className="rounded-xl border bg-card p-5">
+                <h2 id="traffic-sources-heading" className="text-lg font-semibold">Traffic sources</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Recorded homepage visits by source over the last {rangeDays} days. Add utm_source to shared links for clearer attribution.
+                </p>
+                {trafficSources.isPending && <p role="status" className="mt-4">Loading traffic sources…</p>}
+                {trafficSources.isError && <p role="alert" className="mt-4">Traffic sources could not be loaded.</p>}
+                {trafficSources.data?.length === 0 && <p className="mt-4">No visits recorded in this period.</p>}
+                {Boolean(trafficSources.data?.length) && (
+                  <table className="mt-4 w-full text-sm">
+                    <thead><tr className="border-b"><th scope="col" className="py-2 text-left">Source</th><th scope="col" className="py-2 text-right">Visits</th></tr></thead>
+                    <tbody>
+                      {trafficSources.data?.map(({ source, visits }) => (
+                        <tr key={source} className="border-b last:border-b-0">
+                          <th scope="row" className="py-2 text-left font-medium">{source}</th>
+                          <td className="py-2 text-right">{Number(visits).toLocaleString()}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </section>
+            )}
           </main>
         </div>
       </div>
