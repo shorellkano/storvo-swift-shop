@@ -344,6 +344,7 @@ const StoreSettings = () => {
   const [personalPortraits, setPersonalPortraits] = useState<string[]>([]);
   const [rotatePortraits, setRotatePortraits] = useState(false);
   const [personalTemplate, setPersonalTemplate] = useState("classic");
+  const [menuMode, setMenuMode] = useState<"enquiry" | "whatsapp" | null>(null);
   const [groupWebsite, setGroupWebsite] = useState(false);
   const [groupBusinesses, setGroupBusinesses] = useState<GroupBusiness[]>([]);
   const [previewDirectory, setPreviewDirectory] = useState(false);
@@ -405,6 +406,7 @@ const [logoUrl, setLogoUrl] =
     setPersonalAbout(typeof config.personalAbout === "string" ? config.personalAbout : "");
     setPersonalMilestones(Array.isArray(config.personalMilestones) ? config.personalMilestones.filter((entry: unknown) => typeof entry === "string").slice(0, 12).join("\n") : "");
     setPersonalTemplate(config.personalTemplate === "studio" || config.personalTemplate === "archive" ? config.personalTemplate : "classic");
+    setMenuMode(config.menuMode === "whatsapp" || config.menuMode === "enquiry" ? config.menuMode : null);
     setGroupWebsite(config.groupWebsite ?? config.category === "business-group");
     setGroupBusinesses(readGroupBusinesses(config.groupBusinesses));
     setPersonalLayout(config.personalLayout === "portfolio" || config.personalLayout === "personal-brand" ? config.personalLayout : null);
@@ -1747,6 +1749,7 @@ setPaymentMode(
         websiteBackground: validBackground || null,
         personalLayout,
         groupWebsite,
+        menuMode: homepage.storefrontType === "service" && !personalLayout && !groupWebsite ? menuMode : null,
         groupBusinesses: readGroupBusinesses(groupBusinesses).filter((entry) => entry.name),
         ...(personalLayout ? {
           personalTemplate, personalPortraits, rotatePortraits,
@@ -2240,6 +2243,22 @@ payment: {
                     </div>
                   </CardContent>
                 </Card>
+
+                {!personalLayout && !groupWebsite && homepage.storefrontType === "service" && (
+                  <Card className="shadow-card">
+                    <CardHeader><CardTitle>Menu or catalogue</CardTitle></CardHeader>
+                    <CardContent className="space-y-2">
+                      <label htmlFor="menu-mode" className="text-sm font-medium">Customer action</label>
+                      <select id="menu-mode" className="block w-full rounded-md border bg-background p-2" value={menuMode ?? ""}
+                        onChange={(event) => setMenuMode(event.target.value === "whatsapp" ? "whatsapp" : event.target.value === "enquiry" ? "enquiry" : null)}>
+                        <option value="">Use the standard service layout</option>
+                        <option value="enquiry">Show a menu with item enquiries</option>
+                        <option value="whatsapp">Show a menu with WhatsApp order requests</option>
+                      </select>
+                      <p className="text-sm text-muted-foreground">Manage menu items, photos and optional prices in Services. WhatsApp orders require a business WhatsApp number.</p>
+                    </CardContent>
+                  </Card>
+                )}
 
                 {!personalLayout && groupWebsite && homepage.storefrontType === "service" && (
                   <Card className="shadow-card">

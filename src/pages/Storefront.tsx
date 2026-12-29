@@ -78,6 +78,7 @@ type ServiceItem = {
   title: string;
   description: string;
   imageUrl?: string;
+  priceLabel?: string;
 };
 
 type ProcessStep = {
@@ -512,7 +513,7 @@ setIsPro(proStatus === true);
  } = await db
   .from("services")
     .select(
-      "id,name,short_description,description,display_order,is_active,service_images(image_url,display_order)",
+      "id,name,short_description,description,pricing_type,price,display_order,is_active,service_images(image_url,display_order)",
     )
     .eq(
       "store_id",
@@ -545,6 +546,9 @@ setIsPro(proStatus === true);
   const liveServices =
     (serviceRows || []).map(
       (service: any) => ({
+        priceLabel: (service.pricing_type === "fixed" || service.pricing_type === "from") && service.price != null
+          ? `${service.pricing_type === "from" ? "From " : ""}${formatCurrency(Number(service.price))}`
+          : undefined,
         imageUrl: Array.isArray(service.service_images)
           ? firstString(...service.service_images.slice().sort(
               (a: any, b: any) => (a.display_order ?? 0) - (b.display_order ?? 0),
@@ -860,6 +864,7 @@ setIsPro(proStatus === true);
               work={serviceContent.galleryItems} email={publicEmail} whatsapp={store.whatsapp_number} />
           ) : (
           <ServiceWebsite
+            menuMode={groupWebsite ? null : store.storefront_config?.menuMode}
             storeName={store.name}
             storeSlug={store.slug}
             heroImageUrl={typeof store.storefront_config?.homepage?.heroImageUrl === "string" ? store.storefront_config.homepage.heroImageUrl : null}
@@ -939,7 +944,7 @@ setIsPro(proStatus === true);
             onSecondaryAction={() => openBusinessWhatsApp()}
             onServiceEnquiry={(serviceTitle) =>
               openBusinessWhatsApp(
-                `Hello ${store.name}, I would like to enquire about ${serviceTitle}.`,
+                `Hello ${store.name}, I would like to ${store.storefront_config?.menuMode === "whatsapp" ? "order" : "enquire about"} ${serviceTitle}.`,
               )
             }
             onGalleryImageClick={(item) => setSelectedGalleryItem(item)}

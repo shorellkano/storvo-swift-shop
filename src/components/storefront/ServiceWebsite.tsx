@@ -42,6 +42,7 @@ type ServiceItem = {
   title: string;
   description: string;
   imageUrl?: string;
+  priceLabel?: string;
 };
 type GalleryItem = {
   title: string;
@@ -61,6 +62,7 @@ type ProcessStep = {
   description: string;
 };
 type ServiceWebsiteProps = {
+  menuMode?: "enquiry" | "whatsapp" | null;
   phone?: string | null;
   whatsapp?: string | null;
   email?: string | null;
@@ -321,6 +323,7 @@ const ServiceWebsite = ({
   heroEyebrow,
   aboutHighlightHeading,
   groupBusinesses = [],
+  menuMode,
   servicesHeading = "Featured services",
   servicesIntroduction,
   galleryItems,
@@ -417,7 +420,7 @@ const ServiceWebsite = ({
   const heroVisual = heroImageUrl && !failedHeroUrls.includes(heroImageUrl)
     ? { imageUrl: heroImageUrl, title: storeName, description: "", location: "" }
     : galleryHero;
-  const visibleServices =
+  const visibleServices = menuMode ? services :
     showAllServices
       ? services.slice(0, 8)
       : services.slice(0, 3);
@@ -436,6 +439,10 @@ const ServiceWebsite = ({
     !/\b(?:quotes?|quotations?)\b/i.test(label);
 
   const handlePrimaryAction = () => {
+    if (menuMode && services.length) {
+      scrollToSection("service-services");
+      return;
+    }
     if (opensWhatsApp(primaryCta)) onSecondaryAction();
     else onPrimaryAction();
   };
@@ -465,7 +472,7 @@ const ServiceWebsite = ({
         showFounderSection,
     },
     {
-      label: "Services",
+      label: menuMode ? "Menu" : "Services",
       id: "service-services",
       visible:
         services.length > 0,
@@ -687,7 +694,7 @@ const ServiceWebsite = ({
                       brandColor,
                   }}
                 >
-                  {primaryCta}
+                  {menuMode && services.length ? "View menu" : primaryCta}
                   <ArrowRight className="ml-1 h-4 w-4 shrink-0 sm:ml-2 sm:h-5 sm:w-5" />
                 </Button>
                 <Button
@@ -1108,7 +1115,7 @@ const ServiceWebsite = ({
                   What we do
                 </p>
                 <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-foreground sm:text-4xl">
-                  {servicesHeading}
+                  {menuMode ? "Menu" : servicesHeading}
                 </h2>
                 {servicesIntroduction && (
                   <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
@@ -1119,7 +1126,7 @@ const ServiceWebsite = ({
                   </p>
                 )}
               </div>
-              {services.length >
+              {!menuMode && services.length >
                 3 && (
                 <button
                   type="button"
@@ -1148,8 +1155,8 @@ const ServiceWebsite = ({
                 </button>
               )}
             </div>
-            {visibleServices.length > 1 && <p className="mt-3 text-xs text-muted-foreground md:hidden">Swipe to explore services →</p>}
-            <div className={`mt-4 grid min-w-0 gap-3 sm:mt-8 sm:gap-4 ${visibleServices.length === 1 ? "grid-cols-1" : "grid-flow-col auto-cols-[84%] snap-x snap-mandatory overflow-x-auto pb-2 md:grid-flow-row md:auto-cols-auto md:grid-cols-2 md:overflow-visible"} ${visibleServices.length >= 3 ? "lg:grid-cols-3" : ""}`}>
+            {!menuMode && visibleServices.length > 1 && <p className="mt-3 text-xs text-muted-foreground md:hidden">Swipe to explore services →</p>}
+            <div className={`mt-4 grid min-w-0 gap-3 sm:mt-8 sm:gap-4 ${menuMode ? "grid-cols-1 sm:grid-cols-2" : visibleServices.length === 1 ? "grid-cols-1" : "grid-flow-col auto-cols-[84%] snap-x snap-mandatory overflow-x-auto pb-2 md:grid-flow-row md:auto-cols-auto md:grid-cols-2 md:overflow-visible"} ${visibleServices.length >= 3 ? "lg:grid-cols-3" : ""}`}>
               {visibleServices.map(
                 (
                   service,
@@ -1198,6 +1205,7 @@ const ServiceWebsite = ({
                             service.title
                           }
                         </h3>
+                        {menuMode && service.priceLabel && <p className="mt-2 text-sm font-semibold">{service.priceLabel}</p>}
                         {service.description && (
                           <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground sm:mt-3 sm:leading-7">
                             {limitWords(
@@ -1208,18 +1216,20 @@ const ServiceWebsite = ({
                         )}
                         <button
                           type="button"
-                          onClick={() =>
-                            setSelectedEnquiryService(
-                              service.title,
-                            )
-                          }
+                          onClick={() => {
+                            if (menuMode === "whatsapp" && whatsapp?.replace(/\D/g, "")) {
+                              onServiceEnquiry(service.title);
+                            } else {
+                              setSelectedEnquiryService(service.title);
+                            }
+                          }}
                           className="mt-6 inline-flex items-center gap-2 text-left text-sm font-bold"
                           style={{
                             color:
                               brandColor,
                           }}
                         >
-                          Enquire about this service
+                          {menuMode === "whatsapp" && whatsapp?.replace(/\D/g, "") ? "Order on WhatsApp" : menuMode ? "Enquire about this item" : "Enquire about this service"}
                           <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
                         </button>
                       </div>
@@ -1548,7 +1558,7 @@ const ServiceWebsite = ({
                 onClick={handlePrimaryAction}
                 className="min-h-12 rounded-2xl bg-white font-bold text-slate-950 hover:bg-white/90"
               >
-                {primaryCta}
+                {menuMode && services.length ? "View menu" : primaryCta}
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
               <Button
