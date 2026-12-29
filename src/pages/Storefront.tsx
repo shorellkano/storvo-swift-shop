@@ -62,6 +62,30 @@ const REF_MAP: Record<string, string> = {
   telegram: "Telegram", tg: "Telegram",
 };
 
+const readTrafficSource = (): string => {
+  const params = new URLSearchParams(window.location.search);
+  const source = (params.get("utm_source") || "").trim().toLowerCase();
+  if (source) {
+    return REF_MAP[source] || (["email", "newsletter", "e-mail", "google", "google ads", "youtube", "pinterest"].includes(source) ? source : "other");
+  }
+
+  const ref = (params.get("ref") || "").trim().toLowerCase();
+  if (REF_MAP[ref]) return REF_MAP[ref];
+
+  try {
+    const url = new URL(document.referrer);
+    const host = url.hostname.toLowerCase();
+    if (host === window.location.hostname) return "direct";
+    const socialDomain = Object.keys(SOCIAL_DOMAINS).find((domain) => host === domain || host.endsWith("." + domain));
+    if (socialDomain) return SOCIAL_DOMAINS[socialDomain];
+    if (host === "whatsapp.com" || host.endsWith(".whatsapp.com")) return "WhatsApp";
+    if (host === "google.com" || host.endsWith(".google.com")) return "Google";
+    return "other";
+  } catch {
+    return "direct";
+  }
+};
+
 const detectSocialSource = (): string | null => {
   const ref = document.referrer;
   for (const domain of Object.keys(SOCIAL_DOMAINS)) {
@@ -475,10 +499,7 @@ if (!user || user.id !== storeData.user_id) {
         .from("store_views")
         .insert({
           store_id: storeData.id,
-          source:
-            detectSocialSource() ||
-            document.referrer ||
-            "direct",
+          source: readTrafficSource(),
           path: window.location.pathname,
         });
 
