@@ -635,7 +635,7 @@ const ServiceWebsite = ({
               </div>
             )}
           </div>
-          <div className="grid items-stretch lg:grid-cols-[1.08fr_0.92fr]">
+          <div id="store-main-content" tabIndex={-1} className="grid scroll-mt-20 items-stretch lg:grid-cols-[1.08fr_0.92fr]">
             <div className="order-2 flex flex-col justify-center px-5 py-5 sm:px-9 sm:py-10 lg:order-1 lg:px-10 lg:py-12">
               {heroEyebrow && (
                 <div
