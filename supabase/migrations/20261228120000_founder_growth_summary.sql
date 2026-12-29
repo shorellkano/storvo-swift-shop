@@ -1,13 +1,13 @@
 create schema if not exists storvo_internal;
 revoke all on schema storvo_internal from public, anon, authenticated;
 
-create table storvo_internal.growth_admins (
+create table if not exists storvo_internal.growth_admins (
   user_id uuid primary key references auth.users(id) on delete cascade
 );
 alter table storvo_internal.growth_admins enable row level security;
 revoke all on storvo_internal.growth_admins from public, anon, authenticated;
 
-create function public.founder_growth_summary(signup_days integer default 30)
+create or replace function public.founder_growth_summary(signup_days integer default 30)
 returns jsonb
 language plpgsql
 stable
