@@ -420,7 +420,7 @@ const ServiceWebsite = ({
   const heroVisual = heroImageUrl && !failedHeroUrls.includes(heroImageUrl)
     ? { imageUrl: heroImageUrl, title: storeName, description: "", location: "" }
     : galleryHero;
-  const visibleServices =
+  const visibleServices = menuMode ? services :
     showAllServices
       ? services.slice(0, 8)
       : services.slice(0, 3);
@@ -439,6 +439,10 @@ const ServiceWebsite = ({
     !/\b(?:quotes?|quotations?)\b/i.test(label);
 
   const handlePrimaryAction = () => {
+    if (menuMode && services.length) {
+      scrollToSection("service-services");
+      return;
+    }
     if (opensWhatsApp(primaryCta)) onSecondaryAction();
     else onPrimaryAction();
   };
@@ -690,7 +694,7 @@ const ServiceWebsite = ({
                       brandColor,
                   }}
                 >
-                  {primaryCta}
+                  {menuMode && services.length ? "View menu" : primaryCta}
                   <ArrowRight className="ml-1 h-4 w-4 shrink-0 sm:ml-2 sm:h-5 sm:w-5" />
                 </Button>
                 <Button
@@ -1122,7 +1126,7 @@ const ServiceWebsite = ({
                   </p>
                 )}
               </div>
-              {services.length >
+              {!menuMode && services.length >
                 3 && (
                 <button
                   type="button"
@@ -1151,8 +1155,8 @@ const ServiceWebsite = ({
                 </button>
               )}
             </div>
-            {visibleServices.length > 1 && <p className="mt-3 text-xs text-muted-foreground md:hidden">Swipe to explore services →</p>}
-            <div className={`mt-4 grid min-w-0 gap-3 sm:mt-8 sm:gap-4 ${visibleServices.length === 1 ? "grid-cols-1" : "grid-flow-col auto-cols-[84%] snap-x snap-mandatory overflow-x-auto pb-2 md:grid-flow-row md:auto-cols-auto md:grid-cols-2 md:overflow-visible"} ${visibleServices.length >= 3 ? "lg:grid-cols-3" : ""}`}>
+            {!menuMode && visibleServices.length > 1 && <p className="mt-3 text-xs text-muted-foreground md:hidden">Swipe to explore services →</p>}
+            <div className={`mt-4 grid min-w-0 gap-3 sm:mt-8 sm:gap-4 ${menuMode ? "grid-cols-1 sm:grid-cols-2" : visibleServices.length === 1 ? "grid-cols-1" : "grid-flow-col auto-cols-[84%] snap-x snap-mandatory overflow-x-auto pb-2 md:grid-flow-row md:auto-cols-auto md:grid-cols-2 md:overflow-visible"} ${visibleServices.length >= 3 ? "lg:grid-cols-3" : ""}`}>
               {visibleServices.map(
                 (
                   service,
@@ -1554,7 +1558,7 @@ const ServiceWebsite = ({
                 onClick={handlePrimaryAction}
                 className="min-h-12 rounded-2xl bg-white font-bold text-slate-950 hover:bg-white/90"
               >
-                {primaryCta}
+                {menuMode && services.length ? "View menu" : primaryCta}
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
               <Button
