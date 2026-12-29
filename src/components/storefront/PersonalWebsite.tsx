@@ -184,7 +184,7 @@ export default function PersonalWebsite({
         {careerPage && hasCareerPage ? (
           <section className="px-6 py-16 sm:px-12 lg:px-16">
             <Link to="." className="text-sm font-semibold underline underline-offset-4">Back to homepage</Link>
-            <h1 className="mt-6 font-serif text-5xl tracking-tight sm:text-7xl">Career</h1>
+            <h1 id="store-main-content" tabIndex={-1} className="mt-6 scroll-mt-20 font-serif text-5xl tracking-tight sm:text-7xl">Career</h1>
             {careerText && <p className="mt-6 max-w-prose whitespace-pre-line text-lg leading-relaxed">{careerText}</p>}
             {cvLink && <a href={cvLink} target="_blank" rel="noopener noreferrer" className="mt-6 inline-block underline underline-offset-4">View CV</a>}
           </section>
@@ -192,7 +192,7 @@ export default function PersonalWebsite({
           <section className="grid items-start gap-8 px-6 py-16 sm:px-12 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:px-16">
             <div>
               <Link to="." className="text-sm font-semibold underline underline-offset-4">Back to homepage</Link>
-              <h1 className="mt-6 break-words font-serif text-5xl tracking-tight sm:text-7xl">About Me</h1>
+              <h1 id="store-main-content" tabIndex={-1} className="mt-6 scroll-mt-20 break-words font-serif text-5xl tracking-tight sm:text-7xl">About Me</h1>
               <p className="mt-6 max-w-prose whitespace-pre-line text-lg leading-relaxed">{aboutText}</p>
             </div>
             {profileImage && <img src={profileImage} alt={name} className="max-h-[34rem] w-full object-cover object-top" />}
@@ -205,7 +205,7 @@ export default function PersonalWebsite({
           <div className={studio ? "min-w-0 pt-8" : activePortrait ? "min-w-0 self-center md:py-8 md:pr-7" : "min-w-0"}>
             <span aria-hidden="true" className={"mb-6 block h-1 w-16 " + (studio ? "mx-auto" : "")} style={{ backgroundColor: accent || "#D93446" }} />
             {logo && <img src={logo} alt="" className="mb-5 h-14 w-auto max-w-48 rounded bg-white object-contain px-3 py-1" />}
-            <h1 className="break-words font-serif text-[clamp(3.1rem,7vw,7.5rem)] leading-[0.94] tracking-[-0.065em]">{name}</h1>
+            <h1 id="store-main-content" tabIndex={-1} className="scroll-mt-20 break-words font-serif text-[clamp(3.1rem,7vw,7.5rem)] leading-[0.94] tracking-[-0.065em]">{name}</h1>
             {role && <p className="mt-4 text-lg font-semibold">{role}</p>}
             {headline && headline !== name && headline !== role && <p className="mt-4 text-xl font-medium">{headline}</p>}
             {paragraphs.map((paragraph, index) => (

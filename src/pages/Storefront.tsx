@@ -773,6 +773,22 @@ setIsPro(proStatus === true);
   };
 
   const isEnquiryAction = (label: string) => /\b(?:quotes?|quotations?|enquir(?:y|ies|e)|inquir(?:y|ies|e))\b/i.test(label);
+  const skipToContent = (
+    <a
+      href="#store-main-content"
+      className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-background focus:px-4 focus:py-3 focus:text-foreground focus:shadow-lg"
+      onClick={(event) => {
+        const content = document.getElementById("store-main-content");
+        if (!content) return;
+        event.preventDefault();
+        content.focus({ preventScroll: true });
+        content.scrollIntoView({ block: "start" });
+      }}
+    >
+      Skip to content
+    </a>
+  );
+
   const contactEnquiry = showContactEnquiry && slug && (
     <ServiceEnquiryModal
       open
@@ -795,6 +811,7 @@ setIsPro(proStatus === true);
   if (isServiceStore || personalLayout === "portfolio" || personalLayout === "personal-brand") {
     return (
       <div className="min-h-screen bg-background" style={{ backgroundColor: websiteBackground }}>
+        {skipToContent}
         {contactEnquiry}
         {isOwner && (
           <div className="sticky top-0 z-50 border-b border-border/60 bg-card/95 backdrop-blur-xl">
@@ -1171,6 +1188,7 @@ const filteredProducts = products.filter(
 );
   return (
   <div className="min-h-screen bg-background" style={websiteBackground ? { backgroundColor: websiteBackground } : retail ? { background: `linear-gradient(180deg, ${brandColor}0D, ${accentColor}08 65%, #ffffff)` } : undefined}>
+    {skipToContent}
     {contactEnquiry}
     <header className="sticky top-0 z-40 border-b border-border/60 bg-card/90 backdrop-blur-xl" style={(retail || isDigitalStore) ? {borderTop: `3px solid ${accentColor}`, color: brandColor} : undefined}>
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -1264,6 +1282,9 @@ const filteredProducts = products.filter(
     </header>
 
     <main
+      id="store-main-content"
+      tabIndex={-1}
+      style={{ scrollMarginTop: "7rem" }}
       className={
         isSocialMode
           ? "mx-auto max-w-lg px-4 py-6"

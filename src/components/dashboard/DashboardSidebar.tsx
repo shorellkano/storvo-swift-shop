@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/hooks/useSubscription";
@@ -100,8 +102,19 @@ const DashboardSidebar = ({
   store,
   role = "owner",
 }: DashboardSidebarProps) => {
-  const { signOut } =
-    useAuth();
+  const { signOut, user } = useAuth();
+  const { data: canAccessFounderGrowth } = useQuery({
+    queryKey: ["founder-growth-access", user?.id],
+    enabled: Boolean(user),
+    queryFn: async () => {
+      const { error } = await supabase.rpc("founder_growth_summary", { signup_days: 7 });
+      if (error?.code === "42501") return false;
+      if (error) throw error;
+      return true;
+    },
+    retry: false,
+    staleTime: 5 * 60 * 1000,
+  });
 
   const { state } =
     useSidebar();
@@ -521,6 +534,16 @@ const DashboardSidebar = ({
 
         <SidebarFooter>
           <SidebarMenu>
+            {canAccessFounderGrowth && (
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Storvo Growth">
+                  <NavLink to="/admin/growth" aria-label="Storvo Growth">
+                    <BarChart3 className="mr-2 h-4 w-4" />
+                    {!collapsed && <span>Storvo Growth</span>}
+                  </NavLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            )}
             <SidebarMenuItem>
               <SidebarMenuButton
                 onClick={
