@@ -17,45 +17,35 @@ Deno.serve(async (req) => {
       return new Response("Not configured", { status: 500 });
     }
 
-    const body = await req.text();
+    if (req.method !== "POST") {
+      return new Response("Method not allowed", { status: 405, headers: { Allow: "POST, OPTIONS" } });
+    }
 
-   // Verify Paystack signature
-const signature = req.headers.get("x-paystack-signature");
+    const signature = req.headers.get("x-paystack-signature");
+    if (!signature || !/^[a-f0-9]{128}$/i.test(signature)) {
+      return new Response("Invalid signature", { status: 401 });
+    }
 
-if (!signature) {
-  return new Response("Missing signature", { status: 401 });
-}
+    const body = await req.arrayBuffer();
+    const signatureBytes = Uint8Array.from(signature.match(/../g)!, (pair) => Number.parseInt(pair, 16));
+    const key = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(PAYSTACK_SECRET_KEY),
+      { name: "HMAC", hash: "SHA-512" },
+      false,
+      ["verify"],
+    );
+    if (!(await crypto.subtle.verify("HMAC", key, signatureBytes, body))) {
+      return new Response("Invalid signature", { status: 401 });
+    }
 
-const encoder = new TextEncoder();
-const key = await crypto.subtle.importKey(
-  "raw",
-  encoder.encode(PAYSTACK_SECRET_KEY),
-  { name: "HMAC", hash: "SHA-512" },
-  false,
-  ["sign"]
-);
-
-const sig = await crypto.subtle.sign(
-  "HMAC",
-  key,
-  encoder.encode(body)
-);
-
-const hash = Array.from(new Uint8Array(sig))
-  .map((b) => b.toString(16).padStart(2, "0"))
-  .join("");
-
-if (hash !== signature) {
-  return new Response("Invalid signature", { status: 401 });
-}
-
-    const event = JSON.parse(body);
+    const event = JSON.parse(new TextDecoder().decode(body));
 
     if (event.event !== "charge.success") {
       return new Response("OK", { status: 200 });
     }
 
-const { metadata, reference, amount, currency } = event.data;    
+const { metadata, reference, amount, currency, paid_at } = event.data;    
     if (!metadata || metadata.type !== "subscription" || metadata.plan !== "pro") {
       return new Response("OK", { status: 200 });
     }
@@ -81,31 +71,21 @@ if (!reference || !String(reference).startsWith(`pro_${storeId}_`)) {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    const now = new Date();
-    const expiresAt = new Date(now);
-    expiresAt.setMonth(expiresAt.getMonth() + 1);
-
-    // Upsert subscription
-    const { error } = await supabase
-      .from("subscriptions")
-      .upsert(
-        {
-          store_id: storeId,
-          plan: "pro",
-          is_active: true,
-          started_at: now.toISOString(),
-          expires_at: expiresAt.toISOString(),
-          updated_at: now.toISOString(),
-        },
-        { onConflict: "store_id" }
-      );
-
-    if (error) {
-      console.error("Failed to update subscription:", error);
-      return new Response("DB error", { status: 500 });
+    if (typeof paid_at !== "string" || !Number.isFinite(Date.parse(paid_at))) {
+      return new Response("Invalid payment timestamp", { status: 400 });
     }
 
-    console.log(`Pro subscription activated for store ${storeId}, ref: ${reference}`);
+    const now = new Date(paid_at);
+    const { data: applied, error } = await supabase.rpc("storvo_apply_legacy_paystack_payment", {
+      p_store_id: storeId,
+      p_reference: reference,
+      p_paid_at: now.toISOString(),
+    });
+    if (error) {
+      console.error("Failed to apply legacy subscription payment", error.code);
+      return new Response("DB error", { status: 500 });
+    }
+    if (applied !== true) return new Response("OK", { status: 200 });
 
     // --- Affiliate Commission Logic ---
     try {
