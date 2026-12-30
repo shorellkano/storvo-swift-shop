@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
       return new Response("OK", { status: 200 });
     }
 
-const { metadata, reference, amount, currency } = event.data;    
+const { metadata, reference, amount, currency, paid_at } = event.data;    
     if (!metadata || metadata.type !== "subscription" || metadata.plan !== "pro") {
       return new Response("OK", { status: 200 });
     }
@@ -71,31 +71,21 @@ if (!reference || !String(reference).startsWith(`pro_${storeId}_`)) {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    const now = new Date();
-    const expiresAt = new Date(now);
-    expiresAt.setMonth(expiresAt.getMonth() + 1);
-
-    // Upsert subscription
-    const { error } = await supabase
-      .from("subscriptions")
-      .upsert(
-        {
-          store_id: storeId,
-          plan: "pro",
-          is_active: true,
-          started_at: now.toISOString(),
-          expires_at: expiresAt.toISOString(),
-          updated_at: now.toISOString(),
-        },
-        { onConflict: "store_id" }
-      );
-
-    if (error) {
-      console.error("Failed to update subscription:", error);
-      return new Response("DB error", { status: 500 });
+    if (typeof paid_at !== "string" || !Number.isFinite(Date.parse(paid_at))) {
+      return new Response("Invalid payment timestamp", { status: 400 });
     }
 
-    console.log(`Pro subscription activated for store ${storeId}, ref: ${reference}`);
+    const now = new Date(paid_at);
+    const { data: applied, error } = await supabase.rpc("storvo_apply_legacy_paystack_payment", {
+      p_store_id: storeId,
+      p_reference: reference,
+      p_paid_at: now.toISOString(),
+    });
+    if (error) {
+      console.error("Failed to apply legacy subscription payment", error.code);
+      return new Response("DB error", { status: 500 });
+    }
+    if (applied !== true) return new Response("OK", { status: 200 });
 
     // --- Affiliate Commission Logic ---
     try {
