@@ -80,8 +80,27 @@ const BankDetailsCard = ({ storeId, storeName, hasSubaccount, onSubaccountCreate
         },
       });
 
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
+      if (error) {
+        const response = error.context;
+        if (response instanceof Response) {
+          switch (response.status) {
+            case 401:
+              throw new Error("Sign in again before connecting a bank account.");
+            case 403:
+            case 404:
+              throw new Error("Bank connection is unavailable for this store. Check that you’re signed in as its owner or contact Storvo support.");
+            case 400:
+            case 422:
+              throw new Error("The bank connection request was rejected. Confirm the selected bank and account details. If they’re correct, contact Storvo support.");
+            case 429:
+              throw new Error("There have been too many connection attempts. Wait a few minutes before trying again.");
+            default:
+              throw new Error("Bank connection is temporarily unavailable. Refresh Store Settings to check its status before retrying.");
+          }
+        }
+        throw new Error("Storvo couldn’t reach the bank connection service. Check your connection and refresh Store Settings before retrying.");
+      }
+      if (data?.error) throw new Error("Bank connection could not be confirmed. Refresh Store Settings and contact Storvo support if it remains disconnected.");
       if (data?.mode === "test") {
         toast({
           title: "Test bank account connected",
